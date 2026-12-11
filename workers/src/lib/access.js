@@ -5,7 +5,7 @@
  * Returns { networkId, role } or null if the user may not use the network.
  * With no requested id, picks the user's first network.
  * Membership of a parent network applies to its sub-networks; a sub-network member
- * can read the parent (as "user").
+ * can read the parent (read-only, as "guest").
  */
 export async function resolveNetwork(db, user, requestedId) {
     let id = requestedId === undefined ? null : Number(requestedId);
@@ -48,7 +48,7 @@ export async function resolveNetwork(db, user, requestedId) {
         )
         .bind(user.id, id)
         .first();
-    return child ? { networkId: id, role: "user" } : null;
+    return child ? { networkId: id, role: "guest" } : null; // read-only
 }
 
 /**

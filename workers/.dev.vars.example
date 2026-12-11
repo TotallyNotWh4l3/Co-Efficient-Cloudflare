@@ -1,0 +1,11 @@
+# Copy to .dev.vars (git-ignored) for local development. Never commit real values.
+# Deployed values are Worker secrets: npx wrangler secret put JWT_SECRET (and PASSWORD_PEPPER).
+
+# 32+ random characters. Generate: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+JWT_SECRET=local-dev-only-change-me-0123456789abcdef
+# Secret pepper mixed into every password hash. Changing it invalidates all passwords.
+PASSWORD_PEPPER=local-dev-pepper
+# Password of the first Administrator created by `npm run db:seed` (local test value only).
+SEED_ADMIN_PASSWORD=administratorpassword
+# Optional: comma-separated origins allowed by CORS in development.
+ALLOWED_ORIGINS=http://localhost:5173

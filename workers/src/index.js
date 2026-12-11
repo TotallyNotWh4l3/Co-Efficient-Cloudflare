@@ -3,6 +3,11 @@ import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { bodyLimit } from "hono/body-limit";
 import auth from "./modules/auth/routes.js";
+import users from "./modules/users/routes.js";
+import settings from "./modules/settings/routes.js";
+import themes from "./modules/themes/routes.js";
+import locations from "./modules/locations/routes.js";
+import dashboard from "./modules/dashboard/routes.js";
 
 const app = new Hono().basePath("/api");
 
@@ -22,6 +27,11 @@ app.get("/time", (c) => {
 });
 
 app.route("/auth", auth);
+app.route("/users", users);
+app.route("/settings", settings);
+app.route("/themes", themes);
+app.route("/locations", locations);
+app.route("/dashboard", dashboard);
 
 app.notFound((c) => c.json({ message: "Not found." }, 404));
 app.onError((error, c) => {

@@ -35,5 +35,5 @@
 // or change the passwords right after the first login.
 
 export default [
-    { username: "admin", password: "imwhale1123745413", role: "admin" },
+    { username: "admin", password: "CHANGE_ME", role: "admin" },
 ];

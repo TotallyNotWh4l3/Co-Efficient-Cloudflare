@@ -1,0 +1,214 @@
+# Co:Efficient UI Overhaul – Task Plan
+
+Shared plan for splitting work across chats. Paste the relevant workstream brief (plus the Shared Context and Decisions sections) into a new chat.
+
+Last updated: December 11, 2026 (after reviewing commit `eeccfbb` of Co-Efficient-Cloudflare and writing WS8 step 2, part 1).
+
+## Shared context
+
+- Repo: github.com/TotallyNotWh4l3/Co-Efficient-AWS (public, so never commit `.env` or real passwords)
+- Cloudflare repo: github.com/TotallyNotWh4l3/Co-Efficient-Cloudflare (public, same rule)
+- Product: self-hosted-style school dashboard for shared displays and kiosks (clock, weather, schedule, announcements, transit, themes, users and roles), English and Japanese UI
+- Stack (per repo README): React 19 + Vite, Radix UI, Lucide, Express, Zod, JWT auth, libSQL/SQLite. The existing AWS deployment (Amplify, Lambda, DynamoDB) is left as it is; the new Cloudflare app uses Workers and D1 instead
+- Code conventions: module layouts use flex with space-between so no empty space is left at the bottom of a module; vanilla CSS with `:root` custom-property tokens; module lengths are multiples of a `--u` unit token derived from the dashboard cell size, with raw sizes only in `variable.css`; no hardcoded px/rem in module CSS
+- Delivery: individual standalone files, each with its directory location stated; when a zip is asked for, it contains only new/changed files laid out from the repo root so it can be extracted over the repo
+- Two codebases: Co-Efficient-AWS (running and usable; stays as it is for now) and Co-Efficient-Cloudflare (being built). For now only the Cloudflare repo is worked on; the AWS app is not touched.
+
+## Decisions made
+
+1. **Networks.** Multiple groups (e.g. School-A, School-B), at most about 50 users total. Schedules, announcements, themes, locations and weather settings are all per-network, so one group never sees another's data or exact coordinates. Network membership is managed by an Administrator, or by a Moderator within their own network.
+2. **Multi-network users.** A user can belong to several networks and switch between them.
+3. **Polling replaces SSE** (most or all of it).
+4. **Grid.** A free-form cell grid: modules sit at any x/y with any width and height, instead of fixed column/row counts.
+5. **Layouts.** Selectable presets plus user-made layouts, for both desktop and phone. On PC, a user can also choose and edit their phone layout.
+6. **In-dashboard editing.** Replaces the Weather Lab page (class `wxp`). The dashboard shrinks slightly to leave a gap, and in that gap the user edits grid sizes, padding, themes and future options on the live dashboard.
+7. **Phone Mode.** A separate layout, usability and use case, not a squeezed desktop grid.
+8. **AI timetable generator.** Google AI API key, managed by the owner and kept server-side only. Input: station address, name and line. Output: transit timetable JSON (and animation display data).
+9. **Database overhaul and user profile.** The database is redesigned as part of this work. Besides the username, each user has a Display Name, a User Icon and their own user settings.
+10. **Roles.** There are five roles, from most to least powerful: Administrator, Moderator, Manager, User and Guest. An Administrator can do anything, in every network, including creating networks. A Moderator is like an Administrator but only inside their own network: they can add users to that network and change roles there, and cannot access any other network. A manager can add locations and themes usable across their network, and manage other people's schedules and announcements. A user can add their own themes and locations, visible only to that user (other users and managers cannot see or create them; Administrators can see them). A Guest is read-only, for kiosk displays and for visitors to the school.
+11. **Two apps.** The AWS app is kept as it is for now. A separate Cloudflare app goes in a new repo, Co-Efficient-Cloudflare, built first as a usable port of the current features (WS8), with the overhaul applied on top afterwards.
+12. **Cloudflare stack and password hashing.** Frontend as static assets, one Worker (Hono) as the backend, D1 as the database, a scheduled Worker for the weather refresh, R2 optional for icons, polling sync instead of SSE, and secrets kept as Worker secrets. Passwords use PBKDF2-HMAC-SHA256 with 100,000 iterations (the Workers Web Crypto maximum), a random per-user salt and a secret pepper, stored as `pbkdf2$sha256$100000$<salt>$<hash>` and compared in constant time.
+13. **User settings and icon.** User settings cover Display Name, Theme, Location and Language. Theme and Location are remembered separately for each network. The User Icon is stored in R2.
+14. **Cloudflare only.** Co-Efficient-Cloudflare runs on Cloudflare only. The AWS app is not touched for now, and the overhaul is built in the Cloudflare repo.
+15. **Guest sessions.** An Administrator or Moderator creates a guest session with a QR code. Scanning it opens the login page, which recognizes it as a guest login and gives temporary, completely read-only access (a device token of sorts). Each session sets what guests can see (including layout) and do, e.g. a 24/7 session anyone can use and a richer open-campus session.
+16. **Sub-networks.** A network can have sub-networks (classes, departments, teams), so naming stays generic. A parent-network Moderator can read sub-network content and create sub-networks. Guest sessions can include a sub-network only when deliberately selected, never in the 24/7 session. Parent-network emergency notices override sub-network layouts. (In a school, teachers get the Moderator role on the whole school for now.)
+17. **Admin dashboard.** A separate, non-customizable admin page showing health, users and activity/logs.
+18. **Display sessions.** The organization's own screens use a separate, read-only, revocable display session, paired once by an Administrator or Moderator. Unlike guest sessions, it can include internal items.
+19. **Moderator powers and seniority.** Moderators can create accounts and appoint other Moderators. They cannot edit Administrators or grant a role above their own. Among Moderators, whoever got the role first ranks higher.
+20. **Sub-network members read the parent as read-only (Guest).** (Recorded December 11, 2026.) A member of a sub-network can read the parent network but with the Guest role, not User, so they cannot write there. `workers/src/lib/access.js` now does this.
+
+## Open decisions
+
+- Phone Mode navigation pattern (single-column stack vs tab/bottom-nav); open for now.
+- Transit timetables on Cloudflare (storage in D1 or R2, and an admin upload screen in place of the watched JSON files): set aside for now, to be decided later
+- Whether PBKDF2 login fits the free Workers plan's CPU limit (test early; fallback is the paid plan). Local Node timing for one hash is about 22 ms, but that is not a Workers CPU measurement; test on a deployed Worker. Note a login for an unknown username does two hashes the first time (the dummy hash is created lazily), so measure that path too.
+- Email login and MFA: under consideration. Proposal: TOTP (authenticator app) required for Administrator, Moderator and Manager and optional for users; email only as an optional profile field; no email sending until password reset by email is wanted
+- Whether Moderators can also see users' private themes and locations (suggested no)
+- Login rate limit (10 per minute per IP) will block a school: all devices behind one NAT share an IP. Raise it or key it by IP plus username before deploying.
+- What happens to private themes and locations when their owner is deleted (the schema currently sets `owner_id` to NULL, leaving an invisible orphan row; deleting them with the user is probably better)
+
+## Proposed details (suggested, not yet confirmed)
+
+**Guest sessions**
+- QR link carries the code after `#`; the Worker exchanges it for a short-lived token tied to the session; no user row; session checked on every request; revocable
+- Only selected items are shown; announcements and schedules are marked "visible to guests" per item; never user lists, private themes or locations, or exact coordinates
+- All writes rejected on the server; slower polling and rate limits for guests
+
+**Sub-networks**
+- `networks.parent_id` (nullable), one level for now
+- Content flows down only; sub-network views merge parent and own items, labelled by network
+- Sub-network membership includes read access to the parent, not the reverse; parent roles apply to all sub-networks
+- Parent themes and locations are usable in sub-networks
+- Permission checks live in one shared function (`workers/src/lib/access.js`)
+
+**Moderator seniority**
+- A junior Moderator cannot edit, demote or remove a senior one
+- `user_networks` records when the Moderator role was granted; losing and regaining it resets seniority
+- In a sub-network, parent-network Moderators outrank sub-network Moderators regardless of date
+
+**Display sessions**
+- The screen shows a pairing code or QR; the approver names it and chooses its layout; each screen can be revoked on its own
+
+**Admin dashboard**
+- Panels: health, users, guest sessions, activity; Administrators see all networks, Moderators their own
+- Log changes and security events only, auto-delete after about 90 days, never log passwords, tokens or guest codes, no editing from the app
+- Update "last seen" at most every few minutes; link to Cloudflare's dashboard for usage figures at first
+
+## Workstreams
+
+### WS0 – Data model and API contract (do first)
+
+Everything else depends on this.
+
+- Tables: `networks`, `user_networks (user_id, network_id, role)`, plus `network_id` on schedules, announcements, locations, themes, weather settings and layouts; the users table also gains display\_name and icon, and a user\_settings table (Display Name and Language per user; Theme and Location per user per network)
+- Active network sent with every request (e.g. `X-Network-Id`), validated against membership on the server every time, never trusted alone
+- Layout JSON spec: list of `{module, x, y, w, h, settings}` per device type (desktop, phone), stored per user per network
+- Preset format (shipped with the app) vs user layouts
+- Polling contract: `GET /api/sync?since=...` with per-network version counters and ETag/304
+- Deliverable: schema, API list, and layout JSON spec
+- Themes and locations carry an owner and a scope: network-wide (created by a manager or admin) or private (created by a user, visible only to them); role checks per network on every write
+- Written as a logical model and API contract plus a physical schema of SQL tables for D1 (AWS is not being touched for now). The Cloudflare schema includes network\_id, display\_name and icon from the first version, with one default network at first.
+- Also include `networks.parent_id`, `guest_sessions`, `display_sessions` and `audit_log` from the first version
+- `user_networks` also stores `moderator_since`
+- Roles in the schema: Administrator is a flag on the user; the per-network role in user\_networks allows moderator, manager, user and guest
+- **Status:** the physical D1 schema is done in `workers/migrations/0001_init.sql` (all tables above, plus `sync_versions`, `user_network_settings`, `network_weather_settings`, `weather_cache`, announcement and schedule tables). Still to write: the logical model document, the API list, and the layout JSON spec (the `layouts` table currently stores today's `{ columns, rows, gap, padding, modules[] }` shape in `data`).
+
+### WS1 – Backend: networks, membership and polling
+
+- Depends on: WS0
+- Network endpoints (Administrator only) and membership and role endpoints (Administrator anywhere, Moderator within their own network)
+- Server-side network filtering on every query (network taken from validated membership)
+- Per-network weather cache and refresh, keyed by location and network
+- Remove SSE; add the sync endpoint
+- Confirm the data layer works on Workers and D1
+
+### WS2 – Design system and tokens
+
+- Can start in parallel with WS0
+- Tokens for color, type scale, spacing, radii, elevation, motion; light/dark; link to the theme editor (Normal and Advanced modes, sticky live preview)
+- Shared primitives on Radix: card, button, input, modal, toast, tabs, chart wrappers
+- Check Japanese string lengths in all primitives
+
+### WS3 – Grid engine and layout editor
+
+- Depends on: WS0 (layout JSON), WS2 (tokens)
+- Free-form cell grid with unit-based sizing
+- Collision and move handling (no overlaps, no "blocked" empty cells)
+- In-dashboard edit mode: dashboard shrinks to reveal the margin panel (grid size, padding, themes, future options); retires Weather Lab (`wxp`)
+- Presets plus save-your-own layouts
+
+### WS4 – Phone Mode
+
+- Depends on: WS0, WS2
+- Phone navigation and module layouts
+- Phone presets and custom layouts
+- PC-side editor for choosing and editing the phone layout
+
+### WS5 – Module restyle
+
+- Depends on: WS2, WS3 (for module sizing rules)
+- Weather, Schedule, Announcements, Transit, each rebuilt on the primitives; each module readable at multiple sizes
+- Two contexts: glanceable large-type kiosk mode, and denser interactive admin mode
+
+### WS6 – Network switcher and admin UI
+
+- Depends on: WS1
+- Switcher in the shell; refetch and cache keyed by network on switch
+- Admin screens for networks and memberships
+- User profile and settings screens: display name, user icon, per-user preferences
+
+### WS7 – AI timetable generator (independent)
+
+- Server-side endpoint calling the Google AI API; key in Worker secrets only
+- Output validated against the transit JSON schema, with a review-before-save step (model output is a draft, not real departure data)
+- Restrict to manager/admin roles and rate-limit
+
+### WS8 – Cloudflare port (new repo)
+
+- Goal: a usable port of today's app (same modules) in the new repo Co-Efficient-Cloudflare; the AWS app stays unchanged
+- Mapping: frontend as static assets; one Worker (Hono) with a route group per module (auth, users, settings, dashboard, weather, schedule, announcements, locations, geocoding, themes, transit, time, sync); D1 database (SQLite, so the existing schema, migrations and seeds are largely reusable); scheduled Worker for the Open-Meteo refresh; the Electron app only needs its URL changed
+- Secrets (JWT secret, password pepper, API keys) are Worker secrets, never committed; seed passwords come from secrets, not a config file
+- Password hashing: the PBKDF2 scheme in decision 12
+- Free-plan limits to design around (Cloudflare docs, December 2026): 100,000 requests per day, about 10 ms of CPU per request, D1 limited to 5 million rows read and 100,000 rows written per day; the polling interval and sync endpoint must stay cheap
+- Build order: (1) repo skeleton, D1 schema and login; (2) users, settings, themes, locations, dashboard layout; (3) weather and its cron refresh; (4) schedule and announcements; (5) transit, with timetables in D1 or R2 instead of files; (6) deploy and point Electron at it
+- Needed from the owner before starting: backend/shared/db (schema, migrations, seeds) and one sample module such as auth, from Co-Efficient-AWS (provided; repo now contains them)
+
+**Status (December 11, 2026, commit `eeccfbb` "Cloudflare Preperations")**
+
+Step 1 is mostly in place under `workers/`:
+
+- Done: `wrangler.jsonc` (static assets from `../frontend/dist`, `/api/*` to the Worker, D1 binding `DB`, login rate limiter `LOGIN_LIMITER`, dev port 3001); `migrations/0001_init.sql`; `src/index.js` (Hono app, secure headers, CORS for dev, 100 KB body limit, `GET /api/time`); `src/lib/password.js` (decision 12 scheme; round trip checked locally); `src/lib/token.js` (HS256 JWT, 24 h, `token_version` checked); `src/lib/access.js` (network and role resolution, roles read from the database on every request); `src/middleware/authenticate.js`; `src/modules/auth/routes.js` (`POST /api/auth/login`, `GET /api/auth/me`); `scripts/seed.js` (first Administrator from secrets, refuses weak password on remote).
+- Not yet done: `workers/.dev.vars.example` was empty (now filled); `database_id` in `wrangler.jsonc` is still the all-zero placeholder until `wrangler d1 create`; no `npm install` / deploy has been run; step 1 has not been tested on a real Worker (CPU limit question under Open decisions).
+- Step 2, part 1 written (December 11, 2026): `users`, `settings`, `themes` and `locations` route groups, `middleware/requireRole.js`, `lib/permissions.js`, `lib/visibility.js`, `lib/sync.js`, and `migrations/0002_seed_defaults.sql` (built-in themes and the default location for the Default network). Roles come from the active network; Moderators manage users inside their network with the seniority rule; private themes and locations are visible to their owner and Administrators only; every network-wide write bumps `sync_versions`. A local run (wrangler dev + local D1) exercised users, seniority, themes, locations, settings and sub-network reading; the Guest write block was NOT confirmed (the test account was set up wrongly), so check it first.
+- Step 2, part 2 written (December 11, 2026, untested): `dashboard` route group (`workers/src/modules/dashboard/routes.js`), same endpoints as the AWS app, one layout per user per network per device (`?device=desktop|phone`, default desktop), saved with optimistic versioning, built on `shared/utils/grid.js` and the default dashboard. A Guest gets the default or saved layout without anything being written. The default weather module points at `default-location`.
+- Still open in step 2: the `sync` route (and the Moderator-visible layouts of other users, if wanted).
+- Known limits of part 1: built-in themes and locations keep their original ids, so a new network needs its own copies with new ids (when network endpoints are written); a Moderator who inherits the role from a parent network outranks sub-network Moderators, but this has no UI yet; `GET /api/users` returns real role names (including `moderator`) while `/auth/me` still maps Moderator to Manager for the old frontend.
+- Not started: steps 3 to 6 (users, settings, themes, locations, dashboard; weather and cron; schedule and announcements; transit; deploy and Electron URL), the `sync` route, and all frontend changes (the frontend still calls the old API shape; `legacyRole` maps Moderator to Manager until the frontend knows five roles).
+- Repo clean-up still open: `backend/`, `infra/`, `LOCAL.md` and `package.json` scripts are still the AWS/DynamoDB versions and will confuse a Cloudflare-only repo; decide whether to remove or move them.
+
+### WS9 – Admin dashboard
+
+- Depends on: WS1, WS2
+- Fixed layout (no layout editor): health, users, guest sessions, activity/logs
+
+### WS10 – Guest and display sessions
+
+- Depends on: WS0, WS1
+- Session management, QR code, guest login and read-only enforcement
+- Display pairing, per-screen layout and revocation
+
+## Suggested order
+
+The work happens in two stages: the Cloudflare port first, then the rest, which applies on top of the port.
+
+1. **Create the Cloudflare port (WS8)**, in its own repo.
+2. **Then the rest (WS0 to WS7, WS9 and WS10)**, in this order:
+   - WS0 and WS2 in parallel
+   - WS1 and WS3
+   - WS4, WS5 and WS6
+   - WS9 and WS10 after WS1 (WS9 also needs WS2)
+   - WS7 any time
+
+## Repo review findings (December 11, 2026)
+
+1. **Security (fixed in this zip, action needed from you):** `backend/shared/db/seedUsers.config.js` in the public repo contained a real-looking admin password in the latest commit, and the previous commit contained a list of staff usernames and passwords. Both stay readable in git history. The zip replaces it with the `CHANGE_ME` placeholder. Change any password that was ever used for real, anywhere it was reused. If you want history cleaned, use `git filter-repo` and force-push, but treat the passwords as exposed regardless.
+2. **Bug (fixed in this zip):** `access.js` gave a sub-network member the `user` role on the parent network, which allowed writes there. It now returns `guest` (read-only), matching decision 20.
+3. **Gap:** `.dev.vars.example` was empty; now filled with the four variables the code reads (`JWT_SECRET`, `PASSWORD_PEPPER`, `SEED_ADMIN_PASSWORD`, `ALLOWED_ORIGINS`).
+4. **Checked and fine:** `hono ^5.0.1` and `wrangler ^4.173.1` both exist on npm; all Worker files pass a Node syntax check; the password hash round trip works.
+5. **Minor, not changed:** `user_networks.moderator_since` is not enforced when the role is `moderator` (a CHECK constraint or trigger would help); `INSERT OR IGNORE` in the seed script means a wrong first password is not corrected by re-running it (use a reset script once one exists).
+
+## Later (ideas, not scheduled)
+
+- Open campus: welcome mode (tour, campus map, event timetable); question box or live poll (needs its own rate-limited, moderated write permission)
+- Emergency takeover (JMA warnings or an urgent notice); delivery is only as fast as polling
+- Scheduled layouts by time of day; idle slideshow
+- "Should I leave now?" (next train, walking time, rain chance)
+- Send an announcement to a phone by QR
+- Display health page; offline fallback with "updated at" time
+- Network templates (copy themes and layouts, not people or private data)
+
+## Handoff checklist for each chat
+
+- State which workstream and which files are being touched
+- Reference the layout JSON spec and API contract from WS0 instead of redefining them
+- Record any new decisions back in this doc (`docs/HANDOFF.md`)
