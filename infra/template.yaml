@@ -1,0 +1,160 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Co:Efficient API (Lambda + Function URL + DynamoDB)
+
+Parameters:
+  JwtSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+  AllowedOrigins:
+    Type: String
+    Default: http://localhost:5173
+    Description: Comma-separated frontend origins, no trailing slash
+
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: coefficient
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+        - { AttributeName: gsi1pk, AttributeType: S }
+        - { AttributeName: gsi1sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      # Provisioned, not on-demand: the always-free 25 RCU/WCU only covers provisioned.
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+      # Realtime events carry a "ttl" (epoch seconds); DynamoDB deletes them after an hour for free.
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      # Sparse index for date-ordered lists (schedule, announcements). Table 5/5 + index 5/5 = 10 of the free 25.
+      GlobalSecondaryIndexes:
+        - IndexName: gsi1
+          KeySchema:
+            - { AttributeName: gsi1pk, KeyType: HASH }
+            - { AttributeName: gsi1sk, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+          ProvisionedThroughput:
+            ReadCapacityUnits: 5
+            WriteCapacityUnits: 5
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: table-access
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                Resource:
+                  - !GetAtt Table.Arn
+                  - !Sub "${Table.Arn}/index/*"
+
+  Api:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: coefficient-api
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      MemorySize: 512
+      Timeout: 15
+      # Placeholder; the real code is uploaded with update-function-code.
+      Code:
+        ZipFile: "exports.handler = async () => ({ statusCode: 503, body: 'not deployed' });"
+      Environment:
+        Variables:
+          NODE_ENV: production
+          TABLE_NAME: !Ref Table
+          JWT_SECRET: !Ref JwtSecret
+          ALLOWED_ORIGINS: !Ref AllowedOrigins
+
+  Url:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Api.Arn
+      AuthType: NONE
+
+  UrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Api
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  InvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Api
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+  # Hourly housekeeping (auto-archive old announcements). Invokes the same function;
+  # lambda.js recognises the scheduled event and runs backend/jobs.js instead of the web app.
+  JobsSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(1 hour)
+      State: ENABLED
+      Targets:
+        - Id: api
+          Arn: !GetAtt Api.Arn
+          Input: '{"jobs": ["announcement-archive"]}'
+
+  JobsSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Api
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt JobsSchedule.Arn
+
+  # Weather: Open-Meteo publishes new data every 15 minutes. Check just after each slot, then
+  # twice more in case it was late. Runs that find the cache current cost one tiny read.
+  # (EventBridge cron minutes are UTC; quarter-hour slots are the same in every timezone.)
+  WeatherSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: cron(1,2,3,16,17,18,31,32,33,46,47,48 * * * ? *)
+      State: ENABLED
+      Targets:
+        - Id: api
+          Arn: !GetAtt Api.Arn
+          Input: '{"jobs": ["weather-refresh"]}'
+
+  WeatherSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Api
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt WeatherSchedule.Arn
+
+Outputs:
+  ApiUrl:
+    Description: Use this + "api" as VITE_API_URL
+    Value: !GetAtt Url.FunctionUrl

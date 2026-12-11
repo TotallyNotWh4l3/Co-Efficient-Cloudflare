@@ -1,0 +1,342 @@
+/* ==========================================================================
+   Page header and cards
+   ========================================================================== */
+
+.settings__header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-right: 3rem;
+    color: var(--color-text-accent);
+}
+
+.settings__title {
+    margin: 0;
+    font-size: 1.375rem;
+    color: var(--color-text);
+}
+
+.settings__description {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+}
+
+.settings__description-wrapper {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.settings__description-icon {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    color: var(--color-text-secondary);
+}
+
+.settings__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 0.875rem;
+}
+
+.settings__section-title {
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+.settings__section > .settings__description-wrapper {
+    margin-top: -0.25rem;
+}
+
+/* Cards already separate sections. */
+.settings__divider {
+    display: none;
+}
+
+.settings__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.5rem 0;
+}
+
+.settings__row + .settings__row {
+    border-top: 1px solid var(--color-border);
+}
+
+.settings__row-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.settings__row-label {
+    display: flex;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.settings__row-description {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+}
+
+.settings__row--stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+}
+
+.settings__row--stacked .settings__row-content {
+    flex: initial;
+}
+
+/* ---------- Segmented control ---------- */
+.settings__segmented {
+    display: inline-flex;
+    align-self: flex-start;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--color-element);
+    border-radius: 0.75rem;
+}
+
+.settings__segmented button {
+    padding: 0.375rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings__segmented button[aria-pressed="true"] {
+    background: var(--color-element-selected);
+    color: var(--color-text-accent);
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.settings__button {
+    cursor: pointer;
+
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+
+    padding: 0.5rem 0.75rem;
+
+    background: var(--color-element);
+    color: var(--color-text);
+
+    font-size: 0.85rem;
+
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    margin-top: 0.5rem;
+}
+
+.settings__button:hover {
+    background: var(--color-element-hover);
+    border-color: var(--color-border-hover);
+}
+
+.settings__button:active {
+    background: var(--color-element-active);
+}
+
+.settings__button:focus-visible {
+    outline: none;
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 2px var(--color-focus);
+}
+
+.settings__button--primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: white;
+}
+
+.settings__button--primary:hover {
+    background: var(--color-accent-hover);
+}
+
+.settings__button--primary:active {
+    background: var(--color-accent-active);
+}
+
+.settings__button--danger {
+    background: var(--color-error);
+    border-color: var(--color-error);
+    color: white;
+}
+
+.settings__button--danger:hover {
+    background: var(--color-error-hover);
+}
+
+/* ==========================================================================
+   Inputs
+   ========================================================================== */
+
+.settings__text-input {
+    background: var(--color-input-bg);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    font-size: 1.125rem;
+    padding: 0.125rem;
+    border-radius: 0.5rem;
+}
+
+.settings__select-wrapper {
+    margin-top: 0.5rem;
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 20rem;
+}
+
+.settings__select {
+    width: 100%;
+    padding: 0.75rem 2.75rem 0.75rem 1rem;
+
+    border-radius: 0.75rem;
+
+    background: var(--color-input-bg);
+    border: 1px solid var(--color-border);
+
+    color: var(--color-text);
+
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    cursor: pointer;
+
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease;
+}
+
+.settings__select option {
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+}
+
+.settings__select-icon {
+    position: absolute;
+
+    top: 50%;
+    right: 1rem;
+
+    transform: translateY(-50%);
+
+    color: var(--color-text-secondary);
+
+    pointer-events: none;
+
+    transition: color 150ms ease;
+}
+
+.settings__select:hover + .settings__select-icon {
+    color: var(--color-text);
+}
+
+.settings__select:hover {
+    background: var(--color-input-hover);
+    border-color: var(--color-border-hover);
+}
+
+.settings__select:focus {
+    outline: none;
+
+    background: var(--color-input-focus);
+    border-color: var(--color-border-focus);
+
+    box-shadow: 0 0 0 2px var(--color-focus);
+}
+
+/* ==========================================================================
+   Switch
+   ========================================================================== */
+
+.settings__switch {
+    display: inline-flex;
+
+    cursor: pointer;
+}
+
+.settings__switch-input {
+    display: none;
+}
+
+.settings__switch-slider {
+    width: 38px;
+    height: 20px;
+
+    border-radius: 999px;
+
+    background: var(--color-element-active);
+
+    transition: background-color 150ms ease;
+}
+
+.settings__switch-slider::before {
+    content: "";
+
+    display: block;
+
+    width: 16px;
+    height: 16px;
+
+    margin: 2px;
+
+    border-radius: 50%;
+
+    background: var(--color-text);
+
+    transition: transform 150ms ease;
+}
+
+.settings__switch-input:checked + .settings__switch-slider {
+    background: var(--color-accent);
+}
+
+.settings__switch-input:checked + .settings__switch-slider::before {
+    transform: translateX(18px);
+}
+
+/* ==========================================================================
+   Slider
+   ========================================================================== */
+
+.settings__slider {
+    width: 100%;
+
+    accent-color: var(--color-accent);
+}
+
