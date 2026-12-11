@@ -8,6 +8,7 @@ import settings from "./modules/settings/routes.js";
 import themes from "./modules/themes/routes.js";
 import locations from "./modules/locations/routes.js";
 import dashboard from "./modules/dashboard/routes.js";
+import sync from "./modules/sync/routes.js";
 
 const app = new Hono().basePath("/api");
 
@@ -32,6 +33,7 @@ app.route("/settings", settings);
 app.route("/themes", themes);
 app.route("/locations", locations);
 app.route("/dashboard", dashboard);
+app.route("/sync", sync);
 
 app.notFound((c) => c.json({ message: "Not found." }, 404));
 app.onError((error, c) => {
