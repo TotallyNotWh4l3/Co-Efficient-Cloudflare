@@ -43,3 +43,8 @@ backend/modules/transit/transitData.generated.js
 
 # DynamoDB Local (see LOCAL.md)
 backend/.dynamodb/
+
+# Cloudflare
+.dev.vars
+.wrangler/
+.seed.tmp.sql

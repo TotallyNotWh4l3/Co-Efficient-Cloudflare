@@ -1,0 +1,28 @@
+import { sign, verify } from "hono/jwt";
+
+const LIFETIME_SECONDS = 24 * 60 * 60;
+
+function secret(env) {
+    if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) {
+        throw new Error("JWT_SECRET must be set (32+ characters).");
+    }
+    return env.JWT_SECRET;
+}
+
+export function issueToken(env, user) {
+    const now = Math.floor(Date.now() / 1000);
+    return sign(
+        { sub: String(user.id), ver: user.token_version, iat: now, exp: now + LIFETIME_SECONDS },
+        secret(env),
+        "HS256",
+    );
+}
+
+export async function readToken(env, token) {
+    const key = secret(env); // a missing secret is a server error, not a bad token
+    try {
+        return await verify(token, key, "HS256");
+    } catch {
+        return null;
+    }
+}

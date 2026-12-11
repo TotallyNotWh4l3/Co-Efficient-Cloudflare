@@ -1,0 +1,60 @@
+import { Hono } from "hono";
+import { hashPassword, verifyPassword } from "../../lib/password.js";
+import { issueToken } from "../../lib/token.js";
+import { legacyRole, resolveNetwork } from "../../lib/access.js";
+import { authenticate } from "../../middleware/authenticate.js";
+
+const auth = new Hono();
+
+const toClient = (user, access) => ({
+    id: user.id,
+    username: user.username,
+    displayName: user.display_name ?? user.username,
+    role: legacyRole(access.role),
+    networkId: access.networkId,
+});
+
+// Verified against when the username is unknown, so both failures take the same time.
+let dummyHash;
+
+auth.post("/login", async (c) => {
+    const ip = c.req.header("CF-Connecting-IP") ?? "local";
+    const { success } = await c.env.LOGIN_LIMITER.limit({ key: ip });
+    if (!success) {
+        return c.json(
+            { message: "Too many login attempts. Please wait a minute and try again." },
+            429,
+        );
+    }
+
+    const body = await c.req.json().catch(() => null);
+    const { username, password } = body ?? {};
+    if (
+        typeof username !== "string" ||
+        typeof password !== "string" ||
+        !username ||
+        !password ||
+        username.length > 64 ||
+        password.length > 200
+    ) {
+        return c.json({ message: "Username and password are required." }, 400);
+    }
+
+    const user = await c.env.DB.prepare("SELECT * FROM users WHERE username = ?")
+        .bind(username)
+        .first();
+    const pepper = c.env.PASSWORD_PEPPER;
+    dummyHash ??= await hashPassword("not-a-real-password", pepper);
+    const valid = await verifyPassword(password, user?.password_hash ?? dummyHash, pepper);
+
+    if (!user || !valid) return c.json({ message: "Invalid username or password." }, 401);
+
+    const access = await resolveNetwork(c.env.DB, user);
+    if (!access) return c.json({ message: "This account is not in any network." }, 403);
+
+    return c.json({ token: await issueToken(c.env, user), user: toClient(user, access) });
+});
+
+auth.get("/me", authenticate, (c) => c.json(toClient(c.get("user"), c.get("access"))));
+
+export default auth;

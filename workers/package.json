@@ -1,0 +1,19 @@
+{
+    "name": "co-efficient-worker",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "wrangler dev",
+        "db:migrate": "wrangler d1 migrations apply coefficient --local",
+        "db:seed": "node scripts/seed.js --local",
+        "db:migrate:remote": "wrangler d1 migrations apply coefficient --remote",
+        "db:seed:remote": "node scripts/seed.js --remote",
+        "deploy": "npm run build --prefix ../frontend && wrangler deploy"
+    },
+    "dependencies": {
+        "hono": "^5.0.1"
+    },
+    "devDependencies": {
+        "wrangler": "^4.173.1"
+    }
+}
