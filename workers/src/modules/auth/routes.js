@@ -19,13 +19,10 @@ let dummyHash;
 
 auth.post("/login", async (c) => {
     const ip = c.req.header("CF-Connecting-IP") ?? "local";
-    const { success } = await c.env.LOGIN_LIMITER.limit({ key: ip });
-    if (!success) {
-        return c.json(
-            { message: "Too many login attempts. Please wait a minute and try again." },
-            429,
-        );
-    }
+    const tooMany = () =>
+        c.json({ message: "Too many login attempts. Please wait a minute and try again." }, 429);
+    // A loose limit per address, because a whole school can share one.
+    if (!(await c.env.LOGIN_IP_LIMITER.limit({ key: ip })).success) return tooMany();
 
     const body = await c.req.json().catch(() => null);
     const { username, password } = body ?? {};
@@ -39,6 +36,9 @@ auth.post("/login", async (c) => {
     ) {
         return c.json({ message: "Username and password are required." }, 400);
     }
+
+    // The strict limit is per address and username.
+    if (!(await c.env.LOGIN_LIMITER.limit({ key: `${ip}|${username.toLowerCase()}` })).success) return tooMany();
 
     const user = await c.env.DB.prepare("SELECT * FROM users WHERE username = ?")
         .bind(username)

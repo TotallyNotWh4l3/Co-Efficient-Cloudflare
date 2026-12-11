@@ -9,6 +9,11 @@ import themes from "./modules/themes/routes.js";
 import locations from "./modules/locations/routes.js";
 import dashboard from "./modules/dashboard/routes.js";
 import sync from "./modules/sync/routes.js";
+import weather from "./modules/weather/routes.js";
+import { refreshStaleWeather } from "./modules/weather/service.js";
+import announcements from "./modules/announcements/routes.js";
+import { archiveStale } from "./modules/announcements/store.js";
+import schedule from "./modules/schedule/routes.js";
 
 const app = new Hono().basePath("/api");
 
@@ -34,6 +39,9 @@ app.route("/themes", themes);
 app.route("/locations", locations);
 app.route("/dashboard", dashboard);
 app.route("/sync", sync);
+app.route("/weather", weather);
+app.route("/announcements", announcements);
+app.route("/schedule", schedule);
 
 app.notFound((c) => c.json({ message: "Not found." }, 404));
 app.onError((error, c) => {
@@ -41,4 +49,12 @@ app.onError((error, c) => {
     return c.json({ message: "Internal server error." }, 500);
 });
 
-export default app;
+export default {
+    fetch: app.fetch,
+    // Cron trigger, see wrangler.jsonc.
+    scheduled(event, env, ctx) {
+        ctx.waitUntil(refreshStaleWeather(env.DB));
+        // Once an hour is enough for auto-archiving.
+        if (new Date(event.scheduledTime).getUTCMinutes() === 1) ctx.waitUntil(archiveStale(env.DB));
+    },
+};

@@ -147,6 +147,10 @@ locations.patch("/:id", requireRole("user"), async (c) => {
             "UPDATE locations SET name = ?, latitude = ?, longitude = ?, timezone = ? WHERE id = ?",
         ).bind(next.name, next.latitude, next.longitude, next.timezone, row.id),
     ];
+    // Cached weather belongs to the old coordinates.
+    if (next.latitude !== row.latitude || next.longitude !== row.longitude) {
+        statements.push(c.env.DB.prepare("DELETE FROM weather_cache WHERE location_id = ?").bind(row.id));
+    }
     if (row.scope === "network") statements.push(bumpSync(c.env.DB, row.network_id, "locations"));
 
     try {
