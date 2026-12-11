@@ -2,7 +2,7 @@
 
 Shared plan for splitting work across chats. Paste the relevant workstream brief (plus the Shared Context and Decisions sections) into a new chat.
 
-Last updated: December 11, 2026 (after reviewing commit `eeccfbb` of Co-Efficient-Cloudflare and writing WS8 step 2, part 1).
+Last updated: December 11, 2026 (after reviewing commit `eeccfbb` of Co-Efficient-Cloudflare and writing WS8 step 5).
 
 ## Shared context
 
@@ -37,15 +37,18 @@ Last updated: December 11, 2026 (after reviewing commit `eeccfbb` of Co-Efficien
 19. **Moderator powers and seniority.** Moderators can create accounts and appoint other Moderators. They cannot edit Administrators or grant a role above their own. Among Moderators, whoever got the role first ranks higher.
 20. **Sub-network members read the parent as read-only (Guest).** (Recorded December 11, 2026.) A member of a sub-network can read the parent network but with the Guest role, not User, so they cannot write there. `workers/src/lib/access.js` now does this.
 21. **Polling contract.** (Recorded December 11, 2026.) Clients poll `GET /api/sync` with `If-None-Match` instead of sending `?since=...`; per-resource counters say which resources to refetch, and a sub-network also gets its parent's counters.
+22. **Weather refresh.** (Recorded December 11, 2026.) Weather has no sync counter; clients refetch `GET /api/weather` shortly after each 15-minute slot. A cron trigger refreshes up to 5 already-cached locations per run, four runs per slot, and requests refresh stale data on demand.
+23. **Editing announcements and events.** (Recorded December 11, 2026.) Users change their own; Managers and above also change those of lower-ranked authors; Administrators change anything. Archive and restore need Manager. Guests write nothing (marking as read is ignored). Parent items are read-only in a sub-network.
+24. **Transit storage.** (Recorded December 11, 2026.) Timetables are stored in D1, one row per stop per network. Managers and above upload the v2 JSON with `PUT /api/transit/stops` and delete with `DELETE /api/transit/stops/:id`.
 
 ## Open decisions
 
 - Phone Mode navigation pattern (single-column stack vs tab/bottom-nav); open for now.
-- Transit timetables on Cloudflare (storage in D1 or R2, and an admin upload screen in place of the watched JSON files): set aside for now, to be decided later
-- Whether PBKDF2 login fits the free Workers plan's CPU limit (test early; fallback is the paid plan). Local Node timing for one hash is about 22 ms, but that is not a Workers CPU measurement; test on a deployed Worker. Note a login for an unknown username does two hashes the first time (the dummy hash is created lazily), so measure that path too.
+- Transit upload screen in the admin UI (storage is settled: D1, decision 24)
+- (Settled December 11, 2026: PBKDF2 login works on the deployed free-plan Worker.) Original note: whether PBKDF2 login fits the CPU limit. Local Node timing for one hash is about 22 ms, but that is not a Workers CPU measurement; test on a deployed Worker. Note a login for an unknown username does two hashes the first time (the dummy hash is created lazily), so measure that path too.
 - Email login and MFA: under consideration. Proposal: TOTP (authenticator app) required for Administrator, Moderator and Manager and optional for users; email only as an optional profile field; no email sending until password reset by email is wanted
 - Whether Moderators can also see users' private themes and locations (suggested no)
-- Login rate limit (10 per minute per IP) will block a school: all devices behind one NAT share an IP. Raise it or key it by IP plus username before deploying.
+- (Settled: login is limited to 10 per minute per IP plus username, and 100 per minute per IP.)
 - What happens to private themes and locations when their owner is deleted (the schema currently sets `owner_id` to NULL, leaving an invisible orphan row; deleting them with the user is probably better)
 
 ## Proposed details (suggested, not yet confirmed)
@@ -165,7 +168,11 @@ Step 1 is mostly in place under `workers/`:
 - Step 2, part 3 written (December 11, 2026, untested): `GET /api/sync` (`workers/src/modules/sync/routes.js`). Returns `{ networkId, parentId, versions, parent }` (per-resource counters of the active network and its parent) with an ETag; a matching `If-None-Match` gets a bodyless 304. Resources bumped so far: `themes`, `locations`, `users`; schedule and announcements will bump theirs in step 4. Dashboard layouts are per user and not part of sync.
 - Step 2 is otherwise complete. Optional leftover: Moderator-visible layouts of other users, if wanted.
 - Known limits of part 1: built-in themes and locations keep their original ids, so a new network needs its own copies with new ids (when network endpoints are written); a Moderator who inherits the role from a parent network outranks sub-network Moderators, but this has no UI yet; `GET /api/users` returns real role names (including `moderator`) while `/auth/me` still maps Moderator to Manager for the old frontend.
-- Not started: steps 3 to 6 (users, settings, themes, locations, dashboard; weather and cron; schedule and announcements; transit; deploy and Electron URL), the `sync` route, and all frontend changes (the frontend still calls the old API shape; `legacyRole` maps Moderator to Manager until the frontend knows five roles).
+- Step 3 written (December 11, 2026, untested): `weather` route group (`workers/src/modules/weather/`: `routes.js`, `service.js`, `openMeteo.js`, `formatter.js`), the `scheduled` handler in `src/index.js`, cron triggers in `wrangler.jsonc`, and cache removal when a location's coordinates change. If Open-Meteo fails, old cached data is served. Check CPU time of a cache miss and a cron run on a deployed Worker (about 10 ms limit on the free plan). `network_weather_settings` is not used yet.
+- Deployed December 11, 2026 to `co-efficient.atlanticwhale727.workers.dev`: login, weather and the cron run worked on the live Worker.
+- Step 4 written (December 11, 2026, untested): `announcements` and `schedule` route groups, `lib/content.js`, hourly auto-archive of announcements older than 30 days, sync counters `announcements`, `schedule` and `scheduleTags`. The AWS `/sync` endpoints of both modules are not ported. `today` and `upcoming` accept `?date=`, defaulting to the Asia/Tokyo date.
+- Step 5 written (December 11, 2026, untested): `transit` and `geocoding` route groups, `migrations/0003_transit.sql`, `zod` added to `workers/package.json`, sync counter `transit`. Check CPU time of a large timetable upload on the free plan.
+- Not started: step 6 (Electron URL), and all frontend changes (the frontend still calls the old API shape; `legacyRole` maps Moderator to Manager until the frontend knows five roles).
 - Repo clean-up still open: `backend/`, `infra/`, `LOCAL.md` and `package.json` scripts are still the AWS/DynamoDB versions and will confuse a Cloudflare-only repo; decide whether to remove or move them.
 
 ### WS9 – Admin dashboard

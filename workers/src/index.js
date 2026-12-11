@@ -14,6 +14,8 @@ import { refreshStaleWeather } from "./modules/weather/service.js";
 import announcements from "./modules/announcements/routes.js";
 import { archiveStale } from "./modules/announcements/store.js";
 import schedule from "./modules/schedule/routes.js";
+import transit from "./modules/transit/routes.js";
+import geocoding from "./modules/geocoding/routes.js";
 
 const app = new Hono().basePath("/api");
 
@@ -24,7 +26,10 @@ app.use((c, next) => {
     const origins = (c.env.ALLOWED_ORIGINS ?? "").split(",").filter(Boolean);
     return cors({ origin: origins, maxAge: 7200 })(c, next);
 });
-app.use(bodyLimit({ maxSize: 100 * 1024 }));
+// Timetable uploads are bigger than everything else.
+const smallBody = bodyLimit({ maxSize: 100 * 1024 });
+const timetableBody = bodyLimit({ maxSize: 512 * 1024 });
+app.use((c, next) => (c.req.path.startsWith("/api/transit/") ? timetableBody : smallBody)(c, next));
 
 // Unauthenticated and uncached: the clock must work on the login screen too.
 app.get("/time", (c) => {
@@ -42,6 +47,8 @@ app.route("/sync", sync);
 app.route("/weather", weather);
 app.route("/announcements", announcements);
 app.route("/schedule", schedule);
+app.route("/transit", transit);
+app.route("/geocoding", geocoding);
 
 app.notFound((c) => c.json({ message: "Not found." }, 404));
 app.onError((error, c) => {

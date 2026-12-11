@@ -41,6 +41,15 @@
                 "limit": 100,
                 "period": 60
             }
+        },
+        // Place searches per user.
+        {
+            "name": "GEOCODE_LIMITER",
+            "namespace_id": "1003",
+            "simple": {
+                "limit": 20,
+                "period": 60
+            }
         }
     ],
     // Same port the frontend's .env.development already points at.
