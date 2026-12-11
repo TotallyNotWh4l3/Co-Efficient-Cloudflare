@@ -7,7 +7,6 @@
 // ===================================================
 
 import apiClient from "../../shared/api/apiClient";
-import { getSSEUrl } from "../../shared/sse/sseUrl";
 
 const BASE = "/schedule";
 
@@ -35,13 +34,6 @@ const scheduleService = {
     upsertTag: (id, color) => apiClient.post(`${BASE}/tags`, { id, color }).then((r) => r.data),
     removeTag: (id) =>
         apiClient.delete(`${BASE}/tags/${encodeURIComponent(id)}`).then((r) => r.data),
-
-    /**
-     * Opens an SSE connection for real-time sync (create/update/delete + tag-updated/tag-removed).
-     * Same token-as-query-param workaround as announcementService.openStream().
-     */
-    /** @deprecated use getSSEUrl() directly — kept for callers still using this shape. */
-    streamUrl: getSSEUrl,
 };
 
 export default scheduleService;

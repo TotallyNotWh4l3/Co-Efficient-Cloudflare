@@ -7,7 +7,6 @@
 // ===================================================
 
 import apiClient from "../../shared/api/apiClient";
-import { getSSEUrl } from "../../shared/sse/sseUrl";
 
 const BASE = "/themes";
 
@@ -16,8 +15,6 @@ const themeService = {
     create: (payload) => apiClient.post(BASE, payload).then((r) => r.data),
     update: (id, payload) => apiClient.patch(`${BASE}/${id}`, payload).then((r) => r.data),
     remove: (id) => apiClient.delete(`${BASE}/${id}`).then((r) => r.data),
-    /** @deprecated use getSSEUrl() directly — kept for callers still using this shape. */
-    streamUrl: getSSEUrl,
 };
 
 export default themeService;

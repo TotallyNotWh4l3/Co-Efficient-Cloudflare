@@ -6,7 +6,6 @@
 // ===================================================
 
 import apiClient from "../../shared/api/apiClient";
-import { getSSEUrl } from "../../shared/sse/sseUrl";
 
 const BASE = "/dashboard";
 
@@ -22,8 +21,6 @@ const dashboardService = {
         apiClient.patch(`${BASE}/modules/${id}/layout`, layout).then((r) => r.data),
     moveModule: (id, cellIndex) =>
         apiClient.patch(`${BASE}/modules/${id}/position`, { cellIndex }).then((r) => r.data),
-    /** @deprecated use getSSEUrl() directly — kept for callers still using this shape. */
-    streamUrl: getSSEUrl,
 };
 
 export default dashboardService;

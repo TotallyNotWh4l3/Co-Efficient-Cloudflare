@@ -10,8 +10,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useDashboardContext } from "./DashboardContext";
 import dashboardService from "./dashboardService";
-import { getSSEUrl } from "../../shared/sse/sseUrl";
-import { useRealtime, useResync } from "../../shared/sse/RealtimeContext";
 import { getMinSize, growToMinSize } from "../../common/ModuleHost/moduleSizes";
 import { reflowModules } from "../../../../shared/utils/grid";
 
@@ -26,16 +24,14 @@ const EMPTY_DASHBOARD = {
  * useDashboard Hook
  *
  * Each user's dashboard lives server-side (not localStorage), so it follows
- * them across devices/browsers. Live sync is via SSE — the backend
- * broadcasts layout/module changes to that user's other connected tabs
- * over the central /api/sse channel.
+ * them across devices/browsers. Changes made elsewhere are picked up when
+ * the tab becomes visible again.
  */
 export function useDashboardState(user) {
     const userId = user?.id ?? user?._id ?? null;
     const [dashboard, setDashboard] = useState(EMPTY_DASHBOARD);
     const [loading, setLoading] = useState(true);
     const [selectedModuleId, setSelectedModuleId] = useState(null);
-    const { subscribe } = useRealtime();
 
     const load = useCallback(async ({ silent = false } = {}) => {
         if (!silent) setLoading(true);
@@ -77,53 +73,16 @@ export function useDashboardState(user) {
         };
     }, [userId]);
 
-    // =====================================================
-    // Live sync via SSE — applies layout/module changes pushed
-    // from this same user's other connected tabs/devices.
-    // =====================================================
+    // Layouts are per user and not part of /sync: catch up with the user's
+    // other devices when this screen comes back.
     useEffect(() => {
         if (!userId) return undefined;
-
-        const url = getSSEUrl();
-
-        const unsubLayout = subscribe(url, "dashboard:layout-updated", (event) => {
-            const layout = JSON.parse(event.data);
-            setDashboard((prev) => ({ ...prev, layout: { ...prev.layout, ...layout } }));
-        });
-
-        const unsubAdded = subscribe(url, "dashboard:module-added", (event) => {
-            const module = JSON.parse(event.data);
-            setDashboard((prev) => {
-                if (prev.modules.some((m) => m.id === module.id)) return prev;
-                return { ...prev, modules: [...prev.modules, module] };
-            });
-        });
-
-        const unsubRemoved = subscribe(url, "dashboard:module-removed", (event) => {
-            const { id } = JSON.parse(event.data);
-            setDashboard((prev) => ({
-                ...prev,
-                modules: prev.modules.filter((module) => module.id !== id),
-            }));
-        });
-
-        const unsubUpdated = subscribe(url, "dashboard:module-updated", (event) => {
-            const updatedModule = JSON.parse(event.data);
-            setDashboard((prev) => ({
-                ...prev,
-                modules: prev.modules.map((module) =>
-                    module.id === updatedModule.id ? updatedModule : module,
-                ),
-            }));
-        });
-
-        return () => {
-            unsubLayout();
-            unsubAdded();
-            unsubRemoved();
-            unsubUpdated();
+        const onVisible = () => {
+            if (document.visibilityState !== "hidden") load({ silent: true });
         };
-    }, [userId, subscribe]);
+        document.addEventListener("visibilitychange", onVisible);
+        return () => document.removeEventListener("visibilitychange", onVisible);
+    }, [userId, load]);
 
     // =====================================================
     // Layout
@@ -285,9 +244,6 @@ export function useDashboardState(user) {
         },
         [updateModuleLayout],
     );
-
-    // Away too long to replay missed events (e.g. laptop asleep): reload instead.
-    useResync(() => load({ silent: true }));
 
     return {
         dashboard,

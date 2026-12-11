@@ -11,8 +11,7 @@ import { useCallback, useEffect, useState, useRef } from "react";
 import { useLanguage } from "../settings/useLanguage";
 import { useAuth } from "../auth/useAuth";
 import themeService from "./themeService";
-import { getSSEUrl } from "../../shared/sse/sseUrl";
-import { useRealtime, useResync } from "../../shared/sse/RealtimeContext";
+import { useSync } from "../../shared/sse/RealtimeContext";
 
 export function useThemes({ live = true } = {}) {
     const lang = useLanguage();
@@ -20,14 +19,13 @@ export function useThemes({ live = true } = {}) {
     langRef.current = lang; // read inside callbacks without re-creating them
 
     const { user } = useAuth();
-    const { subscribe } = useRealtime();
 
     const [themes, setThemes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     const load = useCallback(async ({ silent = false } = {}) => {
-        setLoading(true);
+        if (!silent) setLoading(true);
         setError(null);
         try {
             const data = await themeService.getAll();
@@ -35,7 +33,7 @@ export function useThemes({ live = true } = {}) {
         } catch (e) {
             setError(e.message || langRef.current.errors.loadThemes);
         } finally {
-            setLoading(false);
+            if (!silent) setLoading(false);
         }
     }, []);
 
@@ -47,38 +45,6 @@ export function useThemes({ live = true } = {}) {
         }
         load();
     }, [user, load]);
-
-    useEffect(() => {
-        if (!live || !user) return undefined;
-
-        const url = getSSEUrl();
-
-        const unsubCreated = subscribe(url, "themes:theme-created", (event) => {
-            const created = JSON.parse(event.data);
-            setThemes((prev) => {
-                const exists = prev.some((t) => t.id === created.id);
-                return exists
-                    ? prev.map((t) => (t.id === created.id ? created : t))
-                    : [...prev, created];
-            });
-        });
-
-        const unsubUpdated = subscribe(url, "themes:theme-updated", (event) => {
-            const updated = JSON.parse(event.data);
-            setThemes((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-        });
-
-        const unsubRemoved = subscribe(url, "themes:theme-removed", (event) => {
-            const { id } = JSON.parse(event.data);
-            setThemes((prev) => prev.filter((t) => t.id !== id));
-        });
-
-        return () => {
-            unsubCreated();
-            unsubUpdated();
-            unsubRemoved();
-        };
-    }, [live, user, subscribe]);
 
     const createTheme = useCallback(async (payload) => {
         const created = await themeService.create(payload);
@@ -102,8 +68,7 @@ export function useThemes({ live = true } = {}) {
         setThemes((prev) => prev.filter((t) => t.id !== id));
     }, []);
 
-    // Away too long to replay missed events (e.g. laptop asleep): reload instead.
-    useResync(() => load({ silent: true }));
+    useSync("themes", () => load({ silent: true }), live && Boolean(user));
 
     return { themes, loading, error, reload: load, createTheme, updateTheme, deleteTheme };
 }

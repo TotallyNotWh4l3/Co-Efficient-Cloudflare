@@ -6,7 +6,6 @@
 // ===================================================
 
 import apiClient from "../../shared/api/apiClient";
-import { getSSEUrl } from "../../shared/sse/sseUrl";
 
 const BASE = "/announcements";
 
@@ -25,15 +24,6 @@ const announcementService = {
     restore: (id) => apiClient.post(`${BASE}/${id}/restore`).then((r) => r.data),
     markRead: (id) => apiClient.post(`${BASE}/${id}/read`).then((r) => r.data),
     getUnreadCount: () => apiClient.get(`${BASE}/unread-count`).then((r) => r.data),
-
-    /**
-     * Opens an SSE connection for real-time sync (create/update/delete/archive/restore).
-     * Native EventSource can't send Authorization headers, so the token travels
-     * as a query param instead — the backend's authenticateStream() middleware
-     * expects this. Returns an EventSource; caller closes it on unmount.
-     */
-    /** @deprecated use getSSEUrl() directly — kept for callers still using this shape. */
-    streamUrl: getSSEUrl,
 };
 
 export default announcementService;

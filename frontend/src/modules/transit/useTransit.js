@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getStop, getStops } from "./transitService";
+import { useSync } from "../../shared/sse/RealtimeContext";
 
 export default function useTransit(stopId) {
     const [stops, setStops] = useState([]);
@@ -17,6 +18,8 @@ export default function useTransit(stopId) {
     const [reloadKey, setReloadKey] = useState(0);
 
     const reload = useCallback(() => setReloadKey((k) => k + 1), []);
+
+    useSync("transit", reload);
 
     useEffect(() => {
         let cancelled = false;

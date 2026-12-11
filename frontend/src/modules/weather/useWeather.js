@@ -8,8 +8,6 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { getWeather } from "./weatherApi";
-import { getSSEUrl } from "../../shared/sse/sseUrl";
-import { useRealtime, useResync } from "../../shared/sse/RealtimeContext";
 
 /**
  * @param {string} [locationId] — when provided, fetches weather for that
@@ -20,7 +18,6 @@ export default function useWeather(locationId) {
     const [weather, setWeather] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const { subscribe } = useRealtime();
 
     const loadWeather = useCallback(async ({ silent = false } = {}) => {
         try {
@@ -39,42 +36,33 @@ export default function useWeather(locationId) {
         }
     }, [locationId]);
 
-    // One-time initial load. After this, updates arrive via SSE — the
-    // backend's weatherScheduler refreshes every watched location on the
-    // XX:01/16/31/46 cadence and pushes the result to everyone, so no
-    // per-tab polling loop is needed here anymore.
     useEffect(() => {
         loadWeather();
     }, [loadWeather]);
 
+    // Open-Meteo publishes every 15 minutes, so reload at XX:02, :17, :32 and :47,
+    // and when a hidden screen comes back.
     useEffect(() => {
-        const unsubscribe = subscribe(getSSEUrl(), "weather:updated", (event) => {
-            const { locationId: updatedLocationId, weather: updatedWeather } = JSON.parse(
-                event.data,
-            );
-
-            // With no explicit locationId requested, this hook is showing
-            // whatever the backend picked as the user's default — we can't
-            // know which location that resolved to, so just accept any
-            // update. With an explicit locationId, only apply matching ones.
-            if (locationId && updatedLocationId !== locationId) return;
-
-            if (updatedWeather) {
-                // Backend pushed the whole forecast.
-                setWeather(updatedWeather);
-                setError(null);
-            } else {
-                // AWS backend: the event is just a "new data" signal (the forecast is ~80 KB,
-                // too big to broadcast), so fetch it quietly from the cache.
+        const SLOT = 15 * 60_000;
+        const OFFSET = 2 * 60_000;
+        let timer;
+        const next = () => {
+            const wait = SLOT - ((Date.now() - OFFSET) % SLOT);
+            timer = setTimeout(() => {
                 loadWeather({ silent: true });
-            }
-        });
-
-        return unsubscribe;
-    }, [locationId, subscribe, loadWeather]);
-
-    // Away too long to replay missed events (e.g. laptop asleep): reload instead.
-    useResync(() => loadWeather({ silent: true }));
+                next();
+            }, wait);
+        };
+        const onVisible = () => {
+            if (document.visibilityState !== "hidden") loadWeather({ silent: true });
+        };
+        next();
+        document.addEventListener("visibilitychange", onVisible);
+        return () => {
+            clearTimeout(timer);
+            document.removeEventListener("visibilitychange", onVisible);
+        };
+    }, [loadWeather]);
 
     return {
         weather,

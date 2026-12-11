@@ -12,8 +12,7 @@ import { useLanguage } from "../settings/useLanguage";
 import { useSettings } from "../settings/useSettings";
 import { useAuth } from "../auth/useAuth";
 import locationService from "./locationService";
-import { getSSEUrl } from "../../shared/sse/sseUrl";
-import { useRealtime, useResync } from "../../shared/sse/RealtimeContext";
+import { useSync } from "../../shared/sse/RealtimeContext";
 
 export function useLocation({ live = true } = {}) {
     const lang = useLanguage();
@@ -22,7 +21,6 @@ export function useLocation({ live = true } = {}) {
 
     const { settings, loading: settingsLoading } = useSettings();
     const { user } = useAuth();
-    const { subscribe } = useRealtime();
 
     const [locations, setLocations] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -49,38 +47,6 @@ export function useLocation({ live = true } = {}) {
         }
         load();
     }, [user, load]);
-
-    useEffect(() => {
-        if (!live || !user) return undefined;
-
-        const url = getSSEUrl();
-
-        const unsubCreated = subscribe(url, "locations:location-created", (event) => {
-            const created = JSON.parse(event.data);
-            setLocations((prev) => {
-                const exists = prev.some((l) => l.id === created.id);
-                return exists
-                    ? prev.map((l) => (l.id === created.id ? created : l))
-                    : [...prev, created];
-            });
-        });
-
-        const unsubUpdated = subscribe(url, "locations:location-updated", (event) => {
-            const updated = JSON.parse(event.data);
-            setLocations((prev) => prev.map((l) => (l.id === updated.id ? updated : l)));
-        });
-
-        const unsubRemoved = subscribe(url, "locations:location-removed", (event) => {
-            const { id } = JSON.parse(event.data);
-            setLocations((prev) => prev.filter((l) => l.id !== id));
-        });
-
-        return () => {
-            unsubCreated();
-            unsubUpdated();
-            unsubRemoved();
-        };
-    }, [live, user, subscribe]);
 
     const currentLocation = useMemo(() => {
         if (!settings) return null;
@@ -128,8 +94,7 @@ export function useLocation({ live = true } = {}) {
         setLocations((prev) => prev.filter((l) => l.id !== id));
     }, []);
 
-    // Away too long to replay missed events (e.g. laptop asleep): reload instead.
-    useResync(() => load({ silent: true }));
+    useSync("locations", () => load({ silent: true }), live && Boolean(user));
 
     return {
         loading: loading || settingsLoading,

@@ -9,8 +9,7 @@
 import { useCallback, useEffect, useState, useRef } from "react";
 import { useLanguage } from "../settings/useLanguage";
 import scheduleService from "./scheduleService";
-import { getSSEUrl } from "../../shared/sse/sseUrl";
-import { useRealtime, useResync } from "../../shared/sse/RealtimeContext";
+import { useSync } from "../../shared/sse/RealtimeContext";
 
 export default function useScheduleTags({ live = true } = {}) {
     const lang = useLanguage();
@@ -20,7 +19,6 @@ export default function useScheduleTags({ live = true } = {}) {
     const [tags, setTags] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
-    const { subscribe } = useRealtime();
 
     const load = useCallback(async ({ silent = false } = {}) => {
         if (!silent) setIsLoading(true);
@@ -39,30 +37,6 @@ export default function useScheduleTags({ live = true } = {}) {
         load();
     }, [load]);
 
-    useEffect(() => {
-        if (!live) return undefined;
-
-        const url = getSSEUrl();
-
-        const unsubUpdated = subscribe(url, "schedule:tag-updated", (event) => {
-            const tag = JSON.parse(event.data);
-            setTags((prev) => {
-                const exists = prev.some((t) => t.id === tag.id);
-                return exists ? prev.map((t) => (t.id === tag.id ? tag : t)) : [...prev, tag];
-            });
-        });
-
-        const unsubRemoved = subscribe(url, "schedule:tag-removed", (event) => {
-            const { id } = JSON.parse(event.data);
-            setTags((prev) => prev.filter((t) => t.id !== id));
-        });
-
-        return () => {
-            unsubUpdated();
-            unsubRemoved();
-        };
-    }, [live, subscribe]);
-
     const upsertTag = useCallback(async (id, color) => {
         const tag = await scheduleService.upsertTag(id, color);
         setTags((prev) => {
@@ -77,8 +51,7 @@ export default function useScheduleTags({ live = true } = {}) {
         setTags((prev) => prev.filter((t) => t.id !== id));
     }, []);
 
-    // Away too long to replay missed events (e.g. laptop asleep): reload instead.
-    useResync(() => load({ silent: true }));
+    useSync("scheduleTags", () => load({ silent: true }), live);
 
     return { tags, isLoading, error, reload: load, upsertTag, removeTag };
 }

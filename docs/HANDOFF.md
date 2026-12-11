@@ -2,7 +2,7 @@
 
 Shared plan for splitting work across chats. Paste the relevant workstream brief (plus the Shared Context and Decisions sections) into a new chat.
 
-Last updated: December 11, 2026 (after reviewing commit `eeccfbb` of Co-Efficient-Cloudflare and writing WS8 step 5).
+Last updated: December 11, 2026 (after reviewing commit `eeccfbb` of Co-Efficient-Cloudflare and writing the frontend API switch).
 
 ## Shared context
 
@@ -172,7 +172,8 @@ Step 1 is mostly in place under `workers/`:
 - Deployed December 11, 2026 to `co-efficient.atlanticwhale727.workers.dev`: login, weather and the cron run worked on the live Worker.
 - Step 4 written (December 11, 2026, untested): `announcements` and `schedule` route groups, `lib/content.js`, hourly auto-archive of announcements older than 30 days, sync counters `announcements`, `schedule` and `scheduleTags`. The AWS `/sync` endpoints of both modules are not ported. `today` and `upcoming` accept `?date=`, defaulting to the Asia/Tokyo date.
 - Step 5 written (December 11, 2026, untested): `transit` and `geocoding` route groups, `migrations/0003_transit.sql`, `zod` added to `workers/package.json`, sync counter `transit`. Check CPU time of a large timetable upload on the free plan.
-- Not started: step 6 (Electron URL), and all frontend changes (the frontend still calls the old API shape; `legacyRole` maps Moderator to Manager until the frontend knows five roles).
+- Frontend switched to the Worker API (December 11, 2026, untested): `RealtimeContext.jsx` polls `/api/sync` every 30 s (`VITE_POLL_INTERVAL_MS`) and hooks reload with `useSync`; weather reloads at XX:02/17/32/47; dashboard reloads when the tab becomes visible; `poller.js` and `sseUrl.js` removed; `GET /api/settings` returns defaults for users who never saved. Still to do in the frontend: five roles (Moderator and Guest), network switching, transit upload screen.
+- Not started: step 6 (Electron URL).
 - Repo clean-up still open: `backend/`, `infra/`, `LOCAL.md` and `package.json` scripts are still the AWS/DynamoDB versions and will confuse a Cloudflare-only repo; decide whether to remove or move them.
 
 ### WS9 – Admin dashboard

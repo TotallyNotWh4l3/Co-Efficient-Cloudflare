@@ -24,7 +24,7 @@ app.use(secureHeaders({ crossOriginResourcePolicy: "cross-origin" }));
 // Only needed in development; when deployed the frontend is same-origin.
 app.use((c, next) => {
     const origins = (c.env.ALLOWED_ORIGINS ?? "").split(",").filter(Boolean);
-    return cors({ origin: origins, maxAge: 7200 })(c, next);
+    return cors({ origin: origins, exposeHeaders: ["ETag"], maxAge: 7200 })(c, next);
 });
 // Timetable uploads are bigger than everything else.
 const smallBody = bodyLimit({ maxSize: 100 * 1024 });

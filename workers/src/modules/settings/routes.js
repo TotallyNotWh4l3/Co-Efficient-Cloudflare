@@ -3,6 +3,7 @@ import { authenticate } from "../../middleware/authenticate.js";
 import { requireRole } from "../../middleware/requireRole.js";
 import { visibleWhere } from "../../lib/visibility.js";
 import { now } from "../../lib/sync.js";
+import { DEFAULT_SETTINGS } from "../../../../shared/constants/defaults/defaultSettings.js";
 
 // The frontend still reads and writes one settings object. It is split on the way in:
 //   preferences.language                  -> user_settings.language (per user)
@@ -23,16 +24,15 @@ settings.get("/", async (c) => {
     const row = await c.env.DB.prepare("SELECT language, data FROM user_settings WHERE user_id = ?")
         .bind(user.id)
         .first();
-    if (!row) return c.json({ message: "User settings not found." }, 404);
-
     const perNetwork = await c.env.DB.prepare(
         "SELECT theme_id, location_id FROM user_network_settings WHERE user_id = ? AND network_id = ?",
     )
         .bind(user.id, networkId)
         .first();
 
-    const data = JSON.parse(row.data);
-    const preferences = { ...data.preferences, language: row.language };
+    // A user who has never saved gets the defaults (nothing is written, so guests work too).
+    const data = row ? JSON.parse(row.data) : structuredClone(DEFAULT_SETTINGS);
+    const preferences = { ...data.preferences, language: row?.language ?? data.preferences.language };
     if (perNetwork?.location_id) preferences.locationId = perNetwork.location_id;
     if (perNetwork?.theme_id) {
         preferences.appearance = { ...preferences.appearance, currentTheme: perNetwork.theme_id };

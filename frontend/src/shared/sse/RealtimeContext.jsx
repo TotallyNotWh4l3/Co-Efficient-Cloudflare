@@ -1,99 +1,107 @@
 // ===================================================
 // ファイル名: RealtimeContext.jsx
-// 概要: リアルタイム更新の入口 (AWS版: ポーリング)
-//       旧: EventSource で /api/sse に常時接続していた。
-//       新: GET /api/events を定期的に呼び、受け取ったイベントを今までと同じ
-//           subscribe(url, eventName, callback) で各フックに配信する。
-//           フック側は callback(event) の event.data (JSON文字列) を読むだけなので
-//           変更不要。ポーリング間隔は VITE_POLL_INTERVAL_MS (既定 10000ms)。
-//           Lambda のリクエスト数 (無料枠 100万回/月) に直結するので下げすぎ注意。
+// 概要: 更新の検知 (Cloudflare版: ポーリング)
+//       GET /api/sync を定期的に呼び、リソースごとのバージョン番号が
+//       変わったら、そのリソースを使うフックに読み直しを依頼する。
+//       変更がなければサーバーは 304 を返す。タブが非表示の間は停止。
+//       間隔は VITE_POLL_INTERVAL_MS (既定 30000ms)。
+//       Workers 無料枠 (1日10万リクエスト) に直結するので下げすぎ注意。
 // ===================================================
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import apiClient from "../api/apiClient";
-import { createPoller } from "./poller";
 
 const RealtimeContext = createContext(null);
 
-const POLL_INTERVAL_MS = Math.max(
-    2000,
-    Number(import.meta.env.VITE_POLL_INTERVAL_MS) || 10000,
-);
-
-async function fetchEvents(cursor) {
-    // Cursor goes in a header, not the URL: a URL that changes every time defeats the
-    // browser's CORS preflight cache and doubles the number of Lambda invocations.
-    const response = await apiClient.get("/events", {
-        headers: cursor == null ? undefined : { "X-Events-Cursor": String(cursor) },
-    });
-    return response.data;
-}
+const POLL_INTERVAL_MS = Math.max(5000, Number(import.meta.env.VITE_POLL_INTERVAL_MS) || 30000);
 
 export function RealtimeProvider({ children }) {
-    const listeners = useRef(new Map()); // eventName -> Set<callback>
-    const resyncListeners = useRef(new Set());
-    const subscriberCount = useRef(0);
-    const pollerRef = useRef(null);
+    const listeners = useRef(new Set()); // { resource, callback }
+    const state = useRef({ etag: null, seen: null, timer: null, busy: false });
 
-    if (!pollerRef.current) {
-        pollerRef.current = createPoller({
-            fetchEvents,
-            intervalMs: POLL_INTERVAL_MS,
-            dispatch: (event) => {
-                listeners.current.get(event.type)?.forEach((callback) => {
-                    try {
-                        callback({ type: event.type, data: event.data });
-                    } catch (error) {
-                        console.error(`[realtime] ${event.type} listener failed:`, error);
-                    }
+    const poll = useCallback(async () => {
+        const s = state.current;
+        clearTimeout(s.timer);
+        if (s.busy || listeners.current.size === 0) return;
+
+        if (document.visibilityState !== "hidden" && localStorage.getItem("co-efficient-token")) {
+            s.busy = true;
+            try {
+                const response = await apiClient.get("/sync", {
+                    headers: s.etag ? { "If-None-Match": s.etag } : undefined,
+                    validateStatus: (status) => status === 200 || status === 304,
                 });
-            },
-            onResync: () => resyncListeners.current.forEach((callback) => callback()),
-        });
-    }
-
-    useEffect(() => () => pollerRef.current.stop(), []);
-
-    // Same signature as the old SSE version. `_url` is ignored now (kept so hooks don't change).
-    const subscribe = useCallback((_url, eventName, callback) => {
-        if (!listeners.current.has(eventName)) listeners.current.set(eventName, new Set());
-        listeners.current.get(eventName).add(callback);
-
-        subscriberCount.current += 1;
-        if (subscriberCount.current === 1) pollerRef.current.start();
-
-        let active = true;
-        return () => {
-            if (!active) return;
-            active = false;
-            listeners.current.get(eventName)?.delete(callback);
-            subscriberCount.current -= 1;
-            if (subscriberCount.current <= 0) {
-                subscriberCount.current = 0;
-                pollerRef.current.stop();
+                if (response.status === 200) {
+                    s.etag = response.headers.etag ?? null;
+                    const { versions = {}, parent = {} } = response.data;
+                    const next = {};
+                    for (const key of Object.keys({ ...versions, ...parent })) {
+                        next[key] = `${versions[key] ?? 0}|${parent[key] ?? 0}`;
+                    }
+                    // The first answer is only the starting point: the hooks have just loaded.
+                    if (s.seen) {
+                        listeners.current.forEach(({ resource, callback }) => {
+                            if (next[resource] !== s.seen[resource]) callback();
+                        });
+                    }
+                    s.seen = next;
+                }
+            } catch (error) {
+                console.warn("[sync] Poll failed:", error.message);
+            } finally {
+                s.busy = false;
             }
+        }
+
+        clearTimeout(s.timer);
+        if (listeners.current.size > 0) s.timer = setTimeout(poll, POLL_INTERVAL_MS);
+    }, []);
+
+    useEffect(() => {
+        const catchUp = () => {
+            if (document.visibilityState !== "hidden") poll();
         };
-    }, []);
+        document.addEventListener("visibilitychange", catchUp);
+        window.addEventListener("online", catchUp);
+        const s = state.current;
+        return () => {
+            document.removeEventListener("visibilitychange", catchUp);
+            window.removeEventListener("online", catchUp);
+            clearTimeout(s.timer);
+        };
+    }, [poll]);
 
-    // Called when the client was away too long to replay what it missed.
-    const onResync = useCallback((callback) => {
-        resyncListeners.current.add(callback);
-        return () => resyncListeners.current.delete(callback);
-    }, []);
+    const subscribe = useCallback(
+        (resource, callback) => {
+            const entry = { resource, callback };
+            listeners.current.add(entry);
+            if (listeners.current.size === 1) state.current.timer = setTimeout(poll, 0);
 
-    const value = useMemo(() => ({ subscribe, onResync }), [subscribe, onResync]);
-    return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>;
+            return () => {
+                listeners.current.delete(entry);
+                if (listeners.current.size === 0) {
+                    clearTimeout(state.current.timer);
+                    // Whoever subscribes next (maybe another user) starts fresh.
+                    state.current.etag = null;
+                    state.current.seen = null;
+                }
+            };
+        },
+        [poll],
+    );
+
+    return <RealtimeContext.Provider value={subscribe}>{children}</RealtimeContext.Provider>;
 }
 
-export function useRealtime() {
-    const ctx = useContext(RealtimeContext);
-    if (!ctx) throw new Error("useRealtime must be used within a RealtimeProvider");
-    return ctx;
-}
+/** Calls `callback` when the server reports that `resource` changed. */
+export function useSync(resource, callback, enabled = true) {
+    const subscribe = useContext(RealtimeContext);
+    if (!subscribe) throw new Error("useSync must be used within a RealtimeProvider");
 
-/** Re-fetch your data when the connection was gone too long to catch up from events. */
-export function useResync(callback) {
-    const { onResync } = useRealtime();
     const latest = useRef(callback);
     latest.current = callback;
-    useEffect(() => onResync(() => latest.current()), [onResync]);
+
+    useEffect(() => {
+        if (!enabled) return undefined;
+        return subscribe(resource, () => latest.current());
+    }, [subscribe, resource, enabled]);
 }
