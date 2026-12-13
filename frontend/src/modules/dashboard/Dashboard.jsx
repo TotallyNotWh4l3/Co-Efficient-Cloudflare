@@ -12,6 +12,7 @@ import Sidebar from "../sidebar/Sidebar";
 import PlaceholderPage from "../sidebar/PlaceholderPage";
 import WeatherPage from "../weather/page/WeatherPage";
 import SandboxPage from "../sandbox/SandboxPage";
+import AdminPage from "../admin/AdminPage";
 import { useSidebar } from "../sidebar/useSidebar";
 
 import Settings from "../settings/Settings";
@@ -79,6 +80,8 @@ export default function Dashboard() {
                     <WeatherPage />
                 ) : activeSection === "sandbox" ? (
                     <SandboxPage />
+                ) : activeSection === "admin" ? (
+                    <AdminPage />
                 ) : (
                     <PlaceholderPage titleKey={activeSection} />
                 )}

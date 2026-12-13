@@ -4,7 +4,7 @@
 // 概要: サイドバーのナビゲーションセクション定義
 // ===================================================
 
-import { LayoutGrid, FlaskConical, CloudSun } from "lucide-react";
+import { LayoutGrid, FlaskConical, CloudSun, ShieldCheck } from "lucide-react";
 
 // Central registry the sidebar renders buttons from. Adding a future
 // section (e.g. Poll/Survey) should only mean adding an entry here.
@@ -32,6 +32,12 @@ export const SIDEBAR_SECTIONS = [
         id: "sandbox",
         icon: FlaskConical,
         roles: null,
+        comingSoon: false,
+    },
+    {
+        id: "admin",
+        icon: ShieldCheck,
+        roles: ["moderator", "admin"], // health and activity of the network(s)
         comingSoon: false,
     },
 ];
