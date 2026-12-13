@@ -14,12 +14,14 @@ import DevQuickLogin from "./DevQuickLogin";
 import "./login.css";
 
 export default function Login() {
-    const { login } = useAuth();
+    const { login, linkError } = useAuth();
     const t = useLanguage().auth.login;
 
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+
+    const linkMessage = linkError === "invalid" ? t.guestInvalid : linkError;
 
     // null = quick-login disabled on the backend (DEV_QUICK_LOGIN not true),
     // in which case nothing dev-related is rendered at all.
@@ -37,7 +39,7 @@ export default function Login() {
         try {
             await login(username, password);
         } catch (error) {
-            setError(error.message);
+            setError(error.response?.data?.message || error.message);
         }
     }
 
@@ -63,7 +65,7 @@ export default function Login() {
                         onChange={(event) => setPassword(event.target.value)}
                     />
 
-                    {error && <div className="login__error">{error}</div>}
+                    {(error || linkMessage) && <div className="login__error">{error || linkMessage}</div>}
 
                     <button className="login__button" type="submit">
                         {t.submit}

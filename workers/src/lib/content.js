@@ -1,6 +1,5 @@
 // Rules shared by announcements and schedule items.
 import { RANK, atLeast } from "./permissions.js";
-import { legacyRole } from "./access.js";
 
 /** Your own items; Administrators any; Managers and above those of lower-ranked authors. */
 export const canModify = (user, access, row) =>
@@ -14,7 +13,7 @@ export const actorOf = (user, access) => ({
     role: access.role,
 });
 
-export const shownRole = (role) => legacyRole(role);
+export const shownRole = (role) => role;
 
 /** The active network and its parent (content flows down). Use as `network_id IN (?, ?)`. */
 export async function readableNetworks(db, networkId) {

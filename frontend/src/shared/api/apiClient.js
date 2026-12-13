@@ -7,6 +7,9 @@
 
 import axios from "axios";
 
+// Where the active network id is kept; sent as X-Network-Id on every request.
+export const NETWORK_KEY = "co-efficient-network";
+
 const apiClient = axios.create({
     baseURL: import.meta.env.VITE_API_URL || "http://localhost:3001/api",
 
@@ -25,17 +28,26 @@ apiClient.interceptors.request.use(
             config.headers.Authorization = `Bearer ${token}`;
         }
 
+        const networkId = localStorage.getItem(NETWORK_KEY);
+
+        if (networkId) {
+            config.headers["X-Network-Id"] = networkId;
+        }
+
         return config;
     },
 
     (error) => Promise.reject(error),
 );
 
+// A wrong password or an invalid guest link also answers 401; that is not an expired session.
+const LOGIN_URLS = ["/auth/login", "/guest/login"];
+
 apiClient.interceptors.response.use(
     (response) => response,
 
     (error) => {
-        if (error.response?.status === 401) {
+        if (error.response?.status === 401 && !LOGIN_URLS.includes(error.config?.url)) {
             console.warn("[API] Unauthorized.");
 
             localStorage.removeItem("co-efficient-token");

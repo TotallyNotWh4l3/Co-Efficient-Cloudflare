@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { hashPassword, verifyPassword } from "../../lib/password.js";
 import { issueToken } from "../../lib/token.js";
-import { legacyRole, resolveNetwork } from "../../lib/access.js";
+import { resolveNetwork } from "../../lib/access.js";
 import { authenticate } from "../../middleware/authenticate.js";
 
 const auth = new Hono();
@@ -14,7 +14,7 @@ const toClient = (user, access) => ({
     displayName: user.display_name ?? user.username,
     // Version of the icon (use it in ?v= of GET /api/users/:id/icon), or null when there is none.
     icon: user.icon_key ? iconVersion(user.icon_key) : null,
-    role: legacyRole(access.role),
+    role: access.role,
     networkId: access.networkId,
     // "user", or "guest" / "display" for a session without an account.
     kind: access.display ? "display" : access.session ? "guest" : "user",

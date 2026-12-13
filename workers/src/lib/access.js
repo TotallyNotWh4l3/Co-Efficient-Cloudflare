@@ -50,9 +50,3 @@ export async function resolveNetwork(db, user, requestedId) {
         .first();
     return child ? { networkId: id, role: "guest" } : null; // read-only
 }
-
-/**
- * The current frontend only knows admin / manager / user. Until it is updated,
- * a Moderator is shown as a manager.
- */
-export const legacyRole = (role) => (role === "moderator" ? "manager" : role);

@@ -1,0 +1,99 @@
+.transit-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* ---- file picker ---- */
+
+.transit-settings__file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 8px;
+    cursor: pointer;
+}
+
+.transit-settings__file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.transit-settings__file-button {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    font-size: 13px;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.transit-settings__file:hover .transit-settings__file-button,
+.transit-settings__file-input:focus-visible + .transit-settings__file-button {
+    background: var(--color-element-hover);
+    border-color: var(--color-border-hover);
+}
+
+.transit-settings__file-name {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* ---- messages ---- */
+
+.transit-settings__error {
+    color: var(--color-error);
+    font-size: 12px;
+    margin: 0 0 8px;
+}
+
+.transit-settings__success {
+    color: var(--color-success);
+    font-size: 12px;
+    margin: 0 0 8px;
+}
+
+.transit-settings__problems {
+    margin: 0 0 8px;
+    color: var(--color-error);
+    font-size: 12px;
+}
+
+.transit-settings__problems-title {
+    margin: 0 0 4px;
+}
+
+.transit-settings__problems ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+/* ---- stop list ---- */
+
+.transit-settings__delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-error);
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.transit-settings__delete-btn:hover {
+    background: var(--color-error-bg);
+    border-color: var(--color-error);
+}

@@ -21,7 +21,6 @@ export default function Settings({ onClose, closing }) {
     const [currentPage, setCurrentPage] = useState(SETTINGS_PAGES[0].id);
     const { user } = useAuth();
     const lang = useLanguage();
-    const isAdmin = user?.role?.toLowerCase() === "admin";
 
     return (
         <div className={`settings ${closing ? "settings--closing" : ""}`}>
@@ -37,7 +36,7 @@ export default function Settings({ onClose, closing }) {
             <SettingsSidebar
                 currentPage={currentPage}
                 onPageChange={setCurrentPage}
-                isAdmin={isAdmin}
+                role={user?.role}
             />
 
             {/* key: replay the entry animation and reset scroll on page change */}

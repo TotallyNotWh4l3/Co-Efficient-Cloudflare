@@ -32,6 +32,7 @@ import CollapsibleHeader from "../../common/ModuleHost/CollapsibleHeader";
 import useHeaderCollapse from "../../common/ModuleHost/useHeaderCollapse";
 import "./schedule-module.css";
 import "./today-schedule-module.css";
+import { atLeast } from "../../shared/utils/roles";
 
 const TICK_MS = 30 * 1000;
 
@@ -184,7 +185,7 @@ export default function TodayScheduleModule({ module }) {
     });
 
     const { tags, upsertTag } = useScheduleTags();
-    const canCreateTag = ["admin", "manager"].includes(user?.role?.toLowerCase());
+    const canCreateTag = atLeast(user, "manager");
     const tagsById = useMemo(() => Object.fromEntries(tags.map((tag) => [tag.id, tag])), [tags]);
 
     // The live hook pushes every created/updated event regardless of scope,

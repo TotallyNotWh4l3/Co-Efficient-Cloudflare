@@ -16,3 +16,13 @@ export function getStops() {
 export function getStop(id) {
     return apiClient.get(`/transit/stops/${encodeURIComponent(id)}`).then(({ data }) => data);
 }
+
+/** Manager and above: adds or replaces the stops of one timetable file ({ version: 2, stops: [...] }). Resolves to { saved: [ids] }. */
+export function uploadStops(file) {
+    return apiClient.put("/transit/stops", file).then(({ data }) => data);
+}
+
+/** Manager and above: removes a stop of the active network. */
+export function deleteStop(id) {
+    return apiClient.delete(`/transit/stops/${encodeURIComponent(id)}`).then(({ data }) => data);
+}

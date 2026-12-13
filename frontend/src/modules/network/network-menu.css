@@ -1,0 +1,39 @@
+/* Network switcher inside the sidebar account menu (items reuse .sidebar__identity-menu-item). */
+
+.network-menu__label {
+    padding: 0.375rem 0.75rem;
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+}
+
+.network-menu__item--sub {
+    padding-left: 1.5rem;
+}
+
+.network-menu__check {
+    display: inline-flex;
+    width: 1rem;
+    flex-shrink: 0;
+}
+
+.network-menu__name {
+    flex: 1;
+}
+
+.network-menu__role {
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+.network-menu__error {
+    margin: 0;
+    padding: 0.375rem 0.75rem;
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+}
+
+.network-menu__separator {
+    height: 1px;
+    margin: 0.25rem;
+    background: var(--color-border);
+}

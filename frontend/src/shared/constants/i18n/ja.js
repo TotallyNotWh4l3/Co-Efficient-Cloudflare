@@ -52,6 +52,7 @@ export default {
 
     auth: {
         login: {
+            guestInvalid: "このゲスト用リンクは無効か、期限切れです。",
             username: "ユーザー名",
             password: "パスワード",
             submit: "ログイン",
@@ -64,6 +65,10 @@ export default {
         },
     },
 
+    network: {
+        label: "ネットワーク",
+        switchFailed: "ネットワークを切り替えできませんでした。",
+    },
     userMenu: {
         guest: "ゲスト",
         account: "アカウント",
@@ -448,6 +453,8 @@ export default {
             interface: "画面設定",
             dashboard: "ダッシュボード",
             modules: "ウィジェット",
+            transit: "交通",
+            guest: "ゲストアクセス",
             users: "ユーザー管理",
             about: "アプリについて",
         },
@@ -756,6 +763,81 @@ export default {
             },
         },
 
+        transit: {
+            title: "時刻表の管理",
+            description:
+                "このネットワークの駅・バス停の時刻表 (version 2 の JSON) を登録します。同じ id の駅・バス停は置き換えられます。",
+            upload: {
+                title: "アップロード",
+                choose: "JSONファイルを選択",
+                noFile: "ファイルが選択されていません",
+                summary: "{count} 件: {ids}",
+                submit: "アップロード",
+                submitting: "アップロード中…",
+                success: "保存しました: {ids}",
+                notJson: "このファイルは正しいJSONではありません。",
+                notTimetable: 'このファイルに駅・バス停がありません。{"version": 2, "stops": [...]} の形式にしてください。',
+                tooLarge: "ファイルが 100 KB を超えています。",
+                genericError: "アップロードに失敗しました。",
+                problemsTitle: "見つかった問題:",
+            },
+            stops: {
+                title: "このネットワークの駅・バス停",
+                loading: "読み込み中…",
+                loadError: "駅・バス停を読み込めませんでした。",
+                empty: "まだ登録されていません。",
+                directions: "{count} 方面",
+                delete: "削除",
+                confirm: "「{name}」を削除しますか？この操作は取り消せません。",
+                notInNetwork: "この駅・バス停は親ネットワークのもので、ここでは削除できません。",
+                genericError: "削除に失敗しました。",
+            },
+        },
+        guest: {
+            title: "ゲストアクセス",
+            description:
+                "アカウントなしで閲覧だけできるQRコードを作ります。来訪者や共有画面向けです。ゲストには「ゲストに表示」にした項目だけが見えます。",
+            create: {
+                title: "新しいゲストセッション",
+                name: "名前",
+                namePlaceholder: "例: オープンキャンパス",
+                duration: "有効期間",
+                durations: {
+                    never: "24時間365日 (期限なし)",
+                    h8: "8時間",
+                    h24: "24時間",
+                    d7: "7日間",
+                },
+                subNetworks: "次の下位ネットワークも含める",
+                subNetworksNote: "期限なしのセッションでは選べません。",
+                useLayout: "自分の現在のダッシュボードレイアウトを使う",
+                submit: "QRコードを作成",
+                submitting: "作成中…",
+                nameRequired: "名前を入力してください。",
+                genericError: "セッションを作成できませんでした。",
+            },
+            result: {
+                title: "読み取って開く",
+                warning:
+                    "このQRコードは今回しか表示されません。持っている人は、セッションが終了または取り消されるまで、このネットワークのゲスト向け項目を見られます。",
+                link: "リンク",
+                copy: "リンクをコピー",
+                copied: "コピーしました",
+                done: "閉じる",
+            },
+            sessions: {
+                title: "ゲストセッション",
+                loading: "読み込み中…",
+                loadError: "ゲストセッションを読み込めませんでした。",
+                empty: "まだありません。",
+                status: { active: "有効", expired: "期限切れ", revoked: "取り消し済み" },
+                never: "期限なし",
+                until: "{date} まで",
+                revoke: "取り消す",
+                confirm: "「{name}」を取り消しますか？使用中の端末はすぐに見られなくなります。",
+                genericError: "取り消せませんでした。",
+            },
+        },
         users: {
             title: "ユーザー管理",
             description: "ユーザーと権限を管理します。",
@@ -780,8 +862,10 @@ export default {
             },
 
             roles: {
+                guest: "ゲスト",
                 user: "一般ユーザー",
                 manager: "マネージャー",
+                moderator: "モデレーター",
                 admin: "管理者",
             },
 

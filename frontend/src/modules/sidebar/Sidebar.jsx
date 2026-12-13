@@ -10,6 +10,7 @@ import { User, Settings, Lock, LockOpen, LogIn, LogOut } from "lucide-react";
 import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
 import { getVisibleSections } from "./sections";
+import NetworkMenuGroup from "../network/NetworkMenuGroup";
 import "./sidebar.css";
 
 // Grace period, so briefly slipping off the panel doesn't close it.
@@ -22,7 +23,7 @@ export default function Sidebar({ sidebar, activeSection, onSelectSection, onOpe
 
     const isLoggedIn = user !== null;
     const visibleSections = getVisibleSections(user);
-    const displayName = isLoggedIn ? user.username : "Guest";
+    const displayName = isLoggedIn ? (user.displayName ?? user.username) : "Guest";
 
     // The account menu renders outside the panel, so moving onto it must not close the panel.
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -87,6 +88,8 @@ export default function Sidebar({ sidebar, activeSection, onSelectSection, onOpe
                                         {T.login}
                                     </DropdownMenu.Item>
                                 )}
+
+                                {isLoggedIn && user.kind === "user" && <NetworkMenuGroup />}
 
                                 {isLoggedIn && (
                                     <DropdownMenu.Item

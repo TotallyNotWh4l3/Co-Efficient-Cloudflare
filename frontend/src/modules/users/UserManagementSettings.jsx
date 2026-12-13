@@ -17,6 +17,7 @@ import { useLanguage } from "../settings/useLanguage";
 
 import Settings from "../settings/components/SettingsComponents";
 import SetPasswordDialog from "../settings/SetPasswordDialog";
+import { ROLE_ORDER, rankOf } from "../../shared/utils/roles";
 
 export default function UserManagementSettings() {
     const { users, isLoading, error, createUser, updateUserRole, updateUserPassword, deleteUser } =
@@ -25,14 +26,20 @@ export default function UserManagementSettings() {
 
     const T = useLanguage();
     const copy = T?.settings?.users ?? {};
-    const roleLabels = copy.roles ?? { user: "User", manager: "Manager", admin: "Admin" };
+    const roleLabels = copy.roles ?? {
+        guest: "Guest",
+        user: "User",
+        manager: "Manager",
+        moderator: "Moderator",
+        admin: "Admin",
+    };
     const passwordCopy = copy.setPassword ?? {};
 
-    const ROLE_OPTIONS = [
-        { id: "user", label: roleLabels.user },
-        { id: "manager", label: roleLabels.manager },
-        { id: "admin", label: roleLabels.admin },
-    ];
+    // Nobody can grant a role above their own (the server checks this too).
+    const myRank = rankOf(currentUser);
+    const ALL_ROLE_OPTIONS = ROLE_ORDER.map((id) => ({ id, label: roleLabels[id] ?? id }));
+    const ROLE_OPTIONS = ALL_ROLE_OPTIONS.filter((option) => rankOf(option.id) <= myRank);
+    const isAboveMe = (u) => rankOf(u.role) > myRank;
 
     const [form, setForm] = useState({ username: "", password: "", role: "user" });
     const [formError, setFormError] = useState(null);
@@ -177,10 +184,16 @@ export default function UserManagementSettings() {
                             </Settings.RowContent>
 
                             <Settings.Select
-                                options={ROLE_OPTIONS}
+                                options={isAboveMe(u) ? ALL_ROLE_OPTIONS : ROLE_OPTIONS}
                                 value={u.role}
-                                disabled={u.id === currentUser?.id}
-                                onChange={(e) => updateUserRole(u.id, e.target.value)}
+                                disabled={u.id === currentUser?.id || isAboveMe(u)}
+                                onChange={(e) =>
+                                    updateUserRole(u.id, e.target.value).catch((err) =>
+                                        setFormError(
+                                            err.response?.data?.message || copy.addUser?.genericError,
+                                        ),
+                                    )
+                                }
                             />
 
                             <button
@@ -193,7 +206,7 @@ export default function UserManagementSettings() {
 
                             <button
                                 className="user-mgmt-settings__delete-btn"
-                                disabled={u.id === currentUser?.id}
+                                disabled={u.id === currentUser?.id || isAboveMe(u)}
                                 onClick={() => handleDelete(u.id, u.username)}
                                 title={copy.delete?.title}
                             >

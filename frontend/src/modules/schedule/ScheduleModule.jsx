@@ -28,13 +28,15 @@ import {
 } from "./utils/scheduleHelpers";
 
 import "./schedule-module.css";
+import { atLeast, canWrite } from "../../shared/utils/roles";
 
 export default function ScheduleModule({ module }) {
     const { user } = useAuth();
     const lang = useLanguage();
     const t = lang.modules.schedule;
     const header = useHeaderCollapse(module);
-    const isManagerOrAdmin = ["admin", "manager"].includes(user?.role?.toLowerCase());
+    const isManagerOrAdmin = atLeast(user, "manager");
+    const canAdd = canWrite(user);
 
     // ---- View mode (stored in module.settings; edited on the Module Settings page) ----
     const viewMode = module.settings?.viewMode === "relative" ? "relative" : "absolute";
@@ -186,7 +188,7 @@ export default function ScheduleModule({ module }) {
 
             <CollapsibleHeader collapsed={header.collapsed} onToggle={header.toggle}>
                 <ScheduleHeader
-                    onAdd={() => openAddForm(todayStr)}
+                    onAdd={canAdd ? () => openAddForm(todayStr) : undefined}
                     onManageTags={() => setShowTagManager(true)}
                     canManageTags={isManagerOrAdmin}
                 />
@@ -244,7 +246,7 @@ export default function ScheduleModule({ module }) {
                     events={eventsByDay[dayListDate] || []}
                     tagsById={tagsById}
                     onClose={closeDayList}
-                    onAdd={openAddForm}
+                    onAdd={canAdd ? openAddForm : undefined}
                     onSelectEvent={openDetail}
                 />
             )}

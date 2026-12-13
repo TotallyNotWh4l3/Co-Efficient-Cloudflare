@@ -20,6 +20,7 @@ import LocationList from "../../locations/LocationList";
 import { LANGUAGE_OPTIONS } from "../../../shared/constants/interface/options";
 
 import { Computer } from "lucide-react";
+import { atLeast } from "../../../shared/utils/roles";
 
 export default function InterfaceSettings() {
     const { loading, settings, updatePreference, applyTheme, applyLocation } = useSettings();
@@ -39,11 +40,10 @@ export default function InterfaceSettings() {
         return <div className="interface-settings">{T.settings.status.loadFailed}</div>;
     }
 
-    const role = user?.role?.toLowerCase();
-    // Same permission tier as Locations — managing the shared list (themes,
+        // Same permission tier as Locations — managing the shared list (themes,
     // locations) is manager/admin only. The backend also enforces this;
     // this just keeps the buttons from showing to everyone.
-    const canManageShared = role === "manager" || role === "admin";
+    const canManageShared = atLeast(user, "manager");
 
     const themeOptions = (themes ?? []).map((theme) => ({
         id: theme.id,

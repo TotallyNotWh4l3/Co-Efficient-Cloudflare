@@ -5,16 +5,13 @@
 // 概要: スケジュールヘルパー関数
 // ===================================================
 
+import { canModifyItem } from "../../../shared/utils/roles";
+
 export const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export const ROLE_RANK = { user: 0, manager: 1, admin: 2 };
-
-/** Admin edits everyone's; manager edits managers-below (i.e. users); everyone edits their own. */
+/** Own events; Administrators anything; Managers and above those of lower-ranked authors; Guests nothing. */
 export function canModify(actor, event) {
-    if (!actor) return false;
-    const actorRank = ROLE_RANK[actor.role?.toLowerCase()] ?? 0;
-    const eventRank = ROLE_RANK[event.authorRole?.toLowerCase()] ?? 0;
-    return actorRank > eventRank || event.authorId === actor.id;
+    return canModifyItem(actor, { authorId: event.authorId, authorRole: event.authorRole });
 }
 
 export function formatDateStr(date) {

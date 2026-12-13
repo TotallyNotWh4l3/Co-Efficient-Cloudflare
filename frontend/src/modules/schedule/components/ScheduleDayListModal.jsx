@@ -72,12 +72,14 @@ export default function ScheduleDayListModal({
                     )}
                 </div>
 
-                <div className="sch-overlay-footer">
-                    <button className="sch-btn-primary" onClick={() => onAdd(dateStr)}>
-                        <Plus className="icon-xs" />
-                        <span>{t.addEvent}</span>
-                    </button>
-                </div>
+                {onAdd && (
+                    <div className="sch-overlay-footer">
+                        <button className="sch-btn-primary" onClick={() => onAdd(dateStr)}>
+                            <Plus className="icon-xs" />
+                            <span>{t.addEvent}</span>
+                        </button>
+                    </div>
+                )}
             </div>
         </AnimatedLayer>
     );

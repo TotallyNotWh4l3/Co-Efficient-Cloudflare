@@ -7,12 +7,13 @@
 
 import "./settings-sidebar.css";
 import { useLanguage } from "./useLanguage";
+import { atLeast } from "../../shared/utils/roles";
 
 import { SETTINGS_PAGES } from "../../shared/constants/interface/options";
 
-export default function SettingsSidebar({ currentPage, onPageChange, isAdmin }) {
+export default function SettingsSidebar({ currentPage, onPageChange, role }) {
     const lang = useLanguage();
-    const visiblePages = SETTINGS_PAGES.filter((page) => !page.adminOnly || isAdmin);
+    const visiblePages = SETTINGS_PAGES.filter((page) => !page.minRole || atLeast(role, page.minRole));
 
     return (
         <aside className="settings-sidebar">

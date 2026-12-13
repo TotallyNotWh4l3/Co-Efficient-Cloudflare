@@ -57,6 +57,7 @@ export default {
     },
     auth: {
         login: {
+            guestInvalid: "This guest link is not valid or has expired.",
             username: "Username",
             password: "Password",
             submit: "Login",
@@ -67,6 +68,10 @@ export default {
                 noUsers: "No users found.",
             },
         },
+    },
+    network: {
+        label: "Network",
+        switchFailed: "Could not switch network.",
     },
     userMenu: {
         guest: "Guest",
@@ -415,6 +420,8 @@ export default {
             interface: "Interface",
             dashboard: "Dashboard",
             modules: "Modules",
+            transit: "Transit",
+            guest: "Guest access",
             users: "Users",
             about: "About",
         },
@@ -687,6 +694,82 @@ export default {
                 done: "Done",
             },
         },
+        transit: {
+            title: "Transit timetables",
+            description:
+                "Upload timetable files (version 2 JSON) for the stops in this network. A stop with an id that already exists is replaced.",
+            upload: {
+                title: "Upload",
+                choose: "Choose JSON file",
+                noFile: "No file selected",
+                summary: "{count} stop(s): {ids}",
+                submit: "Upload",
+                submitting: "Uploading…",
+                success: "Saved: {ids}",
+                notJson: "This file is not valid JSON.",
+                notTimetable: 'This file has no stops. Expected {"version": 2, "stops": [...]}.',
+                tooLarge: "This file is larger than 100 KB.",
+                genericError: "Upload failed.",
+                problemsTitle: "Problems found:",
+            },
+            stops: {
+                title: "Stops in this network",
+                loading: "Loading stops…",
+                loadError: "Unable to load stops.",
+                empty: "No stops yet.",
+                directions: "{count} direction(s)",
+                delete: "Delete stop",
+                confirm: 'Delete "{name}"? This cannot be undone.',
+                notInNetwork:
+                    "This stop comes from the parent network and cannot be deleted here.",
+                genericError: "Failed to delete stop.",
+            },
+        },
+        guest: {
+            title: "Guest access",
+            description:
+                "Create a QR code for read-only access without an account, for visitors and shared screens. Guests only see items marked as visible to guests.",
+            create: {
+                title: "New guest session",
+                name: "Name",
+                namePlaceholder: "e.g. Open campus",
+                duration: "Valid for",
+                durations: {
+                    never: "24/7 (no expiry)",
+                    h8: "8 hours",
+                    h24: "24 hours",
+                    d7: "7 days",
+                },
+                subNetworks: "Also include these sub-networks",
+                subNetworksNote: "Not available for 24/7 sessions.",
+                useLayout: "Use my current dashboard layout",
+                submit: "Create QR code",
+                submitting: "Creating…",
+                nameRequired: "Enter a name.",
+                genericError: "Could not create the session.",
+            },
+            result: {
+                title: "Scan to open",
+                warning:
+                    "This QR code is shown only once. Anyone who has it can see the guest items of this network until the session ends or is revoked.",
+                link: "Link",
+                copy: "Copy link",
+                copied: "Copied",
+                done: "Done",
+            },
+            sessions: {
+                title: "Guest sessions",
+                loading: "Loading sessions…",
+                loadError: "Unable to load guest sessions.",
+                empty: "No guest sessions yet.",
+                status: { active: "Active", expired: "Expired", revoked: "Revoked" },
+                never: "24/7",
+                until: "until {date}",
+                revoke: "Revoke",
+                confirm: 'Revoke "{name}"? Devices using it lose access immediately.',
+                genericError: "Could not revoke the session.",
+            },
+        },
         users: {
             title: "User Management",
             description: "Create accounts and manage roles for other users.",
@@ -708,8 +791,10 @@ export default {
                 joined: "Joined {date}",
             },
             roles: {
+                guest: "Guest",
                 user: "User",
                 manager: "Manager",
+                moderator: "Moderator",
                 admin: "Admin",
             },
             delete: {

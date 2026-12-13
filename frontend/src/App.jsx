@@ -60,23 +60,33 @@ function DashboardStateProvider({ user, children }) {
     return <DashboardProvider value={dashboardState}>{children}</DashboardProvider>;
 }
 
-export default function App() {
-    const authState = useAuthState();
+// Everything that holds per-network data (settings, dashboard layout, polling state, dialogs)
+// lives in here. App gives it key={networkId}, so switching network remounts it and
+// every hook loads again for the new network.
+function Session({ authState }) {
     const settingsState = useSettingsState(authState.user);
     const dialogState = useDialogState();
     console.log("[App] settingsState:", settingsState);
 
     return (
+        <SettingsProvider value={settingsState}>
+            <DialogProvider value={dialogState}>
+                <RealtimeProvider>
+                    <DashboardStateProvider user={authState.user}>
+                        <AppContent />
+                    </DashboardStateProvider>
+                </RealtimeProvider>
+            </DialogProvider>
+        </SettingsProvider>
+    );
+}
+
+export default function App() {
+    const authState = useAuthState();
+
+    return (
         <AuthProvider value={authState}>
-            <SettingsProvider value={settingsState}>
-                <DialogProvider value={dialogState}>
-                    <RealtimeProvider>
-                        <DashboardStateProvider user={authState.user}>
-                            <AppContent />
-                        </DashboardStateProvider>
-                    </RealtimeProvider>
-                </DialogProvider>
-            </SettingsProvider>
+            <Session key={authState.user?.networkId ?? "none"} authState={authState} />
         </AuthProvider>
     );
 }

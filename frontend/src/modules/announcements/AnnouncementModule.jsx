@@ -21,6 +21,7 @@ import AnnouncementDetailOverlay from "./components/AnnouncementDetailOverlay";
 import AnnouncementFormModal from "./components/AnnouncementFormModal";
 import AnnouncementArchiveModal from "./AnnouncementArchiveModal";
 import "./announcement-module.css";
+import { atLeast, canWrite, canModifyItem } from "../../shared/utils/roles";
 
 export default function AnnouncementModule({ module }) {
     const { settings } = useSettings();
@@ -59,10 +60,8 @@ export default function AnnouncementModule({ module }) {
     const [formCategories, setFormCategories] = useState(["general"]);
     const [formIsPinned, setFormIsPinned] = useState(false);
 
-    const role = (currentUser?.role || "").toLowerCase();
-    const isAdmin = role === "admin";
-    const isManagerOrAbove = role === "manager" || isAdmin;
-    const canModify = (item) => isAdmin || item.authorId === currentUser?.id;
+    const isManagerOrAbove = atLeast(currentUser, "manager");
+    const canModify = (item) => canModifyItem(currentUser, item);
 
     const showToast = (msg) => {
         setSuccessToast(msg);
@@ -180,7 +179,7 @@ export default function AnnouncementModule({ module }) {
                 <AnnouncementHeader
                     filteredCount={filtered.length}
                     unreadCount={unreadCount}
-                    currentUser={currentUser}
+                    currentUser={canWrite(currentUser) ? currentUser : null}
                     onCreate={openCreate}
                     onOpenArchive={() => setShowArchiveModal(true)}
                 />

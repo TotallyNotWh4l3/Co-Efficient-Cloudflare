@@ -32,10 +32,12 @@ export default function ScheduleHeader({
                         <Tags className="icon-xs" />
                     </button>
                 )}
-                <button className="sch-btn-primary" onClick={onAdd}>
-                    <Plus className="icon-xs" />
-                    <span>{t.addEvent}</span>
-                </button>
+                {onAdd && (
+                    <button className="sch-btn-primary" onClick={onAdd}>
+                        <Plus className="icon-xs" />
+                        <span>{t.addEvent}</span>
+                    </button>
+                )}
             </div>
         </div>
     );

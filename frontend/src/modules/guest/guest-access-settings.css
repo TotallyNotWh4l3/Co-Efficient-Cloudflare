@@ -1,0 +1,103 @@
+.guest-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.guest-settings__form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 4px;
+}
+
+/* ---- QR code: always black on white so cameras can read it in dark themes too ---- */
+
+.guest-settings__qr {
+    align-self: flex-start;
+    margin: 4px 0 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #fff;
+    line-height: 0;
+}
+
+.guest-settings__warning {
+    margin: 8px 0;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+.guest-settings__actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* ---- form pieces ---- */
+
+.guest-settings__subs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.guest-settings__legend {
+    margin-bottom: 6px;
+    padding: 0;
+    color: var(--color-text);
+    font-size: 14px;
+}
+
+.guest-settings__check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.guest-settings__note {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+.guest-settings__error {
+    color: var(--color-error);
+    font-size: 12px;
+    margin: -4px 0 0;
+}
+
+/* ---- session list ---- */
+
+.guest-settings__revoke-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-error);
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        opacity 0.15s ease;
+}
+
+.guest-settings__revoke-btn:hover:not(:disabled) {
+    background: var(--color-error-bg);
+    border-color: var(--color-error);
+}
+
+.guest-settings__revoke-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

@@ -25,7 +25,7 @@ async function hashCode(code) {
 }
 
 const isActive = (row, stamp) => !row.revoked_at && (!row.expires_at || row.expires_at > stamp);
-const guestUser = { id: 0, username: "guest", displayName: "Guest", role: "guest" };
+const guestUser = { id: 0, username: "guest", displayName: "Guest", role: "guest", kind: "guest" };
 
 // ---------- public: exchange the code from the QR link for a token ----------
 
