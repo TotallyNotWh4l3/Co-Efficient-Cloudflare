@@ -1,20 +1,23 @@
-import { Monitor, Blocks, LayoutDashboard, CircleHelp, Users, TrainFront, QrCode } from "lucide-react";
+import { Monitor, Blocks, LayoutDashboard, CircleHelp, Users, TrainFront, QrCode, Tv } from "lucide-react";
 
 // Page titles live in en.js / ja.js under settings.sidebar[page.id].
 export const SETTINGS_PAGES = [
     {
         id: "interface",
         icon: Monitor,
+        minRole: "user", // Guests are read-only, so there is nothing they could save here
     },
 
     {
         id: "modules",
         icon: Blocks,
+        minRole: "user",
     },
 
     {
         id: "dashboard",
         icon: LayoutDashboard,
+        minRole: "user",
     },
 
     {
@@ -27,6 +30,12 @@ export const SETTINGS_PAGES = [
         id: "guest",
         icon: QrCode,
         minRole: "moderator", // Moderators and above create guest sessions
+    },
+
+    {
+        id: "display",
+        icon: Tv,
+        minRole: "moderator", // Moderators and above pair and revoke display screens
     },
 
     {

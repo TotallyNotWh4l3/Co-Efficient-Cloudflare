@@ -11,6 +11,8 @@ import { useAuth } from "./useAuth";
 import { useLanguage } from "../settings/useLanguage";
 import { getDevUsers } from "./authService";
 import DevQuickLogin from "./DevQuickLogin";
+import DisplayPairing from "../display/DisplayPairing";
+import { DISPLAY_DEVICE_KEY } from "../display/displayService";
 import "./login.css";
 
 export default function Login() {
@@ -20,6 +22,12 @@ export default function Login() {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+
+    // A screen opens straight on the pairing code: after it was paired once (and then revoked),
+    // or when its start page is <origin>/#display.
+    const [pairing, setPairing] = useState(
+        () => window.location.hash === "#display" || localStorage.getItem(DISPLAY_DEVICE_KEY) === "1",
+    );
 
     const linkMessage = linkError === "invalid" ? t.guestInvalid : linkError;
 
@@ -42,6 +50,18 @@ export default function Login() {
             setError(error.response?.data?.message || error.message);
         }
     }
+
+    function leavePairing() {
+        localStorage.removeItem(DISPLAY_DEVICE_KEY);
+
+        if (window.location.hash === "#display") {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+
+        setPairing(false);
+    }
+
+    if (pairing) return <DisplayPairing onBack={leavePairing} />;
 
     return (
         <main className="login">
@@ -69,6 +89,10 @@ export default function Login() {
 
                     <button className="login__button" type="submit">
                         {t.submit}
+                    </button>
+
+                    <button type="button" className="login__link" onClick={() => setPairing(true)}>
+                        {t.useAsDisplay}
                     </button>
                 </form>
 

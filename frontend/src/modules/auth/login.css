@@ -88,3 +88,21 @@
 
     border-radius: 0.5rem;
 }
+
+.login__link {
+    align-self: center;
+    padding: 0.25rem;
+
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    text-decoration: underline;
+
+    background: none;
+    border: none;
+
+    cursor: pointer;
+}
+
+.login__link:hover {
+    color: var(--color-text);
+}

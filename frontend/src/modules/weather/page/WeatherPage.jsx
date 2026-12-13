@@ -14,6 +14,8 @@ import useWeather from "../useWeather";
 import { useLocation } from "../../locations/useLocation";
 import { useSettings } from "../../settings/useSettings";
 import { useLanguage } from "../../settings/useLanguage";
+import { useAuth } from "../../auth/useAuth";
+import { canWrite } from "../../../shared/utils/roles";
 
 import CollapsibleHeader from "../../../common/ModuleHost/CollapsibleHeader";
 import Compass from "../components/Compass";
@@ -120,6 +122,7 @@ export default function WeatherPage() {
     const T = lang.weatherPage;
     const { locationOptions } = useLocation();
     const { settings, updatePreference } = useSettings();
+    const { user } = useAuth();
 
     const [locationId, setLocationId] = useState(null);
     const [rangeId, setRangeId] = useState("h48");
@@ -291,7 +294,7 @@ export default function WeatherPage() {
                         <SlidersHorizontal size={14} />
                     </button>
 
-                    {withEdit && (
+                    {withEdit && canWrite(user) && (
                         <WeatherEditControls
                             T={T}
                             editing={editActive}

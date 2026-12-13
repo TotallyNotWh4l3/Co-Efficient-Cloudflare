@@ -15,6 +15,7 @@ import ModuleSettings from "./pages/ModuleSettings";
 import DashboardSettings from "./pages/DashboardSettings";
 import AboutSettings from "./pages/AboutSettings";
 import GuestAccessSettings from "../guest/GuestAccessSettings";
+import DisplaySettings from "../display/DisplaySettings";
 import TransitSettings from "../transit/TransitSettings";
 import UserManagementSettings from "../users/UserManagementSettings";
 import { useLanguage } from "./useLanguage";
@@ -25,6 +26,7 @@ const PAGE_COMPONENTS = {
     dashboard: DashboardSettings,
     transit: TransitSettings,
     guest: GuestAccessSettings,
+    display: DisplaySettings,
     users: UserManagementSettings,
     about: AboutSettings,
 };

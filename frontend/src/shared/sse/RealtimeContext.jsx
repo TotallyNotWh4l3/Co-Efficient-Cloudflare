@@ -4,19 +4,28 @@
 //       GET /api/sync を定期的に呼び、リソースごとのバージョン番号が
 //       変わったら、そのリソースを使うフックに読み直しを依頼する。
 //       変更がなければサーバーは 304 を返す。タブが非表示の間は停止。
-//       間隔は VITE_POLL_INTERVAL_MS (既定 30000ms)。
+//       間隔は VITE_POLL_INTERVAL_MS (既定 30000ms)。ゲストは VITE_GUEST_POLL_INTERVAL_MS (既定 120000ms)。
 //       Workers 無料枠 (1日10万リクエスト) に直結するので下げすぎ注意。
 // ===================================================
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import apiClient from "../api/apiClient";
+import { useAuth } from "../../modules/auth/useAuth";
 
 const RealtimeContext = createContext(null);
 
 const POLL_INTERVAL_MS = Math.max(5000, Number(import.meta.env.VITE_POLL_INTERVAL_MS) || 30000);
+// QR guest sessions can stay open 24/7, so they poll less often. Display sessions keep the normal pace.
+const GUEST_POLL_INTERVAL_MS = Math.max(
+    POLL_INTERVAL_MS,
+    Number(import.meta.env.VITE_GUEST_POLL_INTERVAL_MS) || 120000,
+);
 
 export function RealtimeProvider({ children }) {
     const listeners = useRef(new Set()); // { resource, callback }
     const state = useRef({ etag: null, seen: null, timer: null, busy: false });
+    const { user } = useAuth();
+    const intervalMs = useRef(POLL_INTERVAL_MS);
+    intervalMs.current = user?.kind === "guest" ? GUEST_POLL_INTERVAL_MS : POLL_INTERVAL_MS;
 
     const poll = useCallback(async () => {
         const s = state.current;
@@ -53,7 +62,7 @@ export function RealtimeProvider({ children }) {
         }
 
         clearTimeout(s.timer);
-        if (listeners.current.size > 0) s.timer = setTimeout(poll, POLL_INTERVAL_MS);
+        if (listeners.current.size > 0) s.timer = setTimeout(poll, intervalMs.current);
     }, []);
 
     useEffect(() => {

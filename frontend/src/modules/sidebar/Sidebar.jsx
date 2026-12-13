@@ -10,6 +10,7 @@ import { User, Settings, Lock, LockOpen, LogIn, LogOut } from "lucide-react";
 import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
 import { getVisibleSections } from "./sections";
+import { canWrite } from "../../shared/utils/roles";
 import NetworkMenuGroup from "../network/NetworkMenuGroup";
 import "./sidebar.css";
 
@@ -91,7 +92,7 @@ export default function Sidebar({ sidebar, activeSection, onSelectSection, onOpe
 
                                 {isLoggedIn && user.kind === "user" && <NetworkMenuGroup />}
 
-                                {isLoggedIn && (
+                                {isLoggedIn && user.kind !== "display" && (
                                     <DropdownMenu.Item
                                         className="sidebar__identity-menu-item"
                                         onSelect={logout}
@@ -113,14 +114,16 @@ export default function Sidebar({ sidebar, activeSection, onSelectSection, onOpe
                         >
                             {isLocked ? <Lock size={15} /> : <LockOpen size={15} />}
                         </button>
-                        <button
-                            className="sidebar__icon-btn"
-                            onClick={onOpenSettings}
-                            aria-label={T.settings}
-                            title={T.settings}
-                        >
-                            <Settings size={15} />
-                        </button>
+                        {canWrite(user) && (
+                            <button
+                                className="sidebar__icon-btn"
+                                onClick={onOpenSettings}
+                                aria-label={T.settings}
+                                title={T.settings}
+                            >
+                                <Settings size={15} />
+                            </button>
+                        )}
                     </div>
                 </div>
 

@@ -9,6 +9,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuthContext } from "./AuthContext";
 import * as AuthService from "./authService";
 import { NETWORK_KEY } from "../../shared/api/apiClient";
+import { DISPLAY_DEVICE_KEY } from "../display/displayService";
 
 const TOKEN_KEY = "co-efficient-token";
 
@@ -179,6 +180,27 @@ export function useAuthState() {
         console.log("[Auth] DEV quick-login successful.");
     }, []);
 
+    // A screen that was approved on the pairing page: its "ds_..." token works like a login token.
+    const startDisplay = useCallback(async (token) => {
+        localStorage.setItem(TOKEN_KEY, token);
+        localStorage.removeItem(NETWORK_KEY);
+
+        try {
+            const user = await AuthService.getCurrentUser();
+
+            rememberNetwork(user);
+            localStorage.setItem(DISPLAY_DEVICE_KEY, "1");
+
+            setAuth({ user, token, loading: false });
+
+            console.log("[Auth] Display session started.");
+        } catch (error) {
+            localStorage.removeItem(TOKEN_KEY);
+
+            throw error;
+        }
+    }, []);
+
     const logout = useCallback(() => {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(NETWORK_KEY);
@@ -220,6 +242,7 @@ export function useAuthState() {
 
         login,
         devLogin,
+        startDisplay,
         logout,
         switchNetwork,
     };

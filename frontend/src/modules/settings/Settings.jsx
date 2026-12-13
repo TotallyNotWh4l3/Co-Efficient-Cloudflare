@@ -12,14 +12,17 @@ import "./settings.css";
 import { useLanguage } from "./useLanguage";
 import { SETTINGS_PAGES } from "../../shared/constants/interface/options";
 import { useAuth } from "../auth/useAuth";
+import { atLeast } from "../../shared/utils/roles";
 
 import SettingsSidebar from "./SettingsSidebar";
 import SettingsContent from "./SettingsContent";
 import { X } from "lucide-react";
 
 export default function Settings({ onClose, closing }) {
-    const [currentPage, setCurrentPage] = useState(SETTINGS_PAGES[0].id);
     const { user } = useAuth();
+    const firstPage =
+        SETTINGS_PAGES.find((page) => !page.minRole || atLeast(user?.role, page.minRole)) ?? SETTINGS_PAGES[0];
+    const [currentPage, setCurrentPage] = useState(firstPage.id);
     const lang = useLanguage();
 
     return (
