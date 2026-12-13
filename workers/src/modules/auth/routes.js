@@ -12,6 +12,8 @@ const toClient = (user, access) => ({
     displayName: user.display_name ?? user.username,
     role: legacyRole(access.role),
     networkId: access.networkId,
+    // "user", or "guest" / "display" for a session without an account.
+    kind: access.display ? "display" : access.session ? "guest" : "user",
 });
 
 // Verified against when the username is unknown, so both failures take the same time.

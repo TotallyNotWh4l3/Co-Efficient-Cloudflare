@@ -168,6 +168,11 @@ const validSettings = (value) =>
 
 // Reading also heals the layout (modules that no longer fit are moved), like the old server did.
 dashboard.get("/", async (c) => {
+    // A guest or display session may have a fixed layout chosen by whoever created it.
+    const access = c.get("access");
+    const fixed = access.display?.layout ?? access.session?.layout;
+    if (fixed) return c.json(toState(fixed, DEVICES.includes(c.req.query("device")) ? c.req.query("device") : "desktop"));
+
     const { item, key } = await mutate(c, (it) => void applyReflow(it, it.columns, it.rows));
     return c.json(toState(item, key.device));
 });

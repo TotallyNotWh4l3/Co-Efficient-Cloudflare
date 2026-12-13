@@ -10,6 +10,7 @@ import { authenticate } from "../../middleware/authenticate.js";
 import { requireRole } from "../../middleware/requireRole.js";
 import { issueGuestToken } from "../../lib/token.js";
 import { audit } from "../../lib/audit.js";
+import { readLayout } from "../../lib/screenLayout.js";
 import { now } from "../../lib/sync.js";
 
 const MAX_ACTIVE_PER_NETWORK = 20;
@@ -63,7 +64,8 @@ guest.post("/refresh", async (c) => {
 const toClient = (row, stamp) => ({
     id: row.id,
     name: row.name,
-    config: JSON.parse(row.config),
+    config: (({ layout, ...rest }) => rest)(JSON.parse(row.config)),
+    hasLayout: Boolean(JSON.parse(row.config).layout),
     createdAt: row.created_at,
     expiresAt: row.expires_at,
     revokedAt: row.revoked_at,
@@ -109,6 +111,10 @@ guest.post("/sessions", requireRole("moderator"), async (c) => {
         }
     }
 
+    // Optional fixed layout for this session: "mine" (copy the caller's) or a layout object.
+    const { layout, error } = await readLayout(c.env.DB, user, networkId, body.layout);
+    if (error) return c.json({ message: error }, 400);
+
     const stamp = now();
     const active = await c.env.DB.prepare(
         "SELECT COUNT(*) AS n FROM guest_sessions WHERE network_id = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?)",
@@ -121,7 +127,7 @@ guest.post("/sessions", requireRole("moderator"), async (c) => {
 
     const code = toBase64Url(crypto.getRandomValues(new Uint8Array(24)));
     const expiresAt = hours === null ? null : new Date(Date.now() + hours * 3_600_000).toISOString();
-    const config = JSON.stringify({ subNetworks: [...new Set(subNetworks)] });
+    const config = JSON.stringify({ subNetworks: [...new Set(subNetworks)], ...(layout ? { layout } : {}) });
 
     const [created] = await c.env.DB.batch([
         c.env.DB.prepare(

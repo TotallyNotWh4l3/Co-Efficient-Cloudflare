@@ -19,6 +19,7 @@ import geocoding from "./modules/geocoding/routes.js";
 import networks from "./modules/networks/routes.js";
 import admin from "./modules/admin/routes.js";
 import guest from "./modules/guest/routes.js";
+import display from "./modules/display/routes.js";
 import { purgeAudit } from "./lib/audit.js";
 
 const app = new Hono().basePath("/api");
@@ -56,6 +57,7 @@ app.route("/geocoding", geocoding);
 app.route("/networks", networks);
 app.route("/admin", admin);
 app.route("/guest", guest);
+app.route("/display", display);
 
 app.notFound((c) => c.json({ message: "Not found." }, 404));
 app.onError((error, c) => {

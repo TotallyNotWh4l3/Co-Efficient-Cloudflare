@@ -1,6 +1,7 @@
 import { createMiddleware } from "hono/factory";
 import { readToken } from "../lib/token.js";
 import { resolveNetwork } from "../lib/access.js";
+import { sha256Hex } from "../lib/hash.js";
 
 /**
  * A guest session token: no user row. The session is looked up on every request, so revoking
@@ -16,13 +17,46 @@ async function authenticateGuest(c, next, payload) {
         return c.json({ message: "Invalid or expired token." }, 401);
     }
 
-    const allowed = [session.network_id, ...(JSON.parse(session.config).subNetworks ?? [])];
+    const config = JSON.parse(session.config);
+    const allowed = [session.network_id, ...(config.subNetworks ?? [])];
     const asked = c.req.header("X-Network-Id");
     const networkId = asked === undefined ? session.network_id : Number(asked);
     if (!allowed.includes(networkId)) return c.json({ message: "You do not have access to this network." }, 403);
 
     c.set("user", { id: 0, username: "guest", display_name: "Guest", is_admin: 0, token_version: 0 });
-    c.set("access", { networkId, role: "guest", session: { id: session.id } }); // `session` marks a guest session
+    c.set("access", { networkId, role: "guest", session: { id: session.id, layout: config.layout ?? null } }); // `session` marks a guest session
+    await next();
+}
+
+/**
+ * A display (screen) token: "ds_..." issued by POST /api/display/pair and approved by an Administrator
+ * or Moderator. Read-only like a guest, but it sees internal items (no `session` marker), and it is
+ * looked up on every request so revoking works at once.
+ */
+async function authenticateDisplay(c, next, token) {
+    const session = await c.env.DB.prepare(
+        "SELECT id, network_id, name, config, revoked_at FROM display_sessions WHERE token_hash = ?",
+    )
+        .bind(await sha256Hex(token))
+        .first();
+    if (!session || session.revoked_at) return c.json({ message: "Invalid or expired token." }, 401);
+
+    const config = JSON.parse(session.config);
+    const allowed = [session.network_id, ...(config.subNetworks ?? [])];
+    const asked = c.req.header("X-Network-Id");
+    const networkId = asked === undefined ? session.network_id : Number(asked);
+    if (!allowed.includes(networkId)) return c.json({ message: "You do not have access to this network." }, 403);
+
+    // "Last seen" at most every 5 minutes, so a screen does not write on every poll.
+    const stamp = new Date().toISOString();
+    await c.env.DB.prepare(
+        "UPDATE display_sessions SET last_seen_at = ?1 WHERE id = ?2 AND (last_seen_at IS NULL OR last_seen_at < ?3)",
+    )
+        .bind(stamp, session.id, new Date(Date.now() - 5 * 60_000).toISOString())
+        .run();
+
+    c.set("user", { id: 0, username: "display", display_name: session.name, is_admin: 0, token_version: 0 });
+    c.set("access", { networkId, role: "guest", display: { id: session.id, layout: config.layout ?? null } });
     await next();
 }
 
@@ -33,7 +67,10 @@ export const authenticate = createMiddleware(async (c, next) => {
         return c.json({ message: "Authorization header missing or malformed." }, 401);
     }
 
-    const payload = await readToken(c.env, header.slice(7).trim());
+    const bearer = header.slice(7).trim();
+    if (bearer.startsWith("ds_")) return authenticateDisplay(c, next, bearer);
+
+    const payload = await readToken(c.env, bearer);
     if (payload?.gs !== undefined) return authenticateGuest(c, next, payload);
 
     const user =
