@@ -11,9 +11,11 @@ It can be opened in any browser, or run as a standalone desktop window through E
 - **Weather**: forecasts from [Open-Meteo](https://open-meteo.com/), refreshed by a cron trigger, with current conditions, hourly and daily views, charts, sun arc, moon phase, and alerts. Locations are searchable through the built-in geocoding module.
 - **Schedule**: calendar with tags and Japanese public holidays (via `@holiday-jp/holiday_jp`), plus a "today" view.
 - **Announcements**: any user can post; includes read tracking, archiving, an audit log, and rate limiting.
-- **Transit**: station and bus-stop timetables stored in D1 and uploaded as JSON by managers.
+- **Transit**: station and bus-stop timetables stored in D1 and uploaded as JSON by managers. Timetables belong to one network; a sub-network also reads its parent's.
 - **Themes**: light and dark defaults, plus a theme customizer with live preview.
-- **Networks and roles**: JWT authentication; Administrator flag plus per-network roles (moderator, manager, user, guest). See `docs/HANDOFF.md`.
+- **Networks and roles**: JWT authentication; Administrator flag plus per-network roles (moderator, manager, user, guest), sub-networks and a network switcher. See `docs/HANDOFF.md`.
+- **Guest and display sessions**: a QR code gives visitors read-only access without an account; the organization's own screens are paired once with a code and can be revoked one by one (see below).
+- **Admin dashboard**: health of the database, users, sessions and weather cache, plus an activity log (Moderators and Administrators).
 - **Updates**: displays poll `GET /api/sync` (ETag and per-resource counters) instead of using Server-Sent Events.
 - **Languages**: English and Japanese UI.
 
@@ -35,7 +37,8 @@ Co-Efficient-Cloudflare/
 │   ├── scripts/            # seed.js (first Administrator)
 │   ├── src/
 │   │   ├── modules/        # One folder per feature: auth, users, settings, dashboard, weather,
-│   │   │                   # schedule, announcements, locations, geocoding, themes, transit, sync
+│   │   │                   # schedule, announcements, locations, geocoding, themes, transit, sync,
+│   │   │                   # networks, guest, display, admin
 │   │   ├── lib/            # access, permissions, password, token, sync helpers
 │   │   ├── middleware/     # authenticate, requireRole
 │   │   └── index.js        # Hono app, scheduled handler
@@ -67,6 +70,11 @@ Electron writes a log to the app's user-data folder as `app-log.txt`.
 
 Administrator is a flag on the user. Inside each network a user is a moderator, manager, user or guest. The rules are described in `docs/HANDOFF.md` (decisions 10, 19 and 20) and enforced in `workers/src/lib/access.js` and `workers/src/middleware/requireRole.js`.
 
+## Guest links and display screens
+
+- **Guest session** (Settings > Guest access, Moderator and above): creates a QR code whose link is `<origin>/#guest=<code>`. The code is shown once. Guests are read-only, see only items marked as visible to guests, and poll less often (every 120 s by default).
+- **Display screen** (Settings > Displays, Moderator and above): on the screen, choose "Use this device as a display screen" on the login page, or open `<origin>/#display`. It shows an 8-character code; enter it under Settings > Displays. A paired screen is read-only, sees internal items, and can be renamed, given its own layout or revoked at any time. After a revoke it shows a new code.
+
 ## Adding transit timetables
 
 Managers and above upload a timetable file with `PUT /api/transit/stops` and remove a stop with `DELETE /api/transit/stops/:id`. The file format and sample files are in [`docs/transit/`](docs/transit/) (the format description is in Japanese). Invalid files are rejected with a 400 response that lists the problems.
@@ -75,7 +83,7 @@ Managers and above upload a timetable file with `PUT /api/transit/stops` and rem
 
 All routes live under `/api`:
 
-`/auth` · `/users` · `/settings` · `/dashboard` · `/weather` · `/schedule` · `/announcements` · `/locations` · `/geocoding` · `/themes` · `/transit` · `/networks` · `/admin` · `/sync` · `/time`
+`/auth` · `/users` · `/settings` · `/dashboard` · `/weather` · `/schedule` · `/announcements` · `/locations` · `/geocoding` · `/themes` · `/transit` · `/networks` · `/guest` · `/display` · `/admin` · `/sync` · `/time`
 
 ## Frontend development
 

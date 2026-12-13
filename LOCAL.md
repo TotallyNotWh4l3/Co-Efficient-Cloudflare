@@ -39,6 +39,11 @@ Open http://localhost:5173 and log in as `admin` / the `SEED_ADMIN_PASSWORD` fro
 - The Worker runs on http://localhost:3001 (`wrangler dev`) and the frontend on http://localhost:5173. The frontend reads `VITE_API_URL` from `frontend/.env.development`.
 - To reset the local data, stop everything and delete `workers/.wrangler/state/`, then run the setup step 4 again.
 
+## Polling and screens (optional)
+
+- `VITE_POLL_INTERVAL_MS` (default 30000) is how often a signed-in dashboard asks `/api/sync` for changes; `VITE_GUEST_POLL_INTERVAL_MS` (default 120000) is the same for QR guest sessions. Set them in `frontend/.env.development` (or in the environment of `npm run deploy`). Keep them high: the free plan allows 100,000 requests a day.
+- To try a display screen locally, open http://localhost:5173/#display in a private window, then approve the code as `admin` under Settings > Displays.
+
 ## User icons (optional)
 
 Icons live in an R2 bucket. Without it, the icon endpoints answer 501 and everything else works. To turn them on, create the bucket (R2 must be enabled in the Cloudflare dashboard, which may ask for a payment method even on the free plan), then remove the `//` in front of the `r2_buckets` lines in `workers/wrangler.jsonc`:
