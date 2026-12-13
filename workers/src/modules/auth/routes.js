@@ -6,10 +6,14 @@ import { authenticate } from "../../middleware/authenticate.js";
 
 const auth = new Hono();
 
+import { iconVersion } from "../../lib/icon.js";
+
 const toClient = (user, access) => ({
     id: user.id,
     username: user.username,
     displayName: user.display_name ?? user.username,
+    // Version of the icon (use it in ?v= of GET /api/users/:id/icon), or null when there is none.
+    icon: user.icon_key ? iconVersion(user.icon_key) : null,
     role: legacyRole(access.role),
     networkId: access.networkId,
     // "user", or "guest" / "display" for a session without an account.

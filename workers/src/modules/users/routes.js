@@ -6,6 +6,7 @@ import { hashPassword, verifyPassword } from "../../lib/password.js";
 import { issueToken } from "../../lib/token.js";
 import { TARGET_SQL, checkAuthority as check, upsertMembership } from "../../lib/authority.js";
 import { audit } from "../../lib/audit.js";
+import { MAX_ICON_BYTES, iconVersion, sniffImage } from "../../lib/icon.js";
 import { bumpSync, now, isUniqueError } from "../../lib/sync.js";
 
 const users = new Hono();
@@ -15,6 +16,7 @@ const publicUser = (row) => ({
     id: row.id,
     username: row.username,
     displayName: row.display_name ?? row.username,
+    icon: row.icon_key ? iconVersion(row.icon_key) : null,
     role: row.is_admin ? "admin" : (row.role ?? null),
     created_at: row.created_at,
 });
@@ -31,6 +33,69 @@ users.patch("/me", requireRole("user"), async (c) => {
         .bind(name.trim(), c.get("user").id)
         .run();
     return c.json({ displayName: name.trim() });
+});
+
+// ---------- own icon (stored in R2; needs the ICONS binding, see wrangler.jsonc) ----------
+
+const noStorage = (c) => c.json({ message: "Icon storage is not configured." }, 501);
+
+// Body: the image itself (PNG, JPEG or WebP, up to 200 KB; the client should shrink it to about 256x256).
+users.put("/me/icon", requireRole("user"), async (c) => {
+    if (!c.env.ICONS) return noStorage(c);
+    const bytes = new Uint8Array(await c.req.arrayBuffer());
+    if (bytes.length === 0) return c.json({ message: "The image is empty." }, 400);
+    if (bytes.length > MAX_ICON_BYTES) return c.json({ message: "The image is larger than 200 KB." }, 413);
+    const type = sniffImage(bytes);
+    if (!type) return c.json({ message: "Use a PNG, JPEG or WebP image." }, 415);
+
+    const user = c.get("user");
+    const key = `icons/${user.id}/${crypto.randomUUID().slice(0, 8)}.${type.ext}`;
+    await c.env.ICONS.put(key, bytes, { httpMetadata: { contentType: type.mime } });
+    await c.env.DB.prepare("UPDATE users SET icon_key = ? WHERE id = ?").bind(key, user.id).run();
+    if (user.icon_key) await c.env.ICONS.delete(user.icon_key).catch(() => {});
+    return c.json({ icon: iconVersion(key) });
+});
+
+users.delete("/me/icon", requireRole("user"), async (c) => {
+    const user = c.get("user");
+    await c.env.DB.prepare("UPDATE users SET icon_key = NULL WHERE id = ?").bind(user.id).run();
+    if (user.icon_key && c.env.ICONS) await c.env.ICONS.delete(user.icon_key).catch(() => {});
+    return c.json({ icon: null });
+});
+
+// Needs the login token, so fetch it with the API client and show it as a blob. Visible to yourself,
+// to Administrators' icons, and to members of the active network or its parent. Not to guest sessions.
+users.get("/:id/icon", async (c) => {
+    const access = c.get("access");
+    if (!c.env.ICONS) return noStorage(c);
+    if (access.session) return c.json({ message: "You do not have permission to perform this action." }, 403);
+
+    const id = Number(c.req.param("id"));
+    const row = Number.isInteger(id)
+        ? await c.env.DB.prepare("SELECT icon_key, is_admin FROM users WHERE id = ?").bind(id).first()
+        : null;
+    if (!row?.icon_key) return c.json({ message: "No icon." }, 404);
+
+    const allowed =
+        id === c.get("user").id ||
+        row.is_admin ||
+        access.role === "admin" ||
+        (await c.env.DB.prepare(
+            `SELECT 1 FROM user_networks WHERE user_id = ?1
+             AND network_id IN (?2, COALESCE((SELECT parent_id FROM networks WHERE id = ?2), -1))`,
+        )
+            .bind(id, access.networkId)
+            .first());
+    if (!allowed) return c.json({ message: "No icon." }, 404);
+
+    const object = await c.env.ICONS.get(row.icon_key);
+    if (!object) return c.json({ message: "No icon." }, 404);
+    return new Response(object.body, {
+        headers: {
+            "Content-Type": object.httpMetadata?.contentType ?? "application/octet-stream",
+            "Cache-Control": "private, max-age=3600",
+        },
+    });
 });
 
 // Needs the current password. The old tokens stop working; the answer carries a new one for this session.
@@ -196,6 +261,7 @@ users.delete("/:id", async (c) => {
             bumpSync(c.env.DB, networkId, "users"),
             log(c, "user.delete", { userId: target.id, username: target.username }),
         ]);
+        if (target.icon_key && c.env.ICONS) await c.env.ICONS.delete(target.icon_key).catch(() => {});
         return c.json({ message: "User deleted." });
     }
 

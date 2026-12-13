@@ -4,7 +4,7 @@ import { now } from "./sync.js";
 
 // A user with their membership row in network ?1 (role is NULL when they are not a member).
 export const TARGET_SQL = `
-    SELECT u.id, u.username, u.display_name, u.is_admin, u.created_at, m.role, m.moderator_since
+    SELECT u.id, u.username, u.display_name, u.icon_key, u.is_admin, u.created_at, m.role, m.moderator_since
     FROM users u LEFT JOIN user_networks m ON m.user_id = u.id AND m.network_id = ?`;
 
 /**

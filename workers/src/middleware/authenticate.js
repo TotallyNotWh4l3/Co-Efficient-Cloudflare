@@ -76,7 +76,7 @@ export const authenticate = createMiddleware(async (c, next) => {
     const user =
         payload &&
         (await c.env.DB.prepare(
-            "SELECT id, username, display_name, is_admin, token_version FROM users WHERE id = ?",
+            "SELECT id, username, display_name, icon_key, is_admin, token_version FROM users WHERE id = ?",
         )
             .bind(Number(payload.sub))
             .first());

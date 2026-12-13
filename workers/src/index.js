@@ -34,7 +34,10 @@ app.use((c, next) => {
 // Timetable uploads are bigger than everything else.
 const smallBody = bodyLimit({ maxSize: 100 * 1024 });
 const timetableBody = bodyLimit({ maxSize: 512 * 1024 });
-app.use((c, next) => (c.req.path.startsWith("/api/transit/") ? timetableBody : smallBody)(c, next));
+const iconBody = bodyLimit({ maxSize: 256 * 1024 });
+app.use((c, next) =>
+    (c.req.path.startsWith("/api/transit/") ? timetableBody : c.req.path === "/api/users/me/icon" ? iconBody : smallBody)(c, next),
+);
 
 // Unauthenticated and uncached: the clock must work on the login screen too.
 app.get("/time", (c) => {

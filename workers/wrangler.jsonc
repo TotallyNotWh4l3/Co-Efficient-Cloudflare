@@ -20,6 +20,12 @@
             "migrations_dir": "migrations"
         }
     ],
+    // User icons. Off until the bucket exists (the icon endpoints answer 501 without it). To turn on:
+    //   npx wrangler r2 bucket create coefficient-icons      (R2 must be enabled in the Cloudflare dashboard)
+    // then remove the two slashes in front of each line below and deploy.
+    // "r2_buckets": [
+    //     { "binding": "ICONS", "bucket_name": "coefficient-icons" }
+    // ],
     // Weather refresh: four passes after each 15-minute slot.
     "triggers": {
         "crons": ["1,3,5,7,16,18,20,22,31,33,35,37,46,48,50,52 * * * *"]
