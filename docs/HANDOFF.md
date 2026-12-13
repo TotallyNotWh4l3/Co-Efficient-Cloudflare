@@ -49,7 +49,7 @@ Last updated: December 13, 2026 (after reviewing commit `eeccfbb` of Co-Efficien
 - Email login and MFA: under consideration. Proposal: TOTP (authenticator app) required for Administrator, Moderator and Manager and optional for users; email only as an optional profile field; no email sending until password reset by email is wanted
 - Whether Moderators can also see users' private themes and locations (suggested no)
 - (Settled: login is limited to 10 per minute per IP plus username, and 100 per minute per IP.)
-- What happens to private themes and locations when their owner is deleted (the schema currently sets `owner_id` to NULL, leaving an invisible orphan row; deleting them with the user is probably better)
+- (Settled December 13, 2026: yes, a user's private themes and locations are deleted with the account; `migrations/0005_private_items_follow_user.sql`, which also removes rows already orphaned.)
 
 ## Proposed details (suggested, not yet confirmed)
 
