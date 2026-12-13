@@ -1,4 +1,4 @@
-import { Monitor, Blocks, LayoutDashboard, CircleHelp, Users, TrainFront, QrCode, Tv } from "lucide-react";
+import { Monitor, Blocks, LayoutDashboard, CircleHelp, Users, TrainFront, QrCode, Tv, Network, UserRound } from "lucide-react";
 
 // Page titles live in en.js / ja.js under settings.sidebar[page.id].
 export const SETTINGS_PAGES = [
@@ -39,9 +39,21 @@ export const SETTINGS_PAGES = [
     },
 
     {
+        id: "networks",
+        icon: Network,
+        minRole: "moderator", // Administrators create networks; Moderators manage their own
+    },
+
+    {
         id: "users",
         icon: Users,
         minRole: "moderator", // Moderators manage users in their own network
+    },
+
+    {
+        id: "profile",
+        icon: UserRound,
+        minRole: "user",
     },
 
     {

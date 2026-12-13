@@ -36,24 +36,3 @@ export async function refreshGuest() {
 
     return data;
 }
-
-// ---- DEV quick-login (backend answers 404 unless DEV_QUICK_LOGIN=true) ----
-
-// Resolves to the list of accounts when quick-login is enabled on the
-// backend, or null when it isn't (or the backend is unreachable) — the
-// login screen uses null to hide the whole dev panel.
-export async function getDevUsers() {
-    try {
-        const { data } = await API.get("/auth/dev/users");
-        return data;
-    } catch {
-        return null;
-    }
-}
-
-// target: { userId } or { role: "admin" }
-export async function devLogin(target) {
-    const { data } = await API.post("/auth/dev/login", target);
-
-    return data;
-}

@@ -12,6 +12,7 @@ import { useLanguage } from "../settings/useLanguage";
 import { getVisibleSections } from "./sections";
 import { canWrite } from "../../shared/utils/roles";
 import NetworkMenuGroup from "../network/NetworkMenuGroup";
+import { useUserIcon } from "../profile/useUserIcon";
 import "./sidebar.css";
 
 // Grace period, so briefly slipping off the panel doesn't close it.
@@ -20,6 +21,7 @@ const CLOSE_DELAY_MS = 300;
 export default function Sidebar({ sidebar, activeSection, onSelectSection, onOpenSettings }) {
     const { user, logout } = useAuth();
     const T = useLanguage().sidebar;
+    const iconUrl = useUserIcon(user);
     const { isOpen, openSidebar, closeSidebar, isLocked, toggleLocked } = sidebar;
 
     const isLoggedIn = user !== null;
@@ -71,7 +73,11 @@ export default function Sidebar({ sidebar, activeSection, onSelectSection, onOpe
                         <DropdownMenu.Trigger asChild>
                             <button className="sidebar__identity">
                                 <span className="sidebar__avatar">
-                                    <User size={16} />
+                                    {iconUrl ? (
+                                        <img className="sidebar__avatar-image" src={iconUrl} alt="" />
+                                    ) : (
+                                        <User size={16} />
+                                    )}
                                 </span>
                                 <span className="sidebar__username">{displayName}</span>
                             </button>

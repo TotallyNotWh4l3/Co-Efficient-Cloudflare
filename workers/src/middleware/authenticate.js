@@ -17,6 +17,12 @@ async function authenticateGuest(c, next, payload) {
         return c.json({ message: "Invalid or expired token." }, 401);
     }
 
+    // Counted per session and address. Visitors on one Wi-Fi share an address, so the limit is generous.
+    const ip = c.req.header("CF-Connecting-IP") ?? "local";
+    if (!(await c.env.GUEST_LIMITER.limit({ key: `${session.id}|${ip}` })).success) {
+        return c.json({ message: "Too many requests. Please wait a minute and try again." }, 429);
+    }
+
     const config = JSON.parse(session.config);
     const allowed = [session.network_id, ...(config.subNetworks ?? [])];
     const asked = c.req.header("X-Network-Id");

@@ -111,3 +111,30 @@
     /* Critical confirmation */
     --z-alert: 1300;
 }
+
+/* Design scale: multiples of --u. Also declared on .module-renderer, which re-derives --u,
+   so the tokens scale with the dashboard cell. */
+:root,
+.module-renderer {
+    --ui-space-2xs: calc(0.125 * var(--u));
+    --ui-space-xs: calc(0.25 * var(--u));
+    --ui-space-sm: calc(0.375 * var(--u));
+    --ui-space-md: calc(0.5 * var(--u));
+    --ui-space-lg: calc(0.625 * var(--u));
+    --ui-space-xl: calc(0.75 * var(--u));
+    --ui-space-2xl: calc(1 * var(--u));
+
+    --ui-radius-xs: calc(0.25 * var(--u));
+    --ui-radius-sm: calc(0.375 * var(--u));
+    --ui-radius-md: calc(0.5 * var(--u));
+    --ui-radius-lg: calc(0.625 * var(--u));
+    --ui-radius-xl: calc(0.75 * var(--u));
+    --ui-radius-2xl: calc(1 * var(--u));
+
+    --ui-text-xs: calc(0.5625 * var(--u));
+    --ui-text-sm: calc(0.625 * var(--u));
+    --ui-text-md: calc(0.6875 * var(--u));
+    --ui-text-lg: calc(0.75 * var(--u));
+    --ui-text-xl: calc(0.8125 * var(--u));
+    --ui-text-2xl: calc(0.875 * var(--u));
+}

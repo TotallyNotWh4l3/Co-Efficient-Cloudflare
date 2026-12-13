@@ -164,20 +164,17 @@ export function useAuthState() {
         console.log("[Auth] Login successful.");
     }, []);
 
-    // DEV quick-login: same session handling as login(), no password.
-    const devLogin = useCallback(async (target) => {
-        const data = await AuthService.devLogin(target);
+    // Reads the signed-in user again, e.g. after the display name or icon changed.
+    const refreshUser = useCallback(async () => {
+        const user = await AuthService.getCurrentUser();
 
-        localStorage.setItem(TOKEN_KEY, data.token);
-        rememberNetwork(data.user);
+        setAuth((prev) => ({ ...prev, user }));
+    }, []);
 
-        setAuth({
-            user: data.user,
-            token: data.token,
-            loading: false,
-        });
-
-        console.log("[Auth] DEV quick-login successful.");
+    // A password change ends the old tokens; the server hands out a new one.
+    const replaceToken = useCallback((token) => {
+        localStorage.setItem(TOKEN_KEY, token);
+        setAuth((prev) => ({ ...prev, token }));
     }, []);
 
     // A screen that was approved on the pairing page: its "ds_..." token works like a login token.
@@ -241,7 +238,8 @@ export function useAuthState() {
         linkError,
 
         login,
-        devLogin,
+        refreshUser,
+        replaceToken,
         startDisplay,
         logout,
         switchNetwork,

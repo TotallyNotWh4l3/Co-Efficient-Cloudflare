@@ -17,6 +17,8 @@ import AboutSettings from "./pages/AboutSettings";
 import GuestAccessSettings from "../guest/GuestAccessSettings";
 import DisplaySettings from "../display/DisplaySettings";
 import TransitSettings from "../transit/TransitSettings";
+import ProfileSettings from "../profile/ProfileSettings";
+import NetworkSettings from "../network/NetworkSettings";
 import UserManagementSettings from "../users/UserManagementSettings";
 import { useLanguage } from "./useLanguage";
 
@@ -27,7 +29,9 @@ const PAGE_COMPONENTS = {
     transit: TransitSettings,
     guest: GuestAccessSettings,
     display: DisplaySettings,
+    networks: NetworkSettings,
     users: UserManagementSettings,
+    profile: ProfileSettings,
     about: AboutSettings,
 };
 

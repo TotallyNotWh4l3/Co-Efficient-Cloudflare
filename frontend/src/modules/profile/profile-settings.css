@@ -1,0 +1,41 @@
+.profile-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-settings__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-settings__icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Visually hidden but still reachable by keyboard. */
+.profile-settings__file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+label:focus-within.settings__button {
+    outline: 2px solid var(--color-text);
+}
+
+.profile-settings__message {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.profile-settings__message--error {
+    color: var(--color-error);
+}

@@ -177,6 +177,16 @@ Step 1 is mostly in place under `workers/`:
 - Still open: the logical model document, API list and layout JSON spec (WS0), and stricter guest rate limits. The frontend must store the new token returned by `PATCH /api/users/me/password`, and has no icon upload screen yet (the backend for icons is written).
 - Repo clean-up (December 13, 2026): `backend/`, `infra/`, `start.bat`, the old `LOCAL.md` and the AWS root scripts are removed; `LOCAL.md`, `README.md`, `.gitignore` and the root `package.json` are rewritten for Cloudflare. The transit format doc and sample timetables moved to `docs/transit/`. Left for later: the frontend's dev quick-login code (`DevQuickLogin.jsx`, the Worker has no such route) and old comments that mention `backend/`.
 
+**Update (December 13, 2026, untested)**
+
+- Settings > Networks (`modules/network/NetworkSettings.jsx`, Moderator and above): create, rename and delete networks and sub-networks, manage members.
+- Settings > Profile (`modules/profile/`, User and above): display name, icon (shrunk to 256x256 JPEG) and password change; the sidebar shows the icon.
+- Dev quick login removed.
+- Guest requests are limited to 600 per minute per session and IP (`GUEST_LIMITER` in `wrangler.jsonc`).
+- These replace the earlier "not done" notes for the icon upload screen, storing the new token, `DevQuickLogin.jsx` and guest rate limits.
+- WS0 documents written: `DATA_MODEL.md`, `API.md`, `LAYOUT_SPEC.md`.
+- Still open: enable R2 (`coefficient-icons`).
+
 ### WS9 – Admin dashboard
 
 - Depends on: WS1, WS2

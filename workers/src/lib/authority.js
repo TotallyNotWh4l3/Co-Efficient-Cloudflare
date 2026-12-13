@@ -47,3 +47,23 @@ export const upsertMembership = (db, userId, networkId, role) =>
                      THEN COALESCE(user_networks.moderator_since, excluded.moderator_since) ELSE NULL END`,
         )
         .bind(userId, networkId, role, role === "moderator" ? now() : null);
+
+/**
+ * Counts the target's memberships inside and outside the actor's scope: the networks the actor
+ * moderates and their sub-networks. Accounts never cross that line for anyone but an Administrator.
+ */
+export async function membershipScope(db, actorId, targetId) {
+    const row = await db
+        .prepare(
+            `SELECT COUNT(s.id) AS inside, COUNT(*) - COUNT(s.id) AS outside
+             FROM user_networks t LEFT JOIN (
+                 SELECT n.id FROM networks n JOIN user_networks m
+                 ON m.network_id IN (n.id, n.parent_id)
+                 WHERE m.user_id = ?1 AND m.role = 'moderator' GROUP BY n.id
+             ) s ON s.id = t.network_id
+             WHERE t.user_id = ?2`,
+        )
+        .bind(actorId, targetId)
+        .first();
+    return { inside: row.inside, outside: row.outside };
+}
