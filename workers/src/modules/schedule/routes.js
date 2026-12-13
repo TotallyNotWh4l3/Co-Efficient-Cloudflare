@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { authenticate } from "../../middleware/authenticate.js";
 import { requireRole } from "../../middleware/requireRole.js";
 import { actorOf, canModify, isText, readableNetworks, shownRole } from "../../lib/content.js";
+import { atLeast } from "../../lib/permissions.js";
 import { bumpSync, now } from "../../lib/sync.js";
 
 // Used for "today" when the client does not send its own date.
@@ -32,6 +33,7 @@ const toClient = (row) => ({
     endDate: row.end_date,
     endTime: row.end_time,
     tags: JSON.parse(row.tags),
+    guestVisible: Boolean(row.guest_visible),
     authorId: row.author_id,
     author: row.author,
     authorRole: shownRole(row.author_role),
@@ -45,10 +47,12 @@ const toClient = (row) => ({
 /** `condition` is fixed SQL from this file; its values go in `binds`. */
 async function list(c, condition = "1", binds = [], limit = -1) {
     const { results } = await c.env.DB.prepare(
-        `SELECT * FROM schedule_items WHERE network_id IN (?, ?) AND is_deleted = 0 AND (${condition})
+        `SELECT * FROM schedule_items WHERE network_id IN (?, ?) AND is_deleted = 0
+           AND (? = 0 OR guest_visible = 1) AND (${condition})
          ORDER BY event_date, event_time, id LIMIT ?`,
     )
-        .bind(...(await networksOf(c)), ...binds, limit)
+        // A guest session sees only events marked visible to guests.
+        .bind(...(await networksOf(c)), c.get("access").session ? 1 : 0, ...binds, limit)
         .all();
     return c.json(results.map(toClient));
 }
@@ -160,18 +164,21 @@ const values = (e) => [
 ];
 
 schedule.post("/", requireRole("user"), async (c) => {
-    const { event, message } = readEvent((await c.req.json().catch(() => null)) ?? {});
+    const body = (await c.req.json().catch(() => null)) ?? {};
+    const { event, message } = readEvent(body);
     if (message) return c.json({ message }, 400);
 
     const access = c.get("access");
+    // Only Managers and above decide what guests see.
+    const guestVisible = atLeast(access.role, "manager") && Boolean(body.guestVisible) ? 1 : 0;
     const actor = actorOf(c.get("user"), access);
     const at = now();
     const [created] = await c.env.DB.batch([
         c.env.DB.prepare(
-            `INSERT INTO schedule_items (title, subtitle, description, event_date, event_time, end_date, end_time, tags,
+            `INSERT INTO schedule_items (title, subtitle, description, event_date, event_time, end_date, end_time, tags, guest_visible,
                                          network_id, author_id, author, author_role, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
-        ).bind(...values(event), access.networkId, actor.id, actor.name, actor.role, at, at),
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+        ).bind(...values(event), guestVisible, access.networkId, actor.id, actor.name, actor.role, at, at),
         bumpSync(c.env.DB, access.networkId, "schedule"),
     ]);
     return c.json(toClient(created.results[0]), 201);
@@ -196,15 +203,20 @@ schedule.patch("/:id", requireRole("user"), async (c) => {
     const { row, error } = await loadEditable(c);
     if (error) return error;
 
-    const { event, message } = readEvent((await c.req.json().catch(() => null)) ?? {}, toClient(row));
+    const body = (await c.req.json().catch(() => null)) ?? {};
+    const { event, message } = readEvent(body, toClient(row));
     if (message) return c.json({ message }, 400);
+    const guestVisible =
+        body.guestVisible !== undefined && atLeast(c.get("access").role, "manager")
+            ? Number(Boolean(body.guestVisible))
+            : row.guest_visible;
 
     const [updated] = await c.env.DB.batch([
         c.env.DB.prepare(
             `UPDATE schedule_items SET title = ?, subtitle = ?, description = ?, event_date = ?, event_time = ?,
-                    end_date = ?, end_time = ?, tags = ?, is_edited = 1, updated_at = ?
+                    end_date = ?, end_time = ?, tags = ?, guest_visible = ?, is_edited = 1, updated_at = ?
              WHERE id = ? AND is_deleted = 0 RETURNING *`,
-        ).bind(...values(event), now(), row.id),
+        ).bind(...values(event), guestVisible, now(), row.id),
         bumpSync(c.env.DB, row.network_id, "schedule"),
     ]);
     return updated.results[0]

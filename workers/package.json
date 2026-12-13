@@ -6,6 +6,7 @@
         "dev": "wrangler dev",
         "db:migrate": "wrangler d1 migrations apply coefficient --local",
         "db:seed": "node scripts/seed.js --local",
+        "db:reset-password": "node scripts/reset-password.js",
         "db:migrate:remote": "wrangler d1 migrations apply coefficient --remote",
         "db:seed:remote": "node scripts/seed.js --remote",
         "deploy": "npm run build --prefix ../frontend && wrangler deploy"

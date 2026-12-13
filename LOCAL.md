@@ -1,19 +1,31 @@
 # Running locally
 
-Local runs use their own database on your PC. They don't touch AWS or the deployed data.
+Local runs use a local D1 database (stored in `workers/.wrangler/`). They don't touch the deployed Worker or its data.
 
 ## One-time setup
 
-1. Install Java 17 or newer (`java -version` to check).
-2. Download [DynamoDB Local](https://d1ni2b6xgvw0s0.cloudfront.net/v2.x/dynamodb_local_latest.zip)
-   (linked from the [AWS guide](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html))
-   and extract it into `backend/.dynamodb/`, so that `backend/.dynamodb/DynamoDBLocal.jar` exists.
-3. From the repo root:
+1. Install Node.js 20.19 or newer.
+2. From the repo root:
 
 ```powershell
 npm install
-npm install --prefix backend
+npm install --prefix workers
 npm install --prefix frontend
+```
+
+3. Create the local secrets file and keep the test values:
+
+```powershell
+Copy-Item workers/.dev.vars.example workers/.dev.vars
+```
+
+4. Create the local tables and the first Administrator (run from `workers/`):
+
+```powershell
+cd workers
+npm run db:migrate
+npm run db:seed
+cd ..
 ```
 
 ## Every time
@@ -22,7 +34,22 @@ npm install --prefix frontend
 npm run dev
 ```
 
-Open http://localhost:5173 and log in as `admin` / `localpass` (or `user` / `localpass`).
+Open http://localhost:5173 and log in as `admin` / the `SEED_ADMIN_PASSWORD` from `workers/.dev.vars` (`administratorpassword` in the example file).
 
-- Frontend changes appear immediately; backend changes restart the API.
-- To reset the local data, stop everything and delete `backend/.dynamodb/data/`.
+- The Worker runs on http://localhost:3001 (`wrangler dev`) and the frontend on http://localhost:5173. The frontend reads `VITE_API_URL` from `frontend/.env.development`.
+- To reset the local data, stop everything and delete `workers/.wrangler/state/`, then run the setup step 4 again.
+
+## Deploying
+
+```powershell
+cd workers
+npx wrangler secret put JWT_SECRET
+npx wrangler secret put PASSWORD_PEPPER
+npm run db:migrate:remote
+$env:SEED_ADMIN_PASSWORD = "a-real-password-of-12+-chars"
+$env:PASSWORD_PEPPER = "<same value as the Worker secret>"
+npm run db:seed:remote
+npm run deploy
+```
+
+Never commit `.dev.vars` or real passwords: the repository is public.

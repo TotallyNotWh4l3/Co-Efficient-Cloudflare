@@ -16,6 +16,10 @@ import { archiveStale } from "./modules/announcements/store.js";
 import schedule from "./modules/schedule/routes.js";
 import transit from "./modules/transit/routes.js";
 import geocoding from "./modules/geocoding/routes.js";
+import networks from "./modules/networks/routes.js";
+import admin from "./modules/admin/routes.js";
+import guest from "./modules/guest/routes.js";
+import { purgeAudit } from "./lib/audit.js";
 
 const app = new Hono().basePath("/api");
 
@@ -49,6 +53,9 @@ app.route("/announcements", announcements);
 app.route("/schedule", schedule);
 app.route("/transit", transit);
 app.route("/geocoding", geocoding);
+app.route("/networks", networks);
+app.route("/admin", admin);
+app.route("/guest", guest);
 
 app.notFound((c) => c.json({ message: "Not found." }, 404));
 app.onError((error, c) => {
@@ -62,6 +69,9 @@ export default {
     scheduled(event, env, ctx) {
         ctx.waitUntil(refreshStaleWeather(env.DB));
         // Once an hour is enough for auto-archiving.
-        if (new Date(event.scheduledTime).getUTCMinutes() === 1) ctx.waitUntil(archiveStale(env.DB));
+        const at = new Date(event.scheduledTime);
+        if (at.getUTCMinutes() === 1) ctx.waitUntil(archiveStale(env.DB));
+        // Once a day (03:01 in Japan) is enough for dropping audit entries older than 90 days.
+        if (at.getUTCHours() === 18 && at.getUTCMinutes() === 1) ctx.waitUntil(purgeAudit(env.DB));
     },
 };

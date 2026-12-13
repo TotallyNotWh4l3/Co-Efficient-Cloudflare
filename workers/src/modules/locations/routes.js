@@ -47,7 +47,9 @@ locations.get("/", async (c) => {
     )
         .bind(...where.binds)
         .all();
-    return c.json(results.map(toClient));
+    // A guest session never gets exact coordinates.
+    const hide = Boolean(c.get("access").session);
+    return c.json(results.map((row) => (hide ? { ...toClient(row), latitude: null, longitude: null } : toClient(row))));
 });
 
 locations.post("/", requireRole("user"), async (c) => {

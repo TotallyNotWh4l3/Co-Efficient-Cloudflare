@@ -37,7 +37,13 @@ weather.get("/", async (c) => {
         return c.json({ message: "Weather is unavailable right now." }, 502);
     }
 
-    return c.json({ ...data, location: { ...data.location, id: location.id, name: location.name } });
+    const place = { ...data.location, id: location.id, name: location.name };
+    if (access.session) {
+        // A guest session never gets exact coordinates.
+        delete place.latitude;
+        delete place.longitude;
+    }
+    return c.json({ ...data, location: place });
 });
 
 export default weather;

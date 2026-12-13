@@ -15,6 +15,8 @@ const announcements = new Hono();
 announcements.use(authenticate);
 
 const networksOf = (c) => readableNetworks(c.env.DB, c.get("access").networkId);
+// A guest session sees only items marked visible to guests, and never the archive.
+const guestOnly = (c) => Boolean(c.get("access").session);
 const notFound = (c) => c.json({ message: "Announcement not found." }, 404);
 const forbidden = (c, message) => c.json({ message }, 403);
 
@@ -43,14 +45,15 @@ async function find(c) {
 }
 
 announcements.get("/", async (c) =>
-    c.json(await listActive(c.env.DB, c.get("user").id, await networksOf(c))),
+    c.json(await listActive(c.env.DB, c.get("user").id, await networksOf(c), -1, guestOnly(c))),
 );
 
 announcements.get("/recent", async (c) =>
-    c.json(await listActive(c.env.DB, c.get("user").id, await networksOf(c), 5)),
+    c.json(await listActive(c.env.DB, c.get("user").id, await networksOf(c), 5, guestOnly(c))),
 );
 
 announcements.get("/archive", async (c) => {
+    if (guestOnly(c)) return c.json([]);
     const { results } = await c.env.DB.prepare(
         `SELECT * FROM announcements WHERE network_id IN (?, ?) AND is_deleted = 0 AND is_archived = 1
          ORDER BY archived_at DESC LIMIT 500`,
@@ -61,6 +64,7 @@ announcements.get("/archive", async (c) => {
 });
 
 announcements.get("/unread-count", async (c) => {
+    if (guestOnly(c)) return c.json({ count: 0 });
     const row = await c.env.DB.prepare(
         `SELECT COUNT(*) AS count FROM announcements a
          WHERE a.network_id IN (?, ?) AND a.is_deleted = 0 AND a.is_archived = 0
@@ -142,6 +146,8 @@ announcements.post("/", requireRole("user"), async (c) => {
             contentJa: body.contentJa || body.content,
             categories,
             isPinned: categories.includes("urgent") || Boolean(body.isPinned),
+            // Only Managers and above decide what guests see.
+            guestVisible: atLeast(access.role, "manager") && Boolean(body.guestVisible),
         },
         actorOf(user, access),
     );
@@ -178,6 +184,10 @@ announcements.patch("/:id", requireRole("user"), async (c) => {
             categories: JSON.stringify(categories),
             is_pinned: body.categories?.includes("urgent") || (body.isPinned ?? row.is_pinned) ? 1 : 0,
             is_edited: 1,
+            guest_visible:
+                body.guestVisible !== undefined && atLeast(c.get("access").role, "manager")
+                    ? Number(Boolean(body.guestVisible))
+                    : row.guest_visible,
         },
         "edit",
         actorOf(c.get("user"), c.get("access")),

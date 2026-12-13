@@ -13,6 +13,7 @@ export const toClient = (row) => ({
     contentJa: row.content_ja,
     categories: JSON.parse(row.categories),
     isPinned: Boolean(row.is_pinned),
+    guestVisible: Boolean(row.guest_visible),
     authorId: row.author_id,
     author: row.author,
     authorRole: shownRole(row.author_role),
@@ -26,15 +27,17 @@ export const toClient = (row) => ({
     ...(row.is_read === undefined ? {} : { isRead: Boolean(row.is_read) }),
 });
 
-export async function listActive(db, userId, networks, limit = -1) {
+// With `guestOnly` (a guest session), only items marked visible to guests.
+export async function listActive(db, userId, networks, limit = -1, guestOnly = false) {
     const { results } = await db
         .prepare(
             `SELECT a.*, r.read_at IS NOT NULL AS is_read FROM announcements a
              LEFT JOIN announcement_reads r ON r.announcement_id = a.id AND r.user_id = ?
              WHERE a.network_id IN (?, ?) AND a.is_deleted = 0 AND a.is_archived = 0
+               AND (? = 0 OR a.guest_visible = 1)
              ORDER BY a.is_pinned DESC, a.created_at DESC LIMIT ?`,
         )
-        .bind(userId, ...networks, limit)
+        .bind(userId, ...networks, guestOnly ? 1 : 0, limit)
         .all();
     return results.map(toClient);
 }
@@ -45,9 +48,9 @@ export async function insert(db, networkId, fields, actor) {
     const [created] = await db.batch([
         db
             .prepare(
-                `INSERT INTO announcements (network_id, title, title_ja, content, content_ja, categories, is_pinned,
+                `INSERT INTO announcements (network_id, title, title_ja, content, content_ja, categories, is_pinned, guest_visible,
                                             author_id, author, author_role, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
             )
             .bind(
                 networkId,
@@ -57,6 +60,7 @@ export async function insert(db, networkId, fields, actor) {
                 fields.contentJa,
                 JSON.stringify(fields.categories),
                 fields.isPinned ? 1 : 0,
+                fields.guestVisible ? 1 : 0,
                 actor.id,
                 actor.name,
                 actor.role,

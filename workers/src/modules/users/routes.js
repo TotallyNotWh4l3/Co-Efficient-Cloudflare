@@ -2,7 +2,10 @@ import { Hono } from "hono";
 import { authenticate } from "../../middleware/authenticate.js";
 import { requireRole } from "../../middleware/requireRole.js";
 import { RANK, ROLES } from "../../lib/permissions.js";
-import { hashPassword } from "../../lib/password.js";
+import { hashPassword, verifyPassword } from "../../lib/password.js";
+import { issueToken } from "../../lib/token.js";
+import { TARGET_SQL, checkAuthority as check, upsertMembership } from "../../lib/authority.js";
+import { audit } from "../../lib/audit.js";
 import { bumpSync, now, isUniqueError } from "../../lib/sync.js";
 
 const users = new Hono();
@@ -30,58 +33,46 @@ users.patch("/me", requireRole("user"), async (c) => {
     return c.json({ displayName: name.trim() });
 });
 
+// Needs the current password. The old tokens stop working; the answer carries a new one for this session.
+users.patch("/me/password", requireRole("user"), async (c) => {
+    const user = c.get("user");
+    const limited = await c.env.LOGIN_LIMITER.limit({ key: `password|${user.id}` });
+    if (!limited.success) return c.json({ message: "Too many attempts. Please wait a minute and try again." }, 429);
+
+    const { currentPassword, newPassword } = (await c.req.json().catch(() => null)) ?? {};
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+        return c.json({ message: "The current and the new password are required." }, 400);
+    }
+    if (newPassword.length < 8 || newPassword.length > 200) {
+        return c.json({ message: "Password must be 8 to 200 characters." }, 400);
+    }
+
+    const row = await c.env.DB.prepare("SELECT password_hash, token_version FROM users WHERE id = ?").bind(user.id).first();
+    if (!(await verifyPassword(currentPassword, row.password_hash, c.env.PASSWORD_PEPPER))) {
+        return c.json({ message: "The current password is incorrect." }, 403);
+    }
+
+    const hash = await hashPassword(newPassword, c.env.PASSWORD_PEPPER);
+    await c.env.DB.batch([
+        c.env.DB.prepare("UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?").bind(hash, user.id),
+        log(c, "password.change", null),
+    ]);
+    return c.json({ token: await issueToken(c.env, { id: user.id, token_version: row.token_version + 1 }) });
+});
+
 // ---------- management: Administrator anywhere, Moderator inside their own network ----------
 
 users.use(requireRole("moderator"));
 
-const TARGET_SQL = `
-    SELECT u.id, u.username, u.display_name, u.is_admin, u.created_at, m.role, m.moderator_since
-    FROM users u LEFT JOIN user_networks m ON m.user_id = u.id AND m.network_id = ?`;
-
-/** Decides whether the caller may change `target` (a row from TARGET_SQL). Returns an error message or null. */
-async function checkAuthority(c, target, newRole) {
-    const actor = c.get("user");
-    const { networkId, role } = c.get("access");
-    if (target.id === actor.id) return "You cannot change your own account this way.";
-    if (role === "admin") return null;
-
-    if (target.is_admin) return "Only an Administrator can change an Administrator.";
-    if (target.role === null) return "That user is not in this network.";
-    if (newRole && RANK[newRole] > RANK[role]) return "You cannot grant a role above your own.";
-
-    // Among Moderators, whoever got the role first ranks higher.
-    if (target.role === "moderator") {
-        const mine = await c.env.DB.prepare(
-            "SELECT role, moderator_since FROM user_networks WHERE user_id = ? AND network_id = ?",
-        )
-            .bind(actor.id, networkId)
-            .first();
-        // No row here means the Moderator role is inherited from the parent network, which outranks.
-        if (mine?.role === "moderator") {
-            const senior =
-                mine.moderator_since < target.moderator_since ||
-                (mine.moderator_since === target.moderator_since && actor.id < target.id);
-            if (!senior) return "A Moderator who was appointed earlier ranks higher than you.";
-        }
-    }
-    return null;
-}
+const checkAuthority = (c, target, newRole) => check(c.env.DB, { actor: c.get("user"), ...c.get("access") }, target, newRole);
 
 const loadTarget = (c) =>
     c.env.DB.prepare(`${TARGET_SQL} WHERE u.id = ?`)
         .bind(c.get("access").networkId, Number(c.req.param("id")))
         .first();
 
-const upsertMembership = (db, userId, networkId, role) =>
-    db
-        .prepare(
-            `INSERT INTO user_networks (user_id, network_id, role, moderator_since) VALUES (?1, ?2, ?3, ?4)
-             ON CONFLICT(user_id, network_id) DO UPDATE SET
-                 role = excluded.role,
-                 moderator_since = CASE WHEN excluded.role = 'moderator'
-                     THEN COALESCE(user_networks.moderator_since, excluded.moderator_since) ELSE NULL END`,
-        )
-        .bind(userId, networkId, role, role === "moderator" ? now() : null);
+const log = (c, action, detail) =>
+    audit(c.env.DB, { networkId: c.get("access").networkId, actorId: c.get("user").id, action, detail });
 
 users.get("/", async (c) => {
     const { networkId, role } = c.get("access");
@@ -128,6 +119,8 @@ users.post("/", async (c) => {
         );
     }
 
+    statements.push(log(c, "user.create", { username: name, role }));
+
     try {
         await c.env.DB.batch(statements);
     } catch (error) {
@@ -158,7 +151,7 @@ users.patch("/:id/role", async (c) => {
         c.env.DB.prepare("UPDATE users SET is_admin = ? WHERE id = ?").bind(role === "admin" ? 1 : 0, target.id),
     ];
     if (role !== "admin") statements.push(upsertMembership(c.env.DB, target.id, networkId, role));
-    statements.push(bumpSync(c.env.DB, networkId, "users"));
+    statements.push(bumpSync(c.env.DB, networkId, "users"), log(c, "user.role", { userId: target.id, username: target.username, role }));
     await c.env.DB.batch(statements);
     return c.json({ message: "Role updated." });
 });
@@ -177,11 +170,10 @@ users.patch("/:id/password", async (c) => {
     if (denied) return c.json({ message: denied }, 403);
 
     const hash = await hashPassword(password, c.env.PASSWORD_PEPPER);
-    await c.env.DB.prepare(
-        "UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?",
-    )
-        .bind(hash, target.id)
-        .run();
+    await c.env.DB.batch([
+        c.env.DB.prepare("UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?").bind(hash, target.id),
+        log(c, "user.password", { userId: target.id, username: target.username }),
+    ]);
     return c.json({ message: "Password updated." });
 });
 
@@ -202,6 +194,7 @@ users.delete("/:id", async (c) => {
         await c.env.DB.batch([
             c.env.DB.prepare("DELETE FROM users WHERE id = ?").bind(target.id),
             bumpSync(c.env.DB, networkId, "users"),
+            log(c, "user.delete", { userId: target.id, username: target.username }),
         ]);
         return c.json({ message: "User deleted." });
     }
@@ -210,6 +203,7 @@ users.delete("/:id", async (c) => {
         c.env.DB.prepare("DELETE FROM user_networks WHERE user_id = ? AND network_id = ?").bind(target.id, networkId),
         c.env.DB.prepare("DELETE FROM user_network_settings WHERE user_id = ? AND network_id = ?").bind(target.id, networkId),
         bumpSync(c.env.DB, networkId, "users"),
+        log(c, "member.remove", { userId: target.id, username: target.username }),
     ]);
     return c.json({ message: "User removed from this network." });
 });

@@ -26,3 +26,14 @@ export async function readToken(env, token) {
         return null;
     }
 }
+
+/** A guest session token (no user row). Valid for a day, or until the session ends if that is sooner. */
+export function issueGuestToken(env, session) {
+    const now = Math.floor(Date.now() / 1000);
+    const ends = session.expires_at ? Math.floor(Date.parse(session.expires_at) / 1000) : Infinity;
+    return sign(
+        { sub: "guest", gs: session.id, iat: now, exp: Math.min(now + LIFETIME_SECONDS, ends) },
+        secret(env),
+        "HS256",
+    );
+}

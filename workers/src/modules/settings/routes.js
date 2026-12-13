@@ -14,6 +14,22 @@ import { DEFAULT_SETTINGS } from "../../../../shared/constants/defaults/defaultS
 const MAX_BYTES = 64 * 1024;
 const LANGUAGES = ["en", "ja"];
 
+// A network created later has its own copies of the built-ins ("<id>@<networkId>"), and a
+// sub-network uses its parent's. Maps a built-in id to the copy this network can see.
+async function builtInFor(db, table, id, networkId) {
+    const found = await db
+        .prepare(
+            `SELECT id FROM ${table}
+             WHERE built_in = 1
+               AND network_id IN (?2, COALESCE((SELECT parent_id FROM networks WHERE id = ?2), -1))
+               AND (id = ?1 OR id = ?1 || '@' || network_id)
+             ORDER BY network_id = ?2 DESC LIMIT 1`,
+        )
+        .bind(id, networkId)
+        .first();
+    return found?.id ?? id;
+}
+
 const settings = new Hono();
 settings.use(authenticate);
 
@@ -36,6 +52,13 @@ settings.get("/", async (c) => {
     if (perNetwork?.location_id) preferences.locationId = perNetwork.location_id;
     if (perNetwork?.theme_id) {
         preferences.appearance = { ...preferences.appearance, currentTheme: perNetwork.theme_id };
+    }
+    if (!perNetwork?.location_id && preferences.locationId) {
+        preferences.locationId = await builtInFor(c.env.DB, "locations", preferences.locationId, networkId);
+    }
+    if (!perNetwork?.theme_id && preferences.appearance?.currentTheme) {
+        const currentTheme = await builtInFor(c.env.DB, "themes", preferences.appearance.currentTheme, networkId);
+        preferences.appearance = { ...preferences.appearance, currentTheme };
     }
     return c.json({ ...data, preferences });
 });
