@@ -61,6 +61,7 @@ export default {
     auth: {
         login: {
             guestInvalid: "This guest link is not valid or has expired.",
+            failed: "Unable to sign in. Please try again.",
             username: "Username",
             password: "Password",
             submit: "Login",
@@ -721,12 +722,18 @@ export default {
             },
         },
         dashboard: {
+            pickLayout: "Pick a layout",
+            noLayouts: "No saved layouts",
+            editTab: "Edit layout",
+            editDone: "Done",
             title: "Dashboard",
             description: "Default layout for new dashboards",
             layout: {
                 title: "Layout",
-                description: "Spacing and column configurations",
+                description: "Set the size of each square cell, the spacing between cells, and the outer padding.",
                 columns: "Columns",
+                gridSize: "Cell size",
+                gridSizeFailed: "Could not change the grid size. Please try again.",
                 rows: "Rows",
                 gap: "Spacing",
                 padding: "Padding",
@@ -751,6 +758,7 @@ export default {
             schedule: {
                 title: "Schedule",
             },
+            placeholder: { title: "Placeholder" },
             todaySchedule: {
                 title: "Today & Tomorrow",
             },
@@ -1153,7 +1161,8 @@ export default {
             resetButton: "Reset to Defaults",
             resetTitle: "Reset settings?",
             resetMessage:
-                "This will reset your preferences, theme, and module defaults. This can't be undone.",
+                "This will reset your preferences, theme, and module defaults and clear all modules from the current dashboard. This can't be undone.",
+            resetFailed: "Could not reset to defaults. Please try again.",
             resetConfirm: "Reset",
         },
     },

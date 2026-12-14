@@ -61,6 +61,7 @@ function defaultItem() {
         rows,
         gap,
         padding,
+        gridSize: DEFAULT_DASHBOARD.layout.gridSize,
         modules: (DEFAULT_DASHBOARD.modules ?? []).map((m) => ({
             id: crypto.randomUUID(),
             type: m.type,
@@ -79,7 +80,7 @@ const toState = (item, device) => ({
     id: "main",
     name: item.name ?? "Main Dashboard",
     device,
-    layout: { columns: item.columns, rows: item.rows, gap: item.gap, padding: item.padding },
+    layout: { columns: item.columns, rows: item.rows, gap: item.gap, padding: item.padding, gridSize: item.gridSize ?? 1 },
     modules: [...item.modules].sort((a, b) => a.cellIndex - b.cellIndex),
 });
 
@@ -177,12 +178,24 @@ dashboard.get("/", async (c) => {
     return c.json(toState(item, key.device));
 });
 
+dashboard.post("/reset", requireRole("user"), async (c) => {
+    const { item, key } = await mutate(c, (layout) => {
+        Object.assign(layout, defaultItem());
+    });
+    return c.json(toState(item, key.device));
+});
+
 dashboard.patch("/layout", requireRole("user"), async (c) => {
     const body = (await c.req.json().catch(() => null)) ?? {};
+    const size = body.gridSize;
+    if (size !== undefined && (!Number.isInteger(size) || size < 1 || size > MAX_COLUMNS)) {
+        return c.json({ message: "Invalid grid size." }, 400);
+    }
     const { item, key } = await mutate(c, (it) => {
         if (typeof body.name === "string") it.name = body.name.slice(0, 100);
         if (spacing(body.gap) !== undefined) it.gap = spacing(body.gap);
         if (spacing(body.padding) !== undefined) it.padding = spacing(body.padding);
+        if (size !== undefined) it.gridSize = size;
         if (body.columns !== undefined || body.rows !== undefined) {
             applyReflow(it, clamp(body.columns ?? it.columns, MAX_COLUMNS), clamp(body.rows ?? it.rows, MAX_ROWS));
         }

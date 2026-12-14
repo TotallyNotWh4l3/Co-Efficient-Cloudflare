@@ -11,6 +11,7 @@ const BASE = "/dashboard";
 
 const dashboardService = {
     getState: () => apiClient.get(BASE).then((r) => r.data),
+    reset: () => apiClient.post(`${BASE}/reset`).then((r) => r.data),
     updateLayout: (updates) => apiClient.patch(`${BASE}/layout`, updates).then((r) => r.data),
     addModule: (type, settings, layout) =>
         apiClient.post(`${BASE}/modules`, { type, settings, layout }).then((r) => r.data),

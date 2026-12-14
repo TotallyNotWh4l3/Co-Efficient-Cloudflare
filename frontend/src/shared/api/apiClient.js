@@ -47,7 +47,16 @@ apiClient.interceptors.response.use(
     (response) => response,
 
     (error) => {
-        if (error.response?.status === 401 && !LOGIN_URLS.includes(error.config?.url)) {
+        const token = localStorage.getItem("co-efficient-token");
+        const rejectedAuthorization = error.config?.headers?.Authorization;
+
+        // A public request or a response from an earlier session cannot expire the current session.
+        if (
+            error.response?.status === 401 &&
+            !LOGIN_URLS.includes(error.config?.url) &&
+            token &&
+            rejectedAuthorization === `Bearer ${token}`
+        ) {
             console.warn("[API] Unauthorized.");
 
             localStorage.removeItem("co-efficient-token");

@@ -10,7 +10,7 @@ import Button from "../../../common/ui/Button";
 import "./module-settings.css";
 
 import { useState, useEffect } from "react";
-import { Blocks, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { useDashboard } from "../../dashboard/useDashboard";
 import { useSettings } from "../useSettings";
@@ -109,6 +109,7 @@ export default function ModuleSettings() {
     // settings.modules.<type>.title key in en.js/ja.js), or it won't render
     // or won't have a translated name.
     const AVAILABLE_MODULES = [
+        { type: "placeholder", name: copy.placeholder?.title },
         { type: "weather", name: copy.weather?.title },
         { type: "schedule", name: copy.schedule?.title },
         { type: "todaySchedule", name: copy.todaySchedule?.title },
@@ -131,18 +132,34 @@ export default function ModuleSettings() {
     }
 
     return (
-        <div className="module-settings">
-            <Settings.Title Icon={Blocks}>{copy.title}</Settings.Title>
+        <div className="module-settings dashboard-layout-editor">
+            <Settings.Section className="dashboard-layout-editor__canvas">
+                <Settings.SectionTitle>{positionCopy.title}</Settings.SectionTitle>
 
-            <Settings.Description>{copy.description}</Settings.Description>
+                <Settings.Description>{positionCopy.description}</Settings.Description>
 
-            <Settings.Divider mod="thick" />
+                <ModulePositionPreview
+                    layout={dashboard.layout}
+                    modules={dashboard.modules ?? []}
+                    labelFor={labelFor}
+                    onMove={moveModule}
+                    onResize={updateModuleLayout}
+                    onRemove={removeModule}
+                    onOpenSettings={(module, startMove) =>
+                        openDialog({
+                            type: "moduleSettings",
+                            props: {
+                                moduleId: module.id,
+                                title: labelFor(module),
+                                onMove: startMove,
+                            },
+                        })
+                    }
+                    copy={positionCopy}
+                />
+            </Settings.Section>
 
-            {/* =======================
-                AVAILABLE MODULES
-            ======================== */}
-
-            <Settings.Section>
+            <Settings.Section className="dashboard-layout-editor__controls">
                 <Settings.SectionTitle>{copy.available}</Settings.SectionTitle>
 
                 <Settings.Description>{copy.availableDescription}</Settings.Description>
@@ -182,38 +199,6 @@ export default function ModuleSettings() {
                     ))}
                 </div>
                 </div>
-            </Settings.Section>
-
-            <Settings.Divider />
-
-            {/* =======================
-                POSITION PREVIEW
-            ======================== */}
-
-            <Settings.Section>
-                <Settings.SectionTitle>{positionCopy.title}</Settings.SectionTitle>
-
-                <Settings.Description>{positionCopy.description}</Settings.Description>
-
-                <ModulePositionPreview
-                    layout={dashboard.layout}
-                    modules={dashboard.modules ?? []}
-                    labelFor={labelFor}
-                    onMove={moveModule}
-                    onResize={updateModuleLayout}
-                    onRemove={removeModule}
-                    onOpenSettings={(module, startMove) =>
-                        openDialog({
-                            type: "moduleSettings",
-                            props: {
-                                moduleId: module.id,
-                                title: labelFor(module),
-                                onMove: startMove,
-                            },
-                        })
-                    }
-                    copy={positionCopy}
-                />
             </Settings.Section>
         </div>
     );

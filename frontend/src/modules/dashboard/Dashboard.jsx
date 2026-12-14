@@ -8,6 +8,8 @@
 import { useState } from "react";
 
 import DashboardWorkspace from "./DashboardWorkspace";
+import Button from "../../common/ui/Button";
+import { useLanguage } from "../settings/useLanguage";
 import Sidebar from "../sidebar/Sidebar";
 import PlaceholderPage from "../sidebar/PlaceholderPage";
 import WeatherPage from "../weather/page/WeatherPage";
@@ -23,12 +25,20 @@ import { useLocation } from "../locations/useLocation";
 
 export default function Dashboard() {
     const { user } = useAuth();
+    const editorCopy = useLanguage().settings.dashboard;
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+    const [editingLayout, setEditingLayout] = useState(false);
     const [activeSection, setActiveSection] = useState("dashboard");
 
     const sidebar = useSidebar(user);
 
     const closeSettings = () => setIsSettingsOpen(false);
+    const openLayoutEditor = () => {
+        closeSettings();
+        setActiveSection("dashboard");
+        if (!sidebar.isLocked) sidebar.closeSidebar();
+        setEditingLayout(true);
+    };
 
     const { requestCurrentLocation } = useLocation();
 
@@ -52,6 +62,7 @@ export default function Dashboard() {
     // over the content the user just navigated to — but not when it's
     // locked into the layout, since then it isn't covering anything.
     const handleSelectSection = (sectionId) => {
+        if (sectionId !== "dashboard") setEditingLayout(false);
         setActiveSection(sectionId);
         if (!sidebar.isLocked) sidebar.closeSidebar();
     };
@@ -67,7 +78,15 @@ export default function Dashboard() {
 
             <div className="dashboard__content">
                 {activeSection === "dashboard" ? (
-                    <DashboardWorkspace />
+                    <>
+                        {editingLayout && (
+                            <div className="dashboard__editor-toolbar">
+                                <span>{editorCopy.editTab}</span>
+                                <Button onClick={() => setEditingLayout(false)}>{editorCopy.editDone}</Button>
+                            </div>
+                        )}
+                        <DashboardWorkspace editing={editingLayout} />
+                    </>
                 ) : activeSection === "weather" ? (
                     <WeatherPage />
                 ) : activeSection === "sandbox" ? (
@@ -79,7 +98,7 @@ export default function Dashboard() {
                 )}
             </div>
 
-            {isSettingsOpen && <Settings onClose={closeSettings} />}
+            {isSettingsOpen && <Settings onClose={closeSettings} onEditLayout={openLayoutEditor} />}
         </div>
     );
 }
