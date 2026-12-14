@@ -10,6 +10,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useLanguage } from "../settings/useLanguage";
 import userService from "./userService";
 
+const BATCH_CHUNK = 10; // keep in step with MAX_BATCH in workers/src/modules/users/routes.js
+
 export default function useUsers() {
     const lang = useLanguage();
     const langRef = useRef(lang);
@@ -42,6 +44,23 @@ export default function useUsers() {
         return created;
     }, []);
 
+    // Sends the list in chunks (the server caps one request) and returns every per-user result.
+    const createUsersBatch = useCallback(async (list, networkIds) => {
+        const results = [];
+        for (let i = 0; i < list.length; i += BATCH_CHUNK) {
+            const chunk = list.slice(i, i + BATCH_CHUNK);
+            try {
+                const data = await userService.createBatch({ users: chunk, networkIds });
+                results.push(...data.results);
+            } catch (e) {
+                const message = e.response?.data?.message || e.message;
+                results.push(...chunk.map((u) => ({ username: u.username, ok: false, error: message })));
+            }
+        }
+        await load({ silent: true });
+        return results;
+    }, [load]);
+
     const updateUserRole = useCallback(async (id, role) => {
         await userService.updateRole(id, role);
         setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, role } : u)));
@@ -62,6 +81,7 @@ export default function useUsers() {
         error,
         reload: load,
         createUser,
+        createUsersBatch,
         updateUserRole,
         updateUserPassword,
         deleteUser,

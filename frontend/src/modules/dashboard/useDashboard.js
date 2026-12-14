@@ -49,7 +49,7 @@ export function useDashboardState(user) {
     // Load (and reload whenever the logged-in user changes)
     // =====================================================
     useEffect(() => {
-        if (!userId) {
+        if (userId === null) {
             setDashboard(EMPTY_DASHBOARD);
             setLoading(false);
             return undefined;
@@ -76,7 +76,7 @@ export function useDashboardState(user) {
     // Layouts are per user and not part of /sync: catch up with the user's
     // other devices when this screen comes back.
     useEffect(() => {
-        if (!userId) return undefined;
+        if (userId === null) return undefined;
         const onVisible = () => {
             if (document.visibilityState !== "hidden") load({ silent: true });
         };

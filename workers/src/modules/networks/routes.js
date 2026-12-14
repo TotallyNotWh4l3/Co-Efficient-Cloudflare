@@ -243,6 +243,48 @@ networks.put("/:id/members/:userId", async (c) => {
     return c.json({ message: "Member saved." });
 });
 
+// Adds several existing users to the network with one role. Each user succeeds or fails on its own.
+// Body: { userIds: [id], role }. Answer: { results: [{ id, username, ok, error? }] }.
+networks.post("/:id/members/batch", async (c) => {
+    const actor = c.get("user");
+    const { network, access, error } = await target(c);
+    if (error) return error;
+
+    const { userIds, role } = (await body(c)) ?? {};
+    if (!NETWORK_ROLES.includes(role)) return c.json({ message: "Invalid role." }, 400);
+    if (RANK[role] > RANK[access.role]) return c.json({ message: "You cannot grant a role above your own." }, 403);
+    if (!Array.isArray(userIds) || userIds.length === 0 || userIds.length > 50 || !userIds.every(Number.isInteger)) {
+        return c.json({ message: "Send between 1 and 50 user ids." }, 400);
+    }
+
+    const results = [];
+    const statements = [];
+    for (const id of new Set(userIds)) {
+        const member = await c.env.DB.prepare(`${TARGET_SQL} WHERE u.id = ?`).bind(network.id, id).first();
+        if (!member) { results.push({ id, username: null, ok: false, error: "User not found." }); continue; }
+        const fail = (message) => results.push({ id, username: member.username, ok: false, error: message });
+        if (member.is_admin) { fail("Administrators already have access to every network."); continue; }
+        if (member.role === null) {
+            if (member.id === actor.id) { fail("You cannot change your own account this way."); continue; }
+        } else {
+            const denied = await checkAuthority(c.env.DB, { actor, networkId: network.id, role: access.role }, member, role);
+            if (denied) { fail(denied); continue; }
+        }
+        statements.push(
+            upsertMembership(c.env.DB, member.id, network.id, role),
+            audit(c.env.DB, {
+                networkId: network.id,
+                actorId: actor.id,
+                action: member.role === null ? "member.add" : "member.role",
+                detail: { userId: member.id, username: member.username, role },
+            }),
+        );
+        results.push({ id, username: member.username, ok: true });
+    }
+    if (statements.length > 0) await c.env.DB.batch([...statements, bumpSync(c.env.DB, network.id, "users")]);
+    return c.json({ results });
+});
+
 networks.delete("/:id/members/:userId", async (c) => {
     const actor = c.get("user");
     const { network, access, error } = await target(c);

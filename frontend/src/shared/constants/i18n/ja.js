@@ -967,6 +967,34 @@ export default {
                 genericError: "ユーザーを作成できませんでした。",
             },
 
+            batch: {
+                title: "ユーザーを一括追加",
+                description:
+                    "1行に1ユーザー: ユーザー名, パスワード, 権限。パスワードと権限は省略できます(パスワードは自動生成、権限は下の既定値)。",
+                listLabel: "ユーザー一覧",
+                listPlaceholder: "jsmith\nasato, Passw0rd!, manager\nktanaka",
+                defaultRoleLabel: "既定の権限",
+                extraNetworksLabel: "次のネットワークにも追加",
+                submit: "ユーザーを作成",
+                submitting: "作成中...",
+                empty: "ユーザー名を1つ以上入力してください。",
+                summary: "作成 {ok} 件、失敗 {failed} 件。",
+                generatedNote: "自動生成したパスワードは今回のみ表示されます。移動する前にコピーしてください。",
+                copyGenerated: "生成したログイン情報をコピー",
+                copied: "コピーしました",
+            },
+            attach: {
+                title: "既存ユーザーをネットワークに追加",
+                description: "ユーザーを選び、ネットワークと権限を指定します。",
+                networkLabel: "ネットワーク",
+                roleLabel: "そのネットワークでの権限",
+                submit: "選択したユーザーを追加",
+                submitting: "追加中...",
+                none: "ユーザーを1人以上選択してください。",
+                noNetworks: "管理できる他のネットワークがありません。",
+                summary: "追加 {ok} 件、失敗 {failed} 件。",
+            },
+
             allUsers: {
                 title: "すべてのユーザー",
                 loading: "読み込み中...",

@@ -16,11 +16,12 @@ import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
 
 import Settings from "../settings/components/SettingsComponents";
+import BatchUserSettings from "./BatchUserSettings";
 import SetPasswordDialog from "../settings/SetPasswordDialog";
 import { ROLE_ORDER, rankOf } from "../../shared/utils/roles";
 
 export default function UserManagementSettings() {
-    const { users, isLoading, error, createUser, updateUserRole, updateUserPassword, deleteUser } =
+    const { users, isLoading, error, reload, createUser, createUsersBatch, updateUserRole, updateUserPassword, deleteUser } =
         useUsers();
     const { user: currentUser } = useAuth();
 
@@ -154,6 +155,14 @@ export default function UserManagementSettings() {
             </Settings.Section>
 
             <Settings.Divider />
+
+            <BatchUserSettings
+                copy={copy}
+                roleOptions={ROLE_OPTIONS}
+                users={users}
+                createUsersBatch={createUsersBatch}
+                onChanged={() => reload({ silent: true })}
+            />
 
             <Settings.Section>
                 <Settings.SectionTitle>{copy.allUsers?.title}</Settings.SectionTitle>

@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { authenticate } from "../../middleware/authenticate.js";
 import { requireRole } from "../../middleware/requireRole.js";
-import { RANK, ROLES } from "../../lib/permissions.js";
+import { RANK, ROLES, NETWORK_ROLES, atLeast } from "../../lib/permissions.js";
+import { resolveNetwork } from "../../lib/access.js";
 import { hashPassword, verifyPassword } from "../../lib/password.js";
 import { issueToken } from "../../lib/token.js";
 import { TARGET_SQL, checkAuthority as check, upsertMembership } from "../../lib/authority.js";
@@ -194,6 +195,81 @@ users.post("/", async (c) => {
     }
     const created = await c.env.DB.prepare(`${TARGET_SQL} WHERE u.username = ?`).bind(networkId, name).first();
     return c.json(publicUser(created), 201);
+});
+
+// ---------- batch creation ----------
+// POST /api/users/batch { users: [{ username, password?, role? }], networkIds?: [id] }
+// Every user joins the active network, plus each network in `networkIds` (same role). A missing
+// password is generated and returned once. Each user succeeds or fails on its own; the answer is
+// { results: [{ username, ok, id?, password?, error? }] }. Capped per request because every
+// password is hashed (the client sends larger lists in several requests).
+const MAX_BATCH = 10;
+const PASSWORD_CHARS = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const generatePassword = () =>
+    Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => PASSWORD_CHARS[b % PASSWORD_CHARS.length]).join("");
+
+users.post("/batch", async (c) => {
+    const { networkId, role: actorRole } = c.get("access");
+    const body = (await c.req.json().catch(() => null)) ?? {};
+    const list = body.users;
+    if (!Array.isArray(list) || list.length === 0 || list.length > MAX_BATCH) {
+        return c.json({ message: `Send between 1 and ${MAX_BATCH} users per request.` }, 400);
+    }
+    const extra = body.networkIds ?? [];
+    if (!Array.isArray(extra) || !extra.every(Number.isInteger) || extra.length > 20) {
+        return c.json({ message: "networkIds must be a list of network ids." }, 400);
+    }
+
+    // The caller must be a Moderator (or Administrator) in every extra network, and cannot grant
+    // a role above their own there. Checked up front, so nothing is half-attached.
+    const targets = [{ id: networkId, role: actorRole }];
+    for (const id of new Set(extra)) {
+        if (id === networkId) continue;
+        const access = await resolveNetwork(c.env.DB, c.get("user"), id);
+        if (!access || !atLeast(access.role, "moderator")) {
+            return c.json({ message: "You do not have permission to add users to one of those networks." }, 403);
+        }
+        targets.push({ id, role: access.role });
+    }
+
+    const seen = new Set();
+    const results = [];
+    for (const item of list) {
+        const name = typeof item?.username === "string" ? item.username.trim() : "";
+        const role = item?.role ?? "user";
+        const given = typeof item?.password === "string" && item.password !== "" ? item.password : null;
+        const fail = (error) => results.push({ username: name, ok: false, error });
+
+        if (!name || name.length > 64) { fail("Username must be 1 to 64 characters."); continue; }
+        if (seen.has(name.toLowerCase())) { fail("Listed more than once."); continue; }
+        seen.add(name.toLowerCase());
+        if (!NETWORK_ROLES.includes(role)) { fail("Invalid role."); continue; }
+        if (targets.some((t) => RANK[role] > RANK[t.role])) { fail("You cannot grant a role above your own."); continue; }
+        if (given !== null && (given.length < 8 || given.length > 200)) { fail("Password must be 8 to 200 characters."); continue; }
+
+        const password = given ?? generatePassword();
+        const hash = await hashPassword(password, c.env.PASSWORD_PEPPER);
+        const statements = [
+            c.env.DB.prepare("INSERT INTO users (username, password_hash, is_admin) VALUES (?, ?, 0)").bind(name, hash),
+            ...targets.map((t) =>
+                c.env.DB.prepare(
+                    `INSERT INTO user_networks (user_id, network_id, role, moderator_since)
+                     SELECT id, ?, ?, ? FROM users WHERE username = ?`,
+                ).bind(t.id, role, role === "moderator" ? now() : null, name),
+            ),
+            ...targets.map((t) => bumpSync(c.env.DB, t.id, "users")),
+            audit(c.env.DB, { networkId, actorId: c.get("user").id, action: "user.create", detail: { username: name, role, batch: true } }),
+        ];
+        try {
+            await c.env.DB.batch(statements);
+        } catch (error) {
+            if (isUniqueError(error)) { fail("Username already exists."); continue; }
+            throw error;
+        }
+        const created = await c.env.DB.prepare("SELECT id FROM users WHERE username = ?").bind(name).first();
+        results.push({ username: name, ok: true, id: created.id, ...(given === null ? { password } : {}) });
+    }
+    return c.json({ results });
 });
 
 users.patch("/:id/role", async (c) => {

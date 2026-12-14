@@ -16,6 +16,11 @@ function create(payload) {
     return apiClient.post("/users", payload).then((r) => r.data);
 }
 
+// { users: [{ username, password?, role? }], networkIds? } -> { results: [{ username, ok, id?, password?, error? }] }
+function createBatch(payload) {
+    return apiClient.post("/users/batch", payload).then((r) => r.data);
+}
+
 function updateRole(id, role) {
     return apiClient.patch(`/users/${id}/role`, { role }).then((r) => r.data);
 }
@@ -31,6 +36,7 @@ function remove(id) {
 export default {
     getAll,
     create,
+    createBatch,
     updateRole,
     updatePassword,
     remove,

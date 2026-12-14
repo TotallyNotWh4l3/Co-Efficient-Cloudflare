@@ -11,3 +11,10 @@ export async function getNetworks() {
 
     return data;
 }
+
+// Adds existing users to a network with one role: { results: [{ id, username, ok, error? }] }.
+export async function addMembersBatch(networkId, userIds, role) {
+    const { data } = await API.post(`/networks/${networkId}/members/batch`, { userIds, role });
+
+    return data;
+}
