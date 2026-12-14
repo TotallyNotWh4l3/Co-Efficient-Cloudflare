@@ -6,7 +6,7 @@
 // 概要: お知らせフォームモーダルコンポーネント
 // ===================================================
 
-import Checkbox from "../../../common/Checkbox/Checkbox";
+import Checkbox from "../../../common/ui/Checkbox";
 import AnimatedLayer from "../../../common/AnimatedLayer/AnimatedLayer";
 import { Megaphone, X, Pin } from "lucide-react";
 import { useLanguage } from "../../settings/useLanguage";
@@ -87,7 +87,7 @@ export default function AnnouncementFormModal({
                         }
                         disabled={formCategories.includes("urgent")}
                         checked={formCategories.includes("urgent") || formIsPinned}
-                        onChange={(e) => onPinnedChange(e.target.checked)}
+                        onCheckedChange={(checked) => onPinnedChange(checked)}
                     />
                 </div>
 

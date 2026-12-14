@@ -5,7 +5,7 @@
 // 概要: ダイアログマネージャー コンポーネント
 // ===================================================
 
-import Dialog from "./Dialog";
+import Dialog from "../ui/Dialog";
 
 import { useDialog } from "../../shared/dialog/useDialog";
 import { useLocation } from "../../modules/locations/useLocation";

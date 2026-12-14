@@ -13,6 +13,7 @@ import { useDashboard } from "../../dashboard/useDashboard";
 import { useLanguage } from "../useLanguage";
 
 import Settings from "../components/SettingsComponents";
+import Slider from "../../../common/ui/Slider";
 
 const FIELDS = [
     { key: "columns", min: 1, max: 12, unit: "" },
@@ -59,12 +60,12 @@ export default function DashboardSettings() {
                 {FIELDS.map(({ key, min, max, unit }) => (
                     <Settings.Row key={key}>
                         <span className="dashboard-settings__name">{copy.layout?.[key]}</span>
-                        <Settings.Slider
+                        <Slider
                             min={min}
                             max={max}
                             value={layout[key]}
-                            aria-label={copy.layout?.[key]}
-                            onChange={(e) => updateLayout(key, Number(e.target.value))}
+                            label={copy.layout?.[key]}
+                            onValueChange={(next) => updateLayout(key, next)}
                         />
                         <output className="dashboard-settings__value">
                             {layout[key]}

@@ -15,6 +15,7 @@ import { useDialog } from "../../../shared/dialog/useDialog";
 import { useLanguage } from "../useLanguage";
 
 import Settings from "../components/SettingsComponents";
+import Button from "../../../common/ui/Button";
 
 const APP_VERSION = "Beta 1.0.0";
 
@@ -98,10 +99,10 @@ export default function AboutSettings() {
                     {copy.resetSectionDescription}
                 </Settings.Description>
 
-                <Settings.Button variant="secondary" onClick={handleReset}>
+                <Button variant="secondary" onClick={handleReset}>
                     <RotateCcw size={16} />
                     {copy.resetButton}
-                </Settings.Button>
+                </Button>
             </Settings.Section>
         </div>
     );

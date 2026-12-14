@@ -16,6 +16,8 @@ import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
 
 import Settings from "../settings/components/SettingsComponents";
+import Button from "../../common/ui/Button";
+import TextInput from "../../common/ui/TextInput";
 
 const cleanCode = (value) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
@@ -170,7 +172,7 @@ export default function DisplaySettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{form.code}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             value={code}
                             maxLength={9}
                             autoComplete="off"
@@ -183,7 +185,7 @@ export default function DisplaySettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{form.name}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             value={name}
                             maxLength={100}
                             onChange={(e) => setName(e.target.value)}
@@ -223,9 +225,9 @@ export default function DisplaySettings() {
                         </p>
                     )}
 
-                    <Settings.Button type="submit" disabled={submitting}>
+                    <Button type="submit" disabled={submitting}>
                         {submitting ? form.submitting : form.submit}
-                    </Settings.Button>
+                    </Button>
                 </form>
             </Settings.Section>
 

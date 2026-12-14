@@ -15,6 +15,7 @@ import { useLanguage } from "../settings/useLanguage";
 import { useSync } from "../../shared/sse/RealtimeContext";
 
 import Settings from "../settings/components/SettingsComponents";
+import Button from "../../common/ui/Button";
 
 // The Worker rejects bigger bodies (see src/index.js).
 const MAX_FILE_BYTES = 100 * 1024;
@@ -170,9 +171,9 @@ export default function TransitSettings() {
 
                 {done && <p className="transit-settings__success">{done}</p>}
 
-                <Settings.Button type="button" disabled={!picked || uploading} onClick={handleUpload}>
+                <Button type="button" disabled={!picked || uploading} onClick={handleUpload}>
                     {uploading ? up.submitting : up.submit}
-                </Settings.Button>
+                </Button>
             </Settings.Section>
 
             <Settings.Divider />

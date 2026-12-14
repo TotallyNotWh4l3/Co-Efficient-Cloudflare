@@ -84,17 +84,17 @@ Each row is one job. The new control comes first, then every use of the old one 
 
 | Job | New (in `common/ui/`) | Old, to delete | Status |
 | --- | --- | --- | --- |
-| Button | Button (primary, secondary, danger, loading) | `Settings.Button`, ad hoc buttons | not started |
-| Text input, text area | TextInput, TextArea inside FormField | `Settings.TextInput`, plain inputs | not started |
+| Button | Button (primary, secondary, danger, loading) | `Settings.Button`, ad hoc buttons | `Settings.Button` replaced December 14, 2026, untested; ad hoc buttons remain |
+| Text input, text area | TextInput, TextArea inside FormField | `Settings.TextInput`, plain inputs | `Settings.TextInput` replaced December 14, 2026, untested; plain inputs remain |
 | Form field | FormField (label, required, error, hint) | per-page label markup | not started |
-| Select | Select (Ark) | `Settings.Select`, native selects | not started |
+| Select | Select (Ark) | `Settings.Select`, native selects | `Settings.Select` replaced December 14, 2026, untested; native selects remain |
 | Switch | Switch (Ark) | `Settings.Switch` | not started |
-| Slider | Slider (Ark) | `Settings.Slider` | not started |
-| Segmented control | SegmentedControl (Ark) | `Settings.Segmented` | not started |
-| Checkbox | Checkbox (Ark) | `common/Checkbox` | not started |
-| Dialog and drawer | Dialog, Drawer (Ark) with dirty and busy states | `common/Dialog/*`, `shared/dialog` | not started |
+| Slider | Slider (Ark) | `Settings.Slider` | written December 14, 2026, untested |
+| Segmented control | SegmentedControl (Ark) | `Settings.Segmented` | written December 14, 2026, untested |
+| Checkbox | Checkbox (Ark) | `common/Checkbox` | written December 14, 2026, untested |
+| Dialog and drawer | Dialog, Drawer (Ark) with dirty and busy states | `common/Dialog/*`, `shared/dialog` | Dialog replaced December 14, 2026, untested; Drawer, dirty state and hand-written modals remain |
 | Confirm dialog | ConfirmDialog on Dialog | `modules/settings/ConfirmDialog` | not started |
-| Menu | Menu (Ark) | Radix `react-dropdown-menu` | not started |
+| Menu | Menu (Ark) | Radix `react-dropdown-menu` | written December 14, 2026, untested; Radix stays only for the set-aside Weather Lab (`WeatherEditControls`) |
 | Date and time pickers | DatePicker, TimePicker (Ark) | `common/DatePicker/*`, `common/Pickers/*` | not started |
 | Tooltip, popover | Tooltip, Popover (Ark) | hand-written popovers | not started |
 | Toast | Toast store and Toaster | per-page messages | not started |

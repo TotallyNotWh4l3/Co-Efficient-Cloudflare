@@ -5,7 +5,7 @@
 //       値は module.settings に保存され、モジュール本体はそこから読み取る。
 // ===================================================
 
-import Checkbox from "../../../common/Checkbox/Checkbox";
+import Checkbox from "../../../common/ui/Checkbox";
 import "./module-specific-settings.css";
 
 import { useEffect, useState } from "react";
@@ -55,7 +55,7 @@ function Toggle({ label, checked, onChange }) {
             className="mss__toggle"
             label={label}
             checked={checked}
-            onChange={(e) => onChange(e.target.checked)}
+            onCheckedChange={onChange}
         />
     );
 }

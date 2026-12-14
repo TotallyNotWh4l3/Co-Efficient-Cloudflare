@@ -16,6 +16,8 @@ import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
 
 import Settings from "../settings/components/SettingsComponents";
+import Button from "../../common/ui/Button";
+import TextInput from "../../common/ui/TextInput";
 
 export default function AccountSettings() {
     const { user, replaceToken, refreshUser } = useAuth();
@@ -159,7 +161,7 @@ export default function AccountSettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{profile.displayNameLabel}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             value={displayName}
                             maxLength={64}
                             onChange={(e) => setDisplayName(e.target.value)}
@@ -167,9 +169,9 @@ export default function AccountSettings() {
                     </Settings.Row>
 
                     {note(nameMessage)}
-                    <Settings.Button type="submit" disabled={nameBusy}>
+                    <Button type="submit" disabled={nameBusy}>
                         {nameBusy ? profile.saving : profile.save}
-                    </Settings.Button>
+                    </Button>
                 </form>
             </Settings.Section>
 
@@ -188,13 +190,13 @@ export default function AccountSettings() {
                         hidden
                         onChange={handleFile}
                     />
-                    <Settings.Button type="button" disabled={iconBusy} onClick={() => fileInput.current?.click()}>
+                    <Button type="button" disabled={iconBusy} onClick={() => fileInput.current?.click()}>
                         {iconBusy ? icon.uploading : icon.upload}
-                    </Settings.Button>
+                    </Button>
                     {user?.icon && (
-                        <Settings.Button type="button" variant="secondary" disabled={iconBusy} onClick={handleRemoveIcon}>
+                        <Button type="button" variant="secondary" disabled={iconBusy} onClick={handleRemoveIcon}>
                             {icon.remove}
-                        </Settings.Button>
+                        </Button>
                     )}
                 </div>
                 {note(iconMessage)}
@@ -210,7 +212,7 @@ export default function AccountSettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{pw.currentLabel}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             type="password"
                             autoComplete="current-password"
                             value={current}
@@ -222,7 +224,7 @@ export default function AccountSettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{pw.newLabel}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             type="password"
                             autoComplete="new-password"
                             value={next}
@@ -235,7 +237,7 @@ export default function AccountSettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{pw.confirmLabel}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             type="password"
                             autoComplete="new-password"
                             value={confirm}
@@ -244,9 +246,9 @@ export default function AccountSettings() {
                     </Settings.Row>
 
                     {note(pwMessage)}
-                    <Settings.Button type="submit" disabled={pwBusy || !current}>
+                    <Button type="submit" disabled={pwBusy || !current}>
                         {pwBusy ? pw.submitting : pw.submit}
-                    </Settings.Button>
+                    </Button>
                 </form>
             </Settings.Section>
         </div>

@@ -19,6 +19,9 @@ import Settings from "../settings/components/SettingsComponents";
 import BatchUserSettings from "./BatchUserSettings";
 import SetPasswordDialog from "../settings/SetPasswordDialog";
 import { ROLE_ORDER, rankOf } from "../../shared/utils/roles";
+import Button from "../../common/ui/Button";
+import TextInput from "../../common/ui/TextInput";
+import Select from "../../common/ui/Select";
 
 export default function UserManagementSettings() {
     const { users, isLoading, error, reload, createUser, createUsersBatch, updateUserRole, updateUserPassword, deleteUser } =
@@ -110,7 +113,7 @@ export default function UserManagementSettings() {
                                 {copy.addUser?.usernameLabel}
                             </Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             value={form.username}
                             onChange={(e) => setForm({ ...form, username: e.target.value })}
                             placeholder={copy.addUser?.usernamePlaceholder}
@@ -123,7 +126,7 @@ export default function UserManagementSettings() {
                                 {copy.addUser?.passwordLabel}
                             </Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             type="password"
                             value={form.password}
                             onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -137,20 +140,20 @@ export default function UserManagementSettings() {
                                 {copy.addUser?.roleLabel}
                             </Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.Select
+                        <Select
                             options={ROLE_OPTIONS}
                             value={form.role}
-                            onChange={(e) => setForm({ ...form, role: e.target.value })}
+                            onValueChange={(e) => setForm({ ...form, role: e })}
                         />
                     </Settings.Row>
 
                     {formError && <p className="user-mgmt-settings__error">{formError}</p>}
 
-                    <Settings.Button type="submit" disabled={submitting}>
+                    <Button type="submit" disabled={submitting}>
                         {submitting
                             ? (copy.addUser?.submitting)
                             : (copy.addUser?.submit)}
-                    </Settings.Button>
+                    </Button>
                 </form>
             </Settings.Section>
 
@@ -192,12 +195,12 @@ export default function UserManagementSettings() {
                                 </Settings.RowDescription>
                             </Settings.RowContent>
 
-                            <Settings.Select
+                            <Select
                                 options={isAboveMe(u) ? ALL_ROLE_OPTIONS : ROLE_OPTIONS}
                                 value={u.role}
                                 disabled={u.id === currentUser?.id || isAboveMe(u)}
-                                onChange={(e) =>
-                                    updateUserRole(u.id, e.target.value).catch((err) =>
+                                onValueChange={(e) =>
+                                    updateUserRole(u.id, e).catch((err) =>
                                         setFormError(
                                             err.response?.data?.message || copy.addUser?.genericError,
                                         ),

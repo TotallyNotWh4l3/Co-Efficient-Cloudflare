@@ -15,6 +15,8 @@ import { useThemes } from "../themes/useThemes";
 import { themeOptions } from "../themes/themeGroups";
 
 import Settings from "../settings/components/SettingsComponents";
+import Button from "../../common/ui/Button";
+import Select from "../../common/ui/Select";
 
 export default function DefaultsSettings() {
     const T = useLanguage();
@@ -85,20 +87,20 @@ export default function DefaultsSettings() {
                 <Settings.SectionTitle>{copy.theme?.title}</Settings.SectionTitle>
                 <Settings.Description>{copy.theme?.description}</Settings.Description>
 
-                <Settings.Select
+                <Select
                     value={themeId}
                     options={options}
                     disabled={!defaults || busy}
-                    onChange={(event) => setThemeId(event.target.value)}
+                    onValueChange={(event) => setThemeId(event)}
                 />
                 <Settings.Row>
-                    <Settings.Button
+                    <Button
                         variant="secondary"
                         disabled={!defaults || busy || themeId === (defaults.themeId ?? "")}
                         onClick={() => save({ themeId: themeId || null })}
                     >
                         {copy.theme?.save}
-                    </Settings.Button>
+                    </Button>
                 </Settings.Row>
             </Settings.Section>
 
@@ -110,20 +112,20 @@ export default function DefaultsSettings() {
                 <p className="defaults-settings__current">{layoutText}</p>
 
                 <Settings.Row>
-                    <Settings.Button
+                    <Button
                         variant="secondary"
                         disabled={!defaults || busy}
                         onClick={() => save({ layout: "mine" })}
                     >
                         {copy.layout?.useMine}
-                    </Settings.Button>
-                    <Settings.Button
+                    </Button>
+                    <Button
                         variant="secondary"
                         disabled={!defaults || busy || !layout}
                         onClick={() => save({ layout: null })}
                     >
                         {copy.layout?.reset}
-                    </Settings.Button>
+                    </Button>
                 </Settings.Row>
             </Settings.Section>
 

@@ -16,6 +16,9 @@ import { useLanguage } from "../settings/useLanguage";
 import { atLeast } from "../../shared/utils/roles";
 
 import Settings from "../settings/components/SettingsComponents";
+import Button from "../../common/ui/Button";
+import TextInput from "../../common/ui/TextInput";
+import Select from "../../common/ui/Select";
 
 const DEFAULT_NETWORK_ID = 1; // the server refuses to delete it
 
@@ -149,7 +152,7 @@ export default function NetworkSettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{form.nameLabel}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             value={name}
                             maxLength={100}
                             onChange={(e) => setName(e.target.value)}
@@ -162,10 +165,10 @@ export default function NetworkSettings() {
                             <Settings.RowContent>
                                 <Settings.RowLabel>{form.parentLabel}</Settings.RowLabel>
                             </Settings.RowContent>
-                            <Settings.Select
+                            <Select
                                 options={parentOptions}
                                 value={chosenParent}
-                                onChange={(e) => setParentId(e.target.value)}
+                                onValueChange={(e) => setParentId(e)}
                             />
                         </Settings.Row>
                     )}
@@ -173,9 +176,9 @@ export default function NetworkSettings() {
                     {formError && <p className="network-settings__error">{formError}</p>}
                     {notice && <p className="network-settings__notice">{notice}</p>}
 
-                    <Settings.Button type="submit" disabled={submitting || parentOptions.length === 0}>
+                    <Button type="submit" disabled={submitting || parentOptions.length === 0}>
                         {submitting ? form.submitting : form.submit}
-                    </Settings.Button>
+                    </Button>
                 </form>
             </Settings.Section>
 
@@ -194,7 +197,7 @@ export default function NetworkSettings() {
                         <Settings.Row key={n.id}>
                             <Settings.RowContent>
                                 {editingId === n.id ? (
-                                    <Settings.TextInput
+                                    <TextInput
                                         value={editName}
                                         maxLength={100}
                                         autoFocus
@@ -218,12 +221,12 @@ export default function NetworkSettings() {
 
                             {editingId === n.id ? (
                                 <>
-                                    <Settings.Button type="button" onClick={() => handleRename(n)}>
+                                    <Button type="button" onClick={() => handleRename(n)}>
                                         {list.save}
-                                    </Settings.Button>
-                                    <Settings.Button type="button" onClick={() => setEditingId(null)}>
+                                    </Button>
+                                    <Button type="button" onClick={() => setEditingId(null)}>
                                         {list.cancel}
-                                    </Settings.Button>
+                                    </Button>
                                 </>
                             ) : (
                                 <button

@@ -6,7 +6,7 @@
 //       Normal(ベースカラーから自動生成) / Advanced(全色を個別編集) の2モード
 // ===================================================
 
-import Checkbox from "../../common/Checkbox/Checkbox";
+import Checkbox from "../../common/ui/Checkbox";
 import "./theme-dialog.css";
 
 import { useState } from "react";
@@ -31,6 +31,8 @@ import {
     generateShadows,
     paletteFromColors,
 } from "./utils/themeGenerator";
+import Button from "../../common/ui/Button";
+import TextInput from "../../common/ui/TextInput";
 
 const COLOR_GROUPS = [
     {
@@ -297,7 +299,7 @@ export default function ThemeDialog({
                                 <Settings.RowLabel>{t.dialog.nameLabel}</Settings.RowLabel>
                             </Settings.RowContent>
                         </Settings.Row>
-                        <Settings.TextInput
+                        <TextInput
                             className="theme-dialog__input"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
@@ -322,7 +324,7 @@ export default function ThemeDialog({
                                     className="theme-dialog__check"
                                     label={t.dialog.advanced.autoShade}
                                     checked={autoShade}
-                                    onChange={(e) => setAutoShade(e.target.checked)}
+                                    onCheckedChange={setAutoShade}
                                     disabled={isLocked}
                                 />
                                 <button
@@ -401,25 +403,25 @@ export default function ThemeDialog({
 
                 <div className="theme-dialog__footer">
                     {isEditing && !isBuiltIn && (
-                        <Settings.Button
+                        <Button
                             variant="secondary"
                             className="theme-dialog__delete"
                             onClick={handleDelete}
                             disabled={saving}
                         >
                             {t.dialog.delete}
-                        </Settings.Button>
+                        </Button>
                     )}
 
                     <div className="theme-dialog__footer-right">
-                        <Settings.Button variant="secondary" onClick={onClose}>
+                        <Button variant="secondary" onClick={onClose}>
                             {t.dialog.cancel}
-                        </Settings.Button>
+                        </Button>
 
                         {!isLocked && (
-                            <Settings.Button onClick={handleSave} disabled={!isValid || saving}>
+                            <Button onClick={handleSave} disabled={!isValid || saving}>
                                 {saving ? t.dialog.saving : t.dialog.save}
-                            </Settings.Button>
+                            </Button>
                         )}
                     </div>
                 </div>

@@ -5,7 +5,7 @@
 // ===================================================
 
 import { useEffect, useRef, useState } from "react";
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import Menu, { MenuItem } from "../../common/ui/Menu";
 import { User, Settings, Lock, LockOpen, LogIn, LogOut } from "lucide-react";
 import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
@@ -67,43 +67,38 @@ export default function Sidebar({ sidebar, activeSection, onSelectSection, onOpe
                 onPointerLeave={handlePointerLeave}
             >
                 <div className="sidebar__top">
-                    <DropdownMenu.Root onOpenChange={setIsMenuOpen}>
-                        <DropdownMenu.Trigger asChild>
+                    <Menu
+                        className="sidebar__identity-menu"
+                        placement="bottom-start"
+                        onOpenChange={setIsMenuOpen}
+                        trigger={
                             <button className="sidebar__identity">
                                 <span className="sidebar__avatar">
                                     <User size={16} />
                                 </span>
                                 <span className="sidebar__username">{displayName}</span>
                             </button>
-                        </DropdownMenu.Trigger>
-
-                        <DropdownMenu.Portal>
-                            <DropdownMenu.Content
-                                className="sidebar__identity-menu"
-                                sideOffset={8}
-                                align="start"
-                            >
+                        }
+                    >
                                 {!isLoggedIn && (
-                                    <DropdownMenu.Item className="sidebar__identity-menu-item">
+                                    <MenuItem value="login" className="sidebar__identity-menu-item">
                                         <LogIn size={16} />
                                         {T.login}
-                                    </DropdownMenu.Item>
+                                    </MenuItem>
                                 )}
 
                                 {isLoggedIn && user.kind === "user" && <NetworkMenuGroup />}
 
                                 {isLoggedIn && user.kind !== "display" && (
-                                    <DropdownMenu.Item
+                                    <MenuItem value="logout"
                                         className="sidebar__identity-menu-item"
                                         onSelect={logout}
                                     >
                                         <LogOut size={16} />
                                         {T.logout}
-                                    </DropdownMenu.Item>
+                                    </MenuItem>
                                 )}
-                            </DropdownMenu.Content>
-                        </DropdownMenu.Portal>
-                    </DropdownMenu.Root>
+                    </Menu>
 
                     <div className="sidebar__top-actions">
                         <button

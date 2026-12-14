@@ -9,6 +9,9 @@ import Settings from "../settings/components/SettingsComponents";
 import { useAuth } from "../auth/useAuth";
 import { getNetworks, addMembersBatch } from "../network/networkService";
 import { rankOf } from "../../shared/utils/roles";
+import Button from "../../common/ui/Button";
+import TextArea from "../../common/ui/TextArea";
+import Select from "../../common/ui/Select";
 
 // "username", "username, password" or "username, password, role" per line (commas or tabs).
 function parseLines(text, defaultRole, roleIds) {
@@ -148,8 +151,8 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                 <Settings.Description>{batch.description}</Settings.Description>
 
                 <form onSubmit={handleCreate} className="user-mgmt-settings__form">
-                    <textarea
-                        className="settings__text-input user-mgmt-settings__textarea"
+                    <TextArea
+                        className="user-mgmt-settings__textarea"
                         rows={6}
                         value={text}
                         onChange={(e) => setText(e.target.value)}
@@ -162,10 +165,10 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                         <Settings.RowContent>
                             <Settings.RowLabel>{batch.defaultRoleLabel}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.Select
+                        <Select
                             options={roleOptions.filter((o) => o.id !== "admin")}
                             value={role}
-                            onChange={(e) => setRole(e.target.value)}
+                            onValueChange={(e) => setRole(e)}
                         />
                     </Settings.Row>
 
@@ -198,15 +201,15 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                             {generated.map((r) => (
                                 <code key={r.id}>{r.username} / {r.password}</code>
                             ))}
-                            <Settings.Button type="button" onClick={copyGenerated}>
+                            <Button type="button" onClick={copyGenerated}>
                                 {copied ? batch.copied : batch.copyGenerated}
-                            </Settings.Button>
+                            </Button>
                         </div>
                     )}
 
-                    <Settings.Button type="submit" disabled={busy}>
+                    <Button type="submit" disabled={busy}>
                         {busy ? batch.submitting : batch.submit}
-                    </Settings.Button>
+                    </Button>
                 </form>
             </Settings.Section>
 
@@ -237,10 +240,10 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                             <Settings.RowContent>
                                 <Settings.RowLabel>{attach.networkLabel}</Settings.RowLabel>
                             </Settings.RowContent>
-                            <Settings.Select
+                            <Select
                                 options={networks.map((n) => ({ id: String(n.id), label: n.name }))}
                                 value={networkId || String(networks[0].id)}
-                                onChange={(e) => setNetworkId(e.target.value)}
+                                onValueChange={(e) => setNetworkId(e)}
                             />
                         </Settings.Row>
 
@@ -248,10 +251,10 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                             <Settings.RowContent>
                                 <Settings.RowLabel>{attach.roleLabel}</Settings.RowLabel>
                             </Settings.RowContent>
-                            <Settings.Select
+                            <Select
                                 options={roleOptions.filter((o) => o.id !== "admin")}
                                 value={attachRole}
-                                onChange={(e) => setAttachRole(e.target.value)}
+                                onValueChange={(e) => setAttachRole(e)}
                             />
                         </Settings.Row>
 
@@ -262,9 +265,9 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                             </p>
                         ))}
 
-                        <Settings.Button type="submit" disabled={attachBusy}>
+                        <Button type="submit" disabled={attachBusy}>
                             {attachBusy ? attach.submitting : attach.submit}
-                        </Settings.Button>
+                        </Button>
                     </form>
                 )}
             </Settings.Section>

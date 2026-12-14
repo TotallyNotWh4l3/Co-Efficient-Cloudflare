@@ -6,21 +6,12 @@
     cursor: pointer;
 }
 
-/* Invisible but still focusable and readable by screen readers. */
-.checkbox__input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    opacity: 0;
-}
-
 .checkbox__mark {
     display: inline-flex;
     flex: none;
     align-items: center;
     justify-content: center;
-    border-radius: 0.3em;
+    border-radius: var(--radius-sm);
     width: 1.35em;
     height: 1.35em;
     background: var(--color-surface);
@@ -28,7 +19,7 @@
     transition:
         background-color 120ms ease,
         border-color 120ms ease,
-        transform 380ms cubic-bezier(0.34, 1.8, 0.5, 1);
+        transform var(--motion-base) var(--motion-ease);
 }
 
 .checkbox:hover .checkbox__mark {
@@ -42,7 +33,7 @@
     transition: background-size 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.checkbox:hover:not(.checkbox--disabled) .checkbox__label {
+.checkbox:hover:not([data-disabled]) .checkbox__label {
     background-size: 100% 2px;
 }
 
@@ -65,35 +56,35 @@
     transition: stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
 }
 
-.checkbox__input:checked + .checkbox__mark {
+.checkbox__mark[data-state="checked"] {
     background: var(--color-accent);
     border-color: var(--color-accent);
 }
 
-.checkbox__input:checked + .checkbox__mark .checkbox__tick {
+.checkbox__mark[data-state="checked"] .checkbox__tick {
     stroke-dashoffset: 0;
 }
 
-.checkbox__input:focus-visible + .checkbox__mark {
+.checkbox__mark[data-focus-visible] {
     outline: 2px solid var(--color-border-focus);
     outline-offset: 2px;
 }
 
-.checkbox--disabled {
+.checkbox[data-disabled] {
     color: var(--color-disabled-text);
     cursor: not-allowed;
 }
 
-.checkbox--disabled .checkbox__mark {
+.checkbox[data-disabled] .checkbox__mark {
     background: var(--color-surface);
     border-color: var(--color-border);
 }
 
-.checkbox--disabled:active .checkbox__mark {
+.checkbox[data-disabled]:active .checkbox__mark {
     transform: none;
 }
 
-.checkbox__input:disabled:checked + .checkbox__mark {
+.checkbox__mark[data-disabled][data-state="checked"] {
     background: var(--color-disabled-text);
     border-color: var(--color-disabled-text);
 }

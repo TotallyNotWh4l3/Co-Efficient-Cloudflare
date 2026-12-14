@@ -6,7 +6,6 @@
 // ===================================================
 
 
-import { ChevronDown } from "lucide-react";
 import "./settings-components.css";
 
 function Title({ children, Icon = null, className = "" }) {
@@ -60,53 +59,6 @@ function RowDescription({ children, className = "" }) {
     return <p className={`settings__row-description ${className}`}>{children}</p>;
 }
 
-function Button({ children, variant = "primary", className = "", ...props }) {
-    return (
-        <button className={`settings__button settings__button--${variant} ${className}`} {...props}>
-            {children}
-        </button>
-    );
-}
-
-// Options may carry a `group` label; those with the same label share one <optgroup>,
-// in the order the labels first appear. Options without a group stay at the top level.
-const renderOption = (option) => (
-    <option key={option.id} value={option.id}>
-        {option.label}
-    </option>
-);
-
-function groupOptions(options) {
-    const groups = [];
-    for (const option of options) {
-        const label = option.group ?? null;
-        const found = label && groups.find((g) => g.group === label);
-        if (found) found.items.push(option);
-        else groups.push({ group: label, items: [option] });
-    }
-    return groups;
-}
-
-function Select({ options = [], value, className = "", ...props }) {
-    return (
-        <div className={`settings__select-wrapper ${className}`}>
-            <select className="settings__select" value={value} {...props}>
-                {groupOptions(options).map(({ group, items }) =>
-                    group ? (
-                        <optgroup key={group} label={group}>
-                            {items.map(renderOption)}
-                        </optgroup>
-                    ) : (
-                        items.map(renderOption)
-                    ),
-                )}
-            </select>
-
-            <ChevronDown className="settings__select-icon" size={16} />
-        </div>
-    );
-}
-
 function Switch({ checked, className = "", ...props }) {
     return (
         <label className={`settings__switch ${className}`}>
@@ -122,40 +74,6 @@ function Switch({ checked, className = "", ...props }) {
     );
 }
 
-function Segmented({ options, value, onChange, label }) {
-    return (
-        <div className="settings__segmented" role="group" aria-label={label}>
-            {options.map((option) => (
-                <button
-                    key={option.id}
-                    type="button"
-                    aria-pressed={option.id === value}
-                    onClick={() => onChange(option.id)}
-                >
-                    {option.label}
-                </button>
-            ))}
-        </div>
-    );
-}
-
-function Slider({ min = 0, max = 100, value, className = "", ...props }) {
-    return (
-        <input
-            className={`settings__slider ${className}`}
-            type="range"
-            min={min}
-            max={max}
-            value={value}
-            {...props}
-        />
-    );
-}
-
-function TextInput({ className = "", ...props }) {
-    return <input className={`settings__text-input ${className}`} type="text" {...props} />;
-}
-
 const Settings = {
     Title,
     Description,
@@ -169,12 +87,7 @@ const Settings = {
     RowLabel,
     RowDescription,
 
-    Button,
-    Select,
     Switch,
-    Slider,
-    Segmented,
-    TextInput,
 };
 
 export default Settings;

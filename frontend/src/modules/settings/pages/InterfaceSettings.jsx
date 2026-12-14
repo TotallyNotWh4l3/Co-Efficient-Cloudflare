@@ -22,6 +22,9 @@ import { LANGUAGE_OPTIONS } from "../../../shared/constants/interface/options";
 
 import { Computer } from "lucide-react";
 import { atLeast } from "../../../shared/utils/roles";
+import SegmentedControl from "../../../common/ui/SegmentedControl";
+import Button from "../../../common/ui/Button";
+import Select from "../../../common/ui/Select";
 
 export default function InterfaceSettings() {
     const { loading, settings, updatePreference, applyTheme, applyLocation } = useSettings();
@@ -72,11 +75,11 @@ export default function InterfaceSettings() {
                     {T.settings.interface.language.description}
                 </Settings.Description>
 
-                <Settings.Segmented
+                <SegmentedControl
                     label={T.settings.interface.language.title}
                     value={settings.preferences.language}
                     options={LANGUAGE_OPTIONS}
-                    onChange={(language) => updatePreference("language", language)}
+                    onValueChange={(language) => updatePreference("language", language)}
                 />
             </Settings.Section>
 
@@ -95,15 +98,15 @@ export default function InterfaceSettings() {
                     {T.settings.interface.appearance.description}
                 </Settings.Description>
 
-                <Settings.Select
+                <Select
                     value={settings.preferences.appearance.currentTheme}
                     options={themeOptions}
-                    onChange={(event) => applyTheme(event.target.value)}
+                    onValueChange={(event) => applyTheme(event)}
                 />
 
                 {canManageShared && (
                     <Settings.Row className="interface-settings__theme-actions">
-                        <Settings.Button
+                        <Button
                             variant="secondary"
                             onClick={() =>
                                 openDialog({
@@ -113,9 +116,9 @@ export default function InterfaceSettings() {
                             }
                         >
                             {T.settings.interface.appearance.themes.edit}
-                        </Settings.Button>
+                        </Button>
 
-                        <Settings.Button
+                        <Button
                             variant="secondary"
                             onClick={() =>
                                 openDialog({
@@ -125,7 +128,7 @@ export default function InterfaceSettings() {
                             }
                         >
                             {T.settings.interface.appearance.themes.create}
-                        </Settings.Button>
+                        </Button>
                     </Settings.Row>
                 )}
             </Settings.Section>
@@ -144,10 +147,10 @@ export default function InterfaceSettings() {
                 </Settings.Description>
 
                 {/* Every user picks their own default from the shared list. */}
-                <Settings.Select
+                <Select
                     value={settings.preferences.locationId}
                     options={locationOptions}
-                    onChange={(event) => applyLocation(event.target.value)}
+                    onValueChange={(event) => applyLocation(event)}
                 />
 
                 {/* Managing the shared list itself (add/edit/delete) is
@@ -186,7 +189,7 @@ export default function InterfaceSettings() {
                             }
                         />
 
-                        <Settings.Button
+                        <Button
                             variant="secondary"
                             onClick={() =>
                                 openDialog({
@@ -198,7 +201,7 @@ export default function InterfaceSettings() {
                             }
                         >
                             {T.settings.interface.location.add}
-                        </Settings.Button>
+                        </Button>
                     </>
                 )}
             </Settings.Section>

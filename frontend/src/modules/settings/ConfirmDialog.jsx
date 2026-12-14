@@ -8,6 +8,7 @@
 import Settings from "./components/SettingsComponents";
 import { useLanguage } from "./useLanguage";
 import "./confirm-dialog.css";
+import Button from "../../common/ui/Button";
 
 export default function ConfirmDialog({
     title,
@@ -32,13 +33,13 @@ export default function ConfirmDialog({
             <Settings.Divider />
 
             <Settings.Row>
-                <Settings.Button variant="secondary" onClick={onClose}>
+                <Button variant="secondary" onClick={onClose}>
                     {cancelText ?? common.cancel}
-                </Settings.Button>
+                </Button>
 
-                <Settings.Button variant={danger ? "danger" : "primary"} onClick={onConfirm}>
+                <Button variant={danger ? "danger" : "primary"} onClick={onConfirm}>
                     {confirmText ?? common.confirm}
-                </Settings.Button>
+                </Button>
             </Settings.Row>
         </div>
     );

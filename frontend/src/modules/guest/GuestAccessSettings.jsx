@@ -17,6 +17,9 @@ import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
 
 import Settings from "../settings/components/SettingsComponents";
+import Button from "../../common/ui/Button";
+import TextInput from "../../common/ui/TextInput";
+import Select from "../../common/ui/Select";
 
 const DURATION_HOURS = { never: null, h8: 8, h24: 24, d7: 168 };
 
@@ -156,8 +159,7 @@ export default function GuestAccessSettings() {
                             <QRCodeSVG value={created.link} size={224} marginSize={2} level="M" />
                         </div>
 
-                        <input
-                            className="settings__text-input"
+                        <TextInput
                             type="text"
                             readOnly
                             value={created.link}
@@ -168,16 +170,16 @@ export default function GuestAccessSettings() {
                         <p className="guest-settings__warning">{result.warning}</p>
 
                         <div className="guest-settings__actions">
-                            <Settings.Button type="button" onClick={handleCopy}>
+                            <Button type="button" onClick={handleCopy}>
                                 {copied ? result.copied : result.copy}
-                            </Settings.Button>
-                            <Settings.Button
+                            </Button>
+                            <Button
                                 type="button"
                                 variant="secondary"
                                 onClick={() => setCreated(null)}
                             >
                                 {result.done}
-                            </Settings.Button>
+                            </Button>
                         </div>
                     </Settings.Section>
 
@@ -193,7 +195,7 @@ export default function GuestAccessSettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{form.name}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             value={name}
                             maxLength={100}
                             onChange={(e) => setName(e.target.value)}
@@ -205,13 +207,13 @@ export default function GuestAccessSettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{form.duration}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.Select
+                        <Select
                             options={Object.keys(DURATION_HOURS).map((id) => ({
                                 id,
                                 label: form.durations?.[id] ?? id,
                             }))}
                             value={duration}
-                            onChange={(e) => setDuration(e.target.value)}
+                            onValueChange={(e) => setDuration(e)}
                         />
                     </Settings.Row>
 
@@ -243,9 +245,9 @@ export default function GuestAccessSettings() {
 
                     {formError && <p className="guest-settings__error">{formError}</p>}
 
-                    <Settings.Button type="submit" disabled={submitting}>
+                    <Button type="submit" disabled={submitting}>
                         {submitting ? form.submitting : form.submit}
-                    </Settings.Button>
+                    </Button>
                 </form>
             </Settings.Section>
 
