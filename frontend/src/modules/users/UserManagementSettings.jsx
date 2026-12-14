@@ -6,6 +6,7 @@
 // 概要: ユーザー管理設定ページ コンポーネント
 // ===================================================
 
+import { toast } from "../../common/ui/toast";
 import { useState } from "react";
 import { Users, Trash2, KeyRound } from "lucide-react";
 
@@ -51,7 +52,6 @@ export default function UserManagementSettings() {
     const [formError, setFormError] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [passwordDialogUser, setPasswordDialogUser] = useState(null);
-    const [passwordToast, setPasswordToast] = useState("");
 
     const handleCreate = async (e) => {
         e.preventDefault();
@@ -87,13 +87,7 @@ export default function UserManagementSettings() {
         await updateUserPassword(passwordDialogUser.id, password);
         const username = passwordDialogUser.username;
         setPasswordDialogUser(null);
-        setPasswordToast(
-            passwordCopy.successToast.replace(
-                "{username}",
-                username,
-            ),
-        );
-        setTimeout(() => setPasswordToast(""), 3000);
+        toast.success(passwordCopy.successToast.replace("{username}", username));
     };
 
     return (
@@ -171,12 +165,6 @@ export default function UserManagementSettings() {
 
             <Settings.Section>
                 <Settings.SectionTitle>{copy.allUsers?.title}</Settings.SectionTitle>
-
-                {passwordToast && (
-                    <Settings.Description className="user-mgmt-settings__toast">
-                        {passwordToast}
-                    </Settings.Description>
-                )}
 
                 {isLoading ? (
                     <Settings.Description>

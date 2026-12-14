@@ -1,0 +1,78 @@
+.ui-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    cursor: pointer;
+}
+
+.ui-switch__track {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    width: 2.5em;
+    height: 1.4em;
+    padding: 2px;
+    background: var(--color-element-active);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-pill, 999px);
+    transition: background-color var(--motion-fast) var(--motion-ease);
+}
+
+.ui-switch:hover .ui-switch__track {
+    border-color: var(--color-border-hover);
+}
+
+.ui-switch__thumb {
+    width: 1em;
+    height: 1em;
+    background: var(--color-text);
+    border-radius: 50%;
+    transition: transform var(--motion-base) var(--motion-ease);
+}
+
+/* Press: the thumb stretches a little. */
+.ui-switch:active .ui-switch__thumb {
+    transform: scaleX(1.2);
+}
+
+.ui-switch__track[data-state="checked"] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.ui-switch__thumb[data-state="checked"] {
+    transform: translateX(1.1em);
+}
+
+.ui-switch:active .ui-switch__thumb[data-state="checked"] {
+    transform: translateX(1em) scaleX(1.2);
+}
+
+.ui-switch__track[data-focus-visible] {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+}
+
+.ui-switch[data-disabled] {
+    color: var(--color-disabled-text);
+    cursor: not-allowed;
+}
+
+.ui-switch[data-disabled] .ui-switch__track {
+    opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-switch__track,
+    .ui-switch__thumb {
+        transition: none;
+    }
+
+    .ui-switch:active .ui-switch__thumb {
+        transform: none;
+    }
+
+    .ui-switch:active .ui-switch__thumb[data-state="checked"] {
+        transform: translateX(1.1em);
+    }
+}

@@ -52,6 +52,7 @@ export default {
         loading: "Loading...",
         confirm: "Confirm",
         cancel: "Cancel",
+        close: "Close",
         collapseHeader: "Hide header",
         expandHeader: "Show header",
     },

@@ -10,8 +10,8 @@ import { useState } from "react";
 import { X, Trash2, Clock, Plus } from "lucide-react";
 import { useLanguage } from "../../settings/useLanguage";
 import ScheduleTagPicker from "./ScheduleTagPicker";
-import DateField from "../../../common/DatePicker/DateField";
-import TimePicker from "../../../common/Pickers/TimePicker";
+import DatePicker from "../../../common/ui/DatePicker";
+import TimePicker from "../../../common/ui/TimePicker";
 
 export default function ScheduleEventFormModal({
     mode,
@@ -122,7 +122,7 @@ export default function ScheduleEventFormModal({
                     <div>
                         <label className="sch-label">{t.startField}</label>
                         <div className="sch-form-row">
-                            <DateField
+                            <DatePicker
                                 value={form.eventDate}
                                 onChange={(eventDate) => setStart({ eventDate })}
                             />
@@ -137,7 +137,7 @@ export default function ScheduleEventFormModal({
                     <div>
                         <label className="sch-label">{t.endField}</label>
                         <div className="sch-form-row">
-                            <DateField
+                            <DatePicker
                                 value={form.endDate}
                                 min={form.eventDate}
                                 onChange={(endDate) => setForm({ ...form, endDate })}

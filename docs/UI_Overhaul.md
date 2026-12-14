@@ -12,7 +12,7 @@ Co:Efficient gets a "desk hardware" look that is memorable and useful without be
 - Controls that read as switches and keys
 - Accent colour marks what is current or urgent
 
-Type is Noto Sans JP for everything for now (Japanese and Latin, text and readouts), until the modules are overhauled.
+Type is Comfortaa for Latin text and readouts, with Zen Maru Gothic as the fallback for Japanese, for now, until the modules are overhauled.
 
 ## Themes
 
@@ -86,18 +86,18 @@ Each row is one job. The new control comes first, then every use of the old one 
 | --- | --- | --- | --- |
 | Button | Button (primary, secondary, danger, loading) | `Settings.Button`, ad hoc buttons | `Settings.Button` replaced December 14, 2026, untested; ad hoc buttons remain |
 | Text input, text area | TextInput, TextArea inside FormField | `Settings.TextInput`, plain inputs | `Settings.TextInput` replaced December 14, 2026, untested; plain inputs remain |
-| Form field | FormField (label, required, error, hint) | per-page label markup | not started |
+| Form field | FormField (label, required, error, hint) | per-page label markup | written December 14, 2026, untested; `TextInput` and `TextArea` read it; pages not switched yet |
 | Select | Select (Ark) | `Settings.Select`, native selects | `Settings.Select` replaced December 14, 2026, untested; native selects remain |
-| Switch | Switch (Ark) | `Settings.Switch` | not started |
+| Switch | Switch (Ark) | `Settings.Switch` | `Settings.Switch` replaced (it had no users) and deleted December 14, 2026, untested |
 | Slider | Slider (Ark) | `Settings.Slider` | written December 14, 2026, untested |
 | Segmented control | SegmentedControl (Ark) | `Settings.Segmented` | written December 14, 2026, untested |
 | Checkbox | Checkbox (Ark) | `common/Checkbox` | written December 14, 2026, untested |
 | Dialog and drawer | Dialog, Drawer (Ark) with dirty and busy states | `common/Dialog/*`, `shared/dialog` | Dialog replaced December 14, 2026, untested; theme and location editors ask before discarding (Escape or click outside); Drawer and hand-written modals remain |
-| Confirm dialog | ConfirmDialog on Dialog | `modules/settings/ConfirmDialog` | not started |
+| Confirm dialog | ConfirmDialog on Dialog | `modules/settings/ConfirmDialog` | replaced and deleted December 14, 2026, untested |
 | Menu | Menu (Ark) | Radix `react-dropdown-menu` | written December 14, 2026, untested; Radix stays only for the set-aside Weather Lab (`WeatherEditControls`) |
-| Date and time pickers | DatePicker, TimePicker (Ark) | `common/DatePicker/*`, `common/Pickers/*` | not started |
+| Date and time pickers | DatePicker (Ark date picker), TimePicker (Ark popover) | `common/DatePicker/*`, `common/Pickers/*` | replaced and deleted December 14, 2026, untested; the schedule event form is the only user |
 | Tooltip, popover | Tooltip, Popover (Ark) | hand-written popovers | Tooltip added December 14, 2026 on settings and schedule icon buttons, untested; other `title` hints and popovers remain |
-| Toast | Toast store and Toaster | per-page messages | not started |
+| Toast | Toast store and Toaster (`toast.js`, `Toaster`) | per-page messages | written December 14, 2026, untested; password-set message in Settings > Users switched, other per-page messages remain |
 | Notice | Notice | per-page result messages | written December 14, 2026, untested; settings and admin pages switched, module empty states and the network menu keep their own |
 | Readout numbers | AnimatedNumber (`common/fx/`) | plain text readouts | not started |
 
@@ -108,7 +108,7 @@ Hooks and helpers that come along: `useSubmitLock`, `useRetryAfter`, and the sha
 ## Decisions (December 14, 2026)
 
 - Aluminium is the default theme. Defaults are fixed in JSON (`shared/constants/defaults/appDefaults.json`, `defaultDashboard.js`), not editable for now. A new user, guest or display screen falls back to them.
-- Typeface: Noto Sans JP for everything for now. Each module is overhauled after the other UI is done.
+- Typeface: Comfortaa, with Zen Maru Gothic for Japanese glyphs, for now. Each module is overhauled after the other UI is done.
 - PC and shared screens first, then phone. Phone navigation is decided after that.
 - Custom user themes stay, in their own section after the presets.
 - Guest sessions: Moderators and Administrators pick or build the layout (from a set, from zero, or based on a layout); guests can change the theme on their own device.

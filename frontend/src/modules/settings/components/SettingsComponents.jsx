@@ -59,21 +59,6 @@ function RowDescription({ children, className = "" }) {
     return <p className={`settings__row-description ${className}`}>{children}</p>;
 }
 
-function Switch({ checked, className = "", ...props }) {
-    return (
-        <label className={`settings__switch ${className}`}>
-            <input
-                className="settings__switch-input"
-                type="checkbox"
-                checked={checked}
-                {...props}
-            />
-
-            <span className="settings__switch-slider" />
-        </label>
-    );
-}
-
 const Settings = {
     Title,
     Description,
@@ -86,8 +71,6 @@ const Settings = {
     RowContent,
     RowLabel,
     RowDescription,
-
-    Switch,
 };
 
 export default Settings;

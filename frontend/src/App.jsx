@@ -8,6 +8,7 @@
 import Dashboard from "./modules/dashboard/Dashboard";
 import DialogManager from "./common/Dialog/DialogManager";
 import Login from "./modules/auth/Login";
+import Toaster from "./common/ui/Toaster";
 
 // Hooks
 import { useSettingsState } from "./modules/settings/useSettings";
@@ -48,6 +49,7 @@ function AppContent() {
             {user ? <Dashboard /> : <Login />}
 
             <DialogManager />
+            <Toaster />
         </>
     );
 }

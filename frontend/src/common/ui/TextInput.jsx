@@ -1,5 +1,7 @@
+import { useField, fieldProps } from "./useField";
 import "./text-input.css";
 
 export default function TextInput({ className = "", ...props }) {
-    return <input className={`ui-input ${className}`} type="text" {...props} />;
+    const field = useField();
+    return <input className={`ui-input ${className}`} type="text" {...fieldProps(field, props)} />;
 }

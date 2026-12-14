@@ -38,6 +38,11 @@
     border-top: var(--border-width-strong) solid var(--color-accent);
 }
 
+/* Narrow variant for confirmations. */
+.dialog--narrow {
+    width: min(420px, 90vw);
+}
+
 /* Wider variant for side-by-side content (theme editor). */
 .dialog--wide {
     width: min(960px, 95vw);

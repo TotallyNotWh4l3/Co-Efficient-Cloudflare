@@ -46,6 +46,7 @@ export default {
         loading: "読み込み中...",
         confirm: "確認",
         cancel: "キャンセル",
+        close: "閉じる",
         collapseHeader: "ヘッダーを隠す",
         expandHeader: "ヘッダーを表示",
     },

@@ -1,0 +1,86 @@
+/* Above dialogs (1100+) and tooltips (1200). */
+[data-scope="toast"][data-part="group"] {
+    z-index: 2000;
+}
+
+.ui-toast {
+    position: relative;
+    width: min(360px, 92vw);
+    padding: var(--space-sm) 2.25rem var(--space-sm) 0.75rem;
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border);
+    border-left: 4px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    translate: var(--x) var(--y);
+    scale: var(--scale);
+    z-index: var(--z-index);
+    height: var(--height);
+    opacity: var(--opacity);
+    will-change: translate, opacity, scale;
+    transition:
+        translate 320ms,
+        scale 320ms,
+        opacity 320ms,
+        height 320ms;
+    transition-timing-function: var(--motion-ease);
+}
+
+.ui-toast[data-state="closed"] {
+    transition:
+        translate 320ms,
+        scale 320ms,
+        opacity 160ms;
+}
+
+.ui-toast--error {
+    border-left-color: var(--color-error);
+}
+
+.ui-toast--warning {
+    border-left-style: double;
+}
+
+.ui-toast__title {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+}
+
+.ui-toast__text {
+    margin-top: 2px;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.ui-toast__close {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    display: grid;
+    place-items: center;
+    padding: 0.2rem;
+    background: transparent;
+    color: var(--color-text-muted);
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.ui-toast__close:hover {
+    color: var(--color-text);
+    background: var(--color-element-hover);
+}
+
+.ui-toast__close:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-toast,
+    .ui-toast[data-state="closed"] {
+        transition: none;
+    }
+}
