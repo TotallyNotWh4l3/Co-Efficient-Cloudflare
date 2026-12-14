@@ -23,6 +23,7 @@ import Button from "../../common/ui/Button";
 import TextInput from "../../common/ui/TextInput";
 import Select from "../../common/ui/Select";
 import Notice from "../../common/ui/Notice";
+import Tooltip from "../../common/ui/Tooltip";
 
 export default function UserManagementSettings() {
     const { users, isLoading, error, reload, createUser, createUsersBatch, updateUserRole, updateUserPassword, deleteUser } =
@@ -209,22 +210,26 @@ export default function UserManagementSettings() {
                                 }
                             />
 
-                            <button
-                                className="user-mgmt-settings__password-btn"
-                                onClick={() => setPasswordDialogUser(u)}
-                                title={passwordCopy.buttonTitle}
-                            >
-                                <KeyRound size={16} />
-                            </button>
+                            <Tooltip label={passwordCopy.buttonTitle}>
+                                <button
+                                    className="user-mgmt-settings__password-btn"
+                                    onClick={() => setPasswordDialogUser(u)}
+                                    aria-label={passwordCopy.buttonTitle}
+                                >
+                                    <KeyRound size={16} />
+                                </button>
+                            </Tooltip>
 
-                            <button
-                                className="user-mgmt-settings__delete-btn"
-                                disabled={u.id === currentUser?.id || isAboveMe(u)}
-                                onClick={() => handleDelete(u.id, u.username)}
-                                title={copy.delete?.title}
-                            >
-                                <Trash2 size={16} />
-                            </button>
+                            <Tooltip label={copy.delete?.title}>
+                                <button
+                                    className="user-mgmt-settings__delete-btn"
+                                    disabled={u.id === currentUser?.id || isAboveMe(u)}
+                                    onClick={() => handleDelete(u.id, u.username)}
+                                    aria-label={copy.delete?.title}
+                                >
+                                    <Trash2 size={16} />
+                                </button>
+                            </Tooltip>
                         </Settings.Row>
                     ))
                 )}

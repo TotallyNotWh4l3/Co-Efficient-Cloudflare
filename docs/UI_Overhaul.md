@@ -96,7 +96,7 @@ Each row is one job. The new control comes first, then every use of the old one 
 | Confirm dialog | ConfirmDialog on Dialog | `modules/settings/ConfirmDialog` | not started |
 | Menu | Menu (Ark) | Radix `react-dropdown-menu` | written December 14, 2026, untested; Radix stays only for the set-aside Weather Lab (`WeatherEditControls`) |
 | Date and time pickers | DatePicker, TimePicker (Ark) | `common/DatePicker/*`, `common/Pickers/*` | not started |
-| Tooltip, popover | Tooltip, Popover (Ark) | hand-written popovers | not started |
+| Tooltip, popover | Tooltip, Popover (Ark) | hand-written popovers | Tooltip added December 14, 2026 on settings and schedule icon buttons, untested; other `title` hints and popovers remain |
 | Toast | Toast store and Toaster | per-page messages | not started |
 | Notice | Notice | per-page result messages | written December 14, 2026, untested; settings and admin pages switched, module empty states and the network menu keep their own |
 | Readout numbers | AnimatedNumber (`common/fx/`) | plain text readouts | not started |

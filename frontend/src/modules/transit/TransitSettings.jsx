@@ -17,6 +17,7 @@ import { useSync } from "../../shared/sse/RealtimeContext";
 import Settings from "../settings/components/SettingsComponents";
 import Button from "../../common/ui/Button";
 import Notice from "../../common/ui/Notice";
+import Tooltip from "../../common/ui/Tooltip";
 
 // The Worker rejects bigger bodies (see src/index.js).
 const MAX_FILE_BYTES = 100 * 1024;
@@ -202,14 +203,15 @@ export default function TransitSettings() {
                                 </Settings.RowDescription>
                             </Settings.RowContent>
 
-                            <button
-                                className="transit-settings__delete-btn"
-                                onClick={() => handleDelete(stop)}
-                                title={list.delete}
-                                aria-label={list.delete}
-                            >
-                                <Trash2 size={16} />
-                            </button>
+                            <Tooltip label={list.delete}>
+                                <button
+                                    className="transit-settings__delete-btn"
+                                    onClick={() => handleDelete(stop)}
+                                    aria-label={list.delete}
+                                >
+                                    <Trash2 size={16} />
+                                </button>
+                            </Tooltip>
                         </Settings.Row>
                     ))
                 )}

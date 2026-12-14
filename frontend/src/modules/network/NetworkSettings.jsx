@@ -20,6 +20,7 @@ import Button from "../../common/ui/Button";
 import TextInput from "../../common/ui/TextInput";
 import Select from "../../common/ui/Select";
 import Notice from "../../common/ui/Notice";
+import Tooltip from "../../common/ui/Tooltip";
 
 const DEFAULT_NETWORK_ID = 1; // the server refuses to delete it
 
@@ -230,29 +231,33 @@ export default function NetworkSettings() {
                                     </Button>
                                 </>
                             ) : (
-                                <button
-                                    type="button"
-                                    className="network-settings__icon-btn"
-                                    title={list.rename}
-                                    onClick={() => {
-                                        setRowError(null);
-                                        setEditingId(n.id);
-                                        setEditName(n.name);
-                                    }}
-                                >
-                                    <Pencil size={16} />
-                                </button>
+                                <Tooltip label={list.rename}>
+                                    <button
+                                        type="button"
+                                        className="network-settings__icon-btn"
+                                        aria-label={list.rename}
+                                        onClick={() => {
+                                            setRowError(null);
+                                            setEditingId(n.id);
+                                            setEditName(n.name);
+                                        }}
+                                    >
+                                        <Pencil size={16} />
+                                    </button>
+                                </Tooltip>
                             )}
 
-                            <button
-                                type="button"
-                                className="network-settings__icon-btn network-settings__icon-btn--danger"
-                                title={list.delete}
-                                disabled={!canDelete(n)}
-                                onClick={() => handleDelete(n)}
-                            >
-                                <Trash2 size={16} />
-                            </button>
+                            <Tooltip label={list.delete}>
+                                <button
+                                    type="button"
+                                    className="network-settings__icon-btn network-settings__icon-btn--danger"
+                                    aria-label={list.delete}
+                                    disabled={!canDelete(n)}
+                                    onClick={() => handleDelete(n)}
+                                >
+                                    <Trash2 size={16} />
+                                </button>
+                            </Tooltip>
                         </Settings.Row>
                     ))
                 )}

@@ -19,6 +19,7 @@ import Settings from "../settings/components/SettingsComponents";
 import Button from "../../common/ui/Button";
 import TextInput from "../../common/ui/TextInput";
 import Notice from "../../common/ui/Notice";
+import Tooltip from "../../common/ui/Tooltip";
 
 const cleanCode = (value) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
@@ -252,40 +253,44 @@ export default function DisplaySettings() {
                             </Settings.RowContent>
 
                             <div className="display-settings__actions">
-                                <button
-                                    className="display-settings__icon-btn"
-                                    onClick={() => handleRename(s)}
-                                    title={list.rename}
-                                    aria-label={list.rename}
-                                >
-                                    <Pencil size={16} />
-                                </button>
-                                <button
-                                    className="display-settings__icon-btn"
-                                    onClick={() => change(s.id, { layout: "mine" })}
-                                    title={list.useMyLayout}
-                                    aria-label={list.useMyLayout}
-                                >
-                                    <LayoutDashboard size={16} />
-                                </button>
-                                {s.hasLayout && (
+                                <Tooltip label={list.rename}>
                                     <button
                                         className="display-settings__icon-btn"
-                                        onClick={() => change(s.id, { layout: null })}
-                                        title={list.useDefaultLayout}
-                                        aria-label={list.useDefaultLayout}
+                                        onClick={() => handleRename(s)}
+                                        aria-label={list.rename}
                                     >
-                                        <RotateCcw size={16} />
+                                        <Pencil size={16} />
                                     </button>
+                                </Tooltip>
+                                <Tooltip label={list.useMyLayout}>
+                                    <button
+                                        className="display-settings__icon-btn"
+                                        onClick={() => change(s.id, { layout: "mine" })}
+                                        aria-label={list.useMyLayout}
+                                    >
+                                        <LayoutDashboard size={16} />
+                                    </button>
+                                </Tooltip>
+                                {s.hasLayout && (
+                                    <Tooltip label={list.useDefaultLayout}>
+                                        <button
+                                            className="display-settings__icon-btn"
+                                            onClick={() => change(s.id, { layout: null })}
+                                            aria-label={list.useDefaultLayout}
+                                        >
+                                            <RotateCcw size={16} />
+                                        </button>
+                                    </Tooltip>
                                 )}
-                                <button
-                                    className="display-settings__icon-btn display-settings__icon-btn--danger"
-                                    onClick={() => handleRevoke(s)}
-                                    title={list.revoke}
-                                    aria-label={list.revoke}
-                                >
-                                    <Trash2 size={16} />
-                                </button>
+                                <Tooltip label={list.revoke}>
+                                    <button
+                                        className="display-settings__icon-btn display-settings__icon-btn--danger"
+                                        onClick={() => handleRevoke(s)}
+                                        aria-label={list.revoke}
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </Tooltip>
                             </div>
                         </Settings.Row>
                     ))
