@@ -4,16 +4,15 @@ import { Portal } from "@ark-ui/react/portal";
 import Button from "./Button";
 import { useLanguage } from "../../modules/settings/useLanguage";
 import "./dialog.css";
+import "./drawer.css";
 
-/**
- * Always open while mounted. busy blocks closing by Escape or a click outside.
- * guardEdits asks first if a field was edited before closing that way.
- */
-export default function Dialog({ children, onClose, zIndex = 1100, className = "", busy = false, guardEdits = false }) {
+/** Always open while mounted. Drawer and Dialog share the same overlay behavior. */
+export default function Dialog({ children, onClose, zIndex = 1100, className = "", busy = false, guardEdits = false, presentation = "dialog", title }) {
     const copy = useLanguage().unsaved;
     const [dirty, setDirty] = useState(false);
     const [asking, setAsking] = useState(false);
     const markDirty = guardEdits ? () => setDirty(true) : undefined;
+    const drawer = presentation === "drawer";
 
     return (
         <Ark.Root
@@ -21,19 +20,20 @@ export default function Dialog({ children, onClose, zIndex = 1100, className = "
             closeOnEscape={!busy}
             closeOnInteractOutside={!busy}
             onOpenChange={(e) => {
-                if (e.open) return;
+                if (e.open || busy) return;
                 if (dirty) setAsking(true);
                 else onClose();
             }}
         >
             <Portal>
                 <Ark.Backdrop className="dialog__overlay" style={{ zIndex }} />
-                <Ark.Positioner className="dialog__positioner" style={{ zIndex: zIndex + 1 }}>
+                <Ark.Positioner className={`dialog__positioner${drawer ? " drawer__positioner" : ""}`} style={{ zIndex: zIndex + 1 }}>
                     <Ark.Content
-                        className={`dialog ${className}`}
+                        className={`dialog ${drawer ? "drawer" : ""} ${className}`}
                         onInputCapture={markDirty}
                         onChangeCapture={markDirty}
                     >
+                        {title && <Ark.Title className="drawer__title">{title}</Ark.Title>}
                         {children}
                         {asking && (
                             <div className="dialog__unsaved" role="alert">
@@ -41,7 +41,7 @@ export default function Dialog({ children, onClose, zIndex = 1100, className = "
                                 <Button type="button" variant="secondary" onClick={() => setAsking(false)}>
                                     {copy.keep}
                                 </Button>
-                                <Button type="button" variant="danger" onClick={onClose}>
+                                <Button type="button" variant="danger" disabled={busy} onClick={onClose}>
                                     {copy.discard}
                                 </Button>
                             </div>
