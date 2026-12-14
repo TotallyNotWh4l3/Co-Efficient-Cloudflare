@@ -2,7 +2,7 @@
 
 Shared plan for splitting work across chats. Paste the relevant workstream brief (plus the Shared Context and Decisions sections) into a new chat.
 
-Last updated: December 14, 2026 (after commit `11315fa` of Co-Efficient-Cloudflare, plus the uncommitted work of that day: guest dashboard fix, batch user creation and network attachment, Networks settings page, Account page, guest rate limit, removal of the dev quick-login).
+Last updated: December 14, 2026 (after commit `11315fa` of Co-Efficient-Cloudflare, plus the uncommitted work of that day: guest dashboard fix, batch user creation and network attachment, Networks settings page, Account page, guest rate limit, removal of the dev quick-login). 
 
 ## Shared context
 
