@@ -16,6 +16,7 @@ import { useSync } from "../../shared/sse/RealtimeContext";
 
 import Settings from "../settings/components/SettingsComponents";
 import Button from "../../common/ui/Button";
+import Notice from "../../common/ui/Notice";
 
 // The Worker rejects bigger bodies (see src/index.js).
 const MAX_FILE_BYTES = 100 * 1024;
@@ -153,8 +154,8 @@ export default function TransitSettings() {
                     </Settings.Description>
                 )}
 
-                {pickError && <p className="transit-settings__error">{pickError}</p>}
-                {uploadError && <p className="transit-settings__error">{uploadError}</p>}
+                {pickError && <Notice tone="error">{pickError}</Notice>}
+                {uploadError && <Notice tone="error">{uploadError}</Notice>}
 
                 {problems.length > 0 && (
                     <div className="transit-settings__problems">
@@ -169,7 +170,7 @@ export default function TransitSettings() {
                     </div>
                 )}
 
-                {done && <p className="transit-settings__success">{done}</p>}
+                {done && <Notice tone="success">{done}</Notice>}
 
                 <Button type="button" disabled={!picked || uploading} onClick={handleUpload}>
                     {uploading ? up.submitting : up.submit}

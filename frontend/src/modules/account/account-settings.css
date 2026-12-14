@@ -19,14 +19,3 @@
     margin: 8px 0;
 }
 
-.account-settings__error {
-    color: var(--color-error);
-    font-size: 12px;
-    margin: 0;
-}
-
-.account-settings__notice {
-    color: var(--color-success);
-    font-size: 12px;
-    margin: 0;
-}

@@ -11,6 +11,7 @@ import Settings from "./components/SettingsComponents";
 import { useLanguage } from "./useLanguage";
 import Button from "../../common/ui/Button";
 import TextInput from "../../common/ui/TextInput";
+import Notice from "../../common/ui/Notice";
 
 export default function SetPasswordDialog({ username, onConfirm, onClose }) {
     const T = useLanguage();
@@ -79,7 +80,7 @@ export default function SetPasswordDialog({ username, onConfirm, onClose }) {
                 />
             </Settings.Row>
 
-            {error && <p className="user-mgmt-settings__error">{error}</p>}
+            {error && <Notice tone="error">{error}</Notice>}
 
             <Settings.Divider />
 

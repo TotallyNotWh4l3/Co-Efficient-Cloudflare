@@ -19,6 +19,7 @@ import Settings from "../settings/components/SettingsComponents";
 import Button from "../../common/ui/Button";
 import TextInput from "../../common/ui/TextInput";
 import Select from "../../common/ui/Select";
+import Notice from "../../common/ui/Notice";
 
 const DEFAULT_NETWORK_ID = 1; // the server refuses to delete it
 
@@ -173,8 +174,8 @@ export default function NetworkSettings() {
                         </Settings.Row>
                     )}
 
-                    {formError && <p className="network-settings__error">{formError}</p>}
-                    {notice && <p className="network-settings__notice">{notice}</p>}
+                    {formError && <Notice tone="error">{formError}</Notice>}
+                    {notice && <Notice tone="success">{notice}</Notice>}
 
                     <Button type="submit" disabled={submitting || parentOptions.length === 0}>
                         {submitting ? form.submitting : form.submit}
@@ -186,7 +187,7 @@ export default function NetworkSettings() {
 
             <Settings.Section>
                 <Settings.SectionTitle>{list.title}</Settings.SectionTitle>
-                {rowError && <p className="network-settings__error">{rowError}</p>}
+                {rowError && <Notice tone="error">{rowError}</Notice>}
 
                 {isLoading ? (
                     <Settings.Description>{list.loading}</Settings.Description>

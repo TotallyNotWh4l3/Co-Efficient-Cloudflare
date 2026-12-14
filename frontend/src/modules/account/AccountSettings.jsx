@@ -18,6 +18,7 @@ import { useLanguage } from "../settings/useLanguage";
 import Settings from "../settings/components/SettingsComponents";
 import Button from "../../common/ui/Button";
 import TextInput from "../../common/ui/TextInput";
+import Notice from "../../common/ui/Notice";
 
 export default function AccountSettings() {
     const { user, replaceToken, refreshUser } = useAuth();
@@ -134,9 +135,9 @@ export default function AccountSettings() {
 
     const note = (message) =>
         message && (
-            <p className={message.error ? "account-settings__error" : "account-settings__notice"}>
+            <Notice tone={message.error ? "error" : "success"}>
                 {message.error ?? message.ok}
-            </p>
+            </Notice>
         );
 
     return (

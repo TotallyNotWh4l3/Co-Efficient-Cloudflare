@@ -13,12 +13,6 @@
     margin-top: 4px;
 }
 
-.user-mgmt-settings__error {
-    color: var(--color-error);
-    font-size: 12px;
-    margin: -4px 0 0;
-}
-
 /* ---- user list row ---- */
 
 .user-mgmt-settings__toast {

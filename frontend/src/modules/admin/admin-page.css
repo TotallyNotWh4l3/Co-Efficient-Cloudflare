@@ -113,12 +113,6 @@
     color: var(--color-text-accent);
 }
 
-.admin-page__error {
-    margin: 0;
-    color: var(--color-error);
-    font-size: 0.8125rem;
-}
-
 /* ---- health cards ---- */
 
 .admin-page__cards {

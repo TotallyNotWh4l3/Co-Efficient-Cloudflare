@@ -18,6 +18,7 @@ import { useLanguage } from "../settings/useLanguage";
 import Settings from "../settings/components/SettingsComponents";
 import Button from "../../common/ui/Button";
 import TextInput from "../../common/ui/TextInput";
+import Notice from "../../common/ui/Notice";
 
 const cleanCode = (value) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
@@ -218,7 +219,7 @@ export default function DisplaySettings() {
                         {form.useLayout}
                     </label>
 
-                    {formError && <p className="display-settings__error">{formError}</p>}
+                    {formError && <Notice tone="error">{formError}</Notice>}
                     {pairedName && (
                         <p className="display-settings__note">
                             {(form.success ?? "").replace("{name}", pairedName)}

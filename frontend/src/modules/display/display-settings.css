@@ -42,12 +42,6 @@
     font-size: 12px;
 }
 
-.display-settings__error {
-    margin: -4px 0 0;
-    color: var(--color-error);
-    font-size: 12px;
-}
-
 /* ---- screen list ---- */
 
 .display-settings__actions {

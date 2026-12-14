@@ -12,6 +12,7 @@ import { rankOf } from "../../shared/utils/roles";
 import Button from "../../common/ui/Button";
 import TextArea from "../../common/ui/TextArea";
 import Select from "../../common/ui/Select";
+import Notice from "../../common/ui/Notice";
 
 // "username", "username, password" or "username, password, role" per line (commas or tabs).
 function parseLines(text, defaultRole, roleIds) {
@@ -188,11 +189,11 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                         </div>
                     )}
 
-                    {message && <p className="user-mgmt-settings__toast">{message}</p>}
+                    {message && <Notice tone="success">{message}</Notice>}
                     {results.filter((r) => !r.ok).map((r) => (
-                        <p key={r.username} className="user-mgmt-settings__error">
+                        <Notice key={r.username} tone="error">
                             {r.username}: {r.error}
-                        </p>
+                        </Notice>
                     ))}
 
                     {generated.length > 0 && (
@@ -258,11 +259,11 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                             />
                         </Settings.Row>
 
-                        {attachMessage && <p className="user-mgmt-settings__toast">{attachMessage}</p>}
+                        {attachMessage && <Notice tone="success">{attachMessage}</Notice>}
                         {attachErrors.map((r) => (
-                            <p key={r.id} className="user-mgmt-settings__error">
+                            <Notice key={r.id} tone="error">
                                 {r.username ?? r.id}: {r.error}
-                            </p>
+                            </Notice>
                         ))}
 
                         <Button type="submit" disabled={attachBusy}>

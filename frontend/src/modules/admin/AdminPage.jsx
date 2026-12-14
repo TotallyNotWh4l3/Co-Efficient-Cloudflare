@@ -28,6 +28,7 @@ import { getNetworks } from "../network/networkService";
 import { useAuth } from "../auth/useAuth";
 import { useSettings } from "../settings/useSettings";
 import { useLanguage } from "../settings/useLanguage";
+import Notice from "../../common/ui/Notice";
 
 const OVERVIEW_REFRESH_MS = 60_000;
 const PAGE_SIZE = 50;
@@ -250,7 +251,7 @@ export default function AdminPage() {
             <section className="admin-page__section">
                 <h3 className="admin-page__section-title">{t.health.title}</h3>
 
-                {overviewError && <p className="admin-page__error">{t.loadError}</p>}
+                {overviewError && <Notice tone="error">{t.loadError}</Notice>}
 
                 <div className="admin-page__cards">
                     {cards.map(({ id, Icon, label, value, hint, tone, list }) => {
@@ -320,7 +321,7 @@ export default function AdminPage() {
                 {auditLoading ? (
                     <p className="admin-page__note">{t.activity.loading}</p>
                 ) : auditError && entries.length === 0 ? (
-                    <p className="admin-page__error">{t.activity.loadError}</p>
+                    <Notice tone="error">{t.activity.loadError}</Notice>
                 ) : entries.length === 0 ? (
                     <p className="admin-page__note">{t.activity.empty}</p>
                 ) : (
@@ -356,7 +357,7 @@ export default function AdminPage() {
                 )}
 
                 {auditError && entries.length > 0 && (
-                    <p className="admin-page__error">{t.activity.loadError}</p>
+                    <Notice tone="error">{t.activity.loadError}</Notice>
                 )}
 
                 {hasMore && (

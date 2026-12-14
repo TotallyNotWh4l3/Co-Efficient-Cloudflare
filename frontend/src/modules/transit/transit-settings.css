@@ -47,18 +47,6 @@
 
 /* ---- messages ---- */
 
-.transit-settings__error {
-    color: var(--color-error);
-    font-size: 12px;
-    margin: 0 0 8px;
-}
-
-.transit-settings__success {
-    color: var(--color-success);
-    font-size: 12px;
-    margin: 0 0 8px;
-}
-
 .transit-settings__problems {
     margin: 0 0 8px;
     color: var(--color-error);

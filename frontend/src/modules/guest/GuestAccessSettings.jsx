@@ -20,6 +20,7 @@ import Settings from "../settings/components/SettingsComponents";
 import Button from "../../common/ui/Button";
 import TextInput from "../../common/ui/TextInput";
 import Select from "../../common/ui/Select";
+import Notice from "../../common/ui/Notice";
 
 const DURATION_HOURS = { never: null, h8: 8, h24: 24, d7: 168 };
 
@@ -167,7 +168,7 @@ export default function GuestAccessSettings() {
                             aria-label={result.link}
                         />
 
-                        <p className="guest-settings__warning">{result.warning}</p>
+                        <Notice tone="warning">{result.warning}</Notice>
 
                         <div className="guest-settings__actions">
                             <Button type="button" onClick={handleCopy}>
@@ -243,7 +244,7 @@ export default function GuestAccessSettings() {
                         {form.useLayout}
                     </label>
 
-                    {formError && <p className="guest-settings__error">{formError}</p>}
+                    {formError && <Notice tone="error">{formError}</Notice>}
 
                     <Button type="submit" disabled={submitting}>
                         {submitting ? form.submitting : form.submit}

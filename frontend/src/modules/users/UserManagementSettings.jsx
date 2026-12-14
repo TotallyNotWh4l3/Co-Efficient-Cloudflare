@@ -22,6 +22,7 @@ import { ROLE_ORDER, rankOf } from "../../shared/utils/roles";
 import Button from "../../common/ui/Button";
 import TextInput from "../../common/ui/TextInput";
 import Select from "../../common/ui/Select";
+import Notice from "../../common/ui/Notice";
 
 export default function UserManagementSettings() {
     const { users, isLoading, error, reload, createUser, createUsersBatch, updateUserRole, updateUserPassword, deleteUser } =
@@ -147,7 +148,7 @@ export default function UserManagementSettings() {
                         />
                     </Settings.Row>
 
-                    {formError && <p className="user-mgmt-settings__error">{formError}</p>}
+                    {formError && <Notice tone="error">{formError}</Notice>}
 
                     <Button type="submit" disabled={submitting}>
                         {submitting

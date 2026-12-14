@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 
 import { getGuestSessionList, getScreenList, getUserList } from "./adminService";
+import Notice from "../../common/ui/Notice";
 
 const LOADERS = {
     users: getUserList,
@@ -115,7 +116,7 @@ export default function AdminLists({
             </div>
 
             {error && rows === null ? (
-                <p className="admin-page__error">{copy.loadError}</p>
+                <Notice tone="error">{copy.loadError}</Notice>
             ) : rows === null ? (
                 <p className="admin-page__note">{copy.loading}</p>
             ) : rows.length === 0 ? (

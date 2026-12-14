@@ -98,7 +98,7 @@ Each row is one job. The new control comes first, then every use of the old one 
 | Date and time pickers | DatePicker, TimePicker (Ark) | `common/DatePicker/*`, `common/Pickers/*` | not started |
 | Tooltip, popover | Tooltip, Popover (Ark) | hand-written popovers | not started |
 | Toast | Toast store and Toaster | per-page messages | not started |
-| Notice | Notice | per-page result messages | not started |
+| Notice | Notice | per-page result messages | written December 14, 2026, untested; settings and admin pages switched, module empty states and the network menu keep their own |
 | Readout numbers | AnimatedNumber (`common/fx/`) | plain text readouts | not started |
 
 Set aside for now: the Weather Lab page (`wxp`). It keeps its own controls and styles until it is picked up again, so it is not part of this list (decision 35).

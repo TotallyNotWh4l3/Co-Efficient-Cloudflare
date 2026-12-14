@@ -22,12 +22,6 @@
     line-height: 0;
 }
 
-.guest-settings__warning {
-    margin: 8px 0;
-    color: var(--color-text-secondary);
-    font-size: 12px;
-}
-
 .guest-settings__actions {
     display: flex;
     gap: 8px;
@@ -64,12 +58,6 @@
     margin: 0;
     color: var(--color-text-secondary);
     font-size: 12px;
-}
-
-.guest-settings__error {
-    color: var(--color-error);
-    font-size: 12px;
-    margin: -4px 0 0;
 }
 
 /* ---- session list ---- */
