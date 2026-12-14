@@ -92,7 +92,7 @@ Each row is one job. The new control comes first, then every use of the old one 
 | Slider | Slider (Ark) | `Settings.Slider` | written December 14, 2026, untested |
 | Segmented control | SegmentedControl (Ark) | `Settings.Segmented` | written December 14, 2026, untested |
 | Checkbox | Checkbox (Ark) | `common/Checkbox` | written December 14, 2026, untested |
-| Dialog and drawer | Dialog, Drawer (Ark) with dirty and busy states | `common/Dialog/*`, `shared/dialog` | Dialog replaced December 14, 2026, untested; Drawer, dirty state and hand-written modals remain |
+| Dialog and drawer | Dialog, Drawer (Ark) with dirty and busy states | `common/Dialog/*`, `shared/dialog` | Dialog replaced December 14, 2026, untested; theme and location editors ask before discarding (Escape or click outside); Drawer and hand-written modals remain |
 | Confirm dialog | ConfirmDialog on Dialog | `modules/settings/ConfirmDialog` | not started |
 | Menu | Menu (Ark) | Radix `react-dropdown-menu` | written December 14, 2026, untested; Radix stays only for the set-aside Weather Lab (`WeatherEditControls`) |
 | Date and time pickers | DatePicker, TimePicker (Ark) | `common/DatePicker/*`, `common/Pickers/*` | not started |

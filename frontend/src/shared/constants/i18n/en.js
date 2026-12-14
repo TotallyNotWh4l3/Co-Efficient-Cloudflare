@@ -1505,4 +1505,9 @@ export default {
             },
         },
     },
+    unsaved: {
+        message: "You have unsaved changes.",
+        keep: "Keep editing",
+        discard: "Discard changes",
+    },
 };

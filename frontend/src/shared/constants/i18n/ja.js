@@ -1649,4 +1649,9 @@ export default {
             },
         },
     },
+    unsaved: {
+        message: "保存されていない変更があります。",
+        keep: "編集を続ける",
+        discard: "変更を破棄",
+    },
 };

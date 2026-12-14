@@ -107,6 +107,7 @@ export default function DialogManager() {
                         zIndex={zIndex}
                         onClose={() => closeDialog(dialog.id)}
                         className={dialog.type === "theme" ? "dialog--wide" : ""}
+                        guardEdits={dialog.type === "theme" || dialog.type === "location"}
                     >
                         {content}
                     </Dialog>

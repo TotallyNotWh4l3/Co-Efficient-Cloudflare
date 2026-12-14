@@ -25,6 +25,19 @@
     animation: dialogPop var(--motion-base) var(--motion-ease);
 }
 
+.dialog__unsaved {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--color-surface);
+    border-top: var(--border-width-strong) solid var(--color-accent);
+}
+
 /* Wider variant for side-by-side content (theme editor). */
 .dialog--wide {
     width: min(960px, 95vw);
