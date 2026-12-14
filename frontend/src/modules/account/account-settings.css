@@ -1,0 +1,32 @@
+.account-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.account-settings__form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 4px;
+}
+
+.account-settings__icon-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+}
+
+.account-settings__error {
+    color: var(--color-error);
+    font-size: 12px;
+    margin: 0;
+}
+
+.account-settings__notice {
+    color: var(--color-success);
+    font-size: 12px;
+    margin: 0;
+}

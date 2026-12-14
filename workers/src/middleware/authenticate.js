@@ -17,6 +17,14 @@ async function authenticateGuest(c, next, payload) {
         return c.json({ message: "Invalid or expired token." }, 401);
     }
 
+    // Guests are anonymous, so they get a request limit of their own (per session and IP).
+    // Optional chaining: a deploy that does not have the binding yet still works.
+    const ip = c.req.header("CF-Connecting-IP") ?? "unknown";
+    const limited = await c.env.GUEST_LIMITER?.limit({ key: `${session.id}|${ip}` });
+    if (limited && !limited.success) {
+        return c.json({ message: "Too many requests. Please wait a minute and try again." }, 429);
+    }
+
     const config = JSON.parse(session.config);
     const allowed = [session.network_id, ...(config.subNetworks ?? [])];
     const asked = c.req.header("X-Network-Id");

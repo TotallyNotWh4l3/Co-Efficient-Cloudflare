@@ -6,11 +6,9 @@
 // 概要: ログインコンポーネント
 // ===================================================
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "./useAuth";
 import { useLanguage } from "../settings/useLanguage";
-import { getDevUsers } from "./authService";
-import DevQuickLogin from "./DevQuickLogin";
 import DisplayPairing from "../display/DisplayPairing";
 import { DISPLAY_DEVICE_KEY } from "../display/displayService";
 import "./login.css";
@@ -30,14 +28,6 @@ export default function Login() {
     );
 
     const linkMessage = linkError === "invalid" ? t.guestInvalid : linkError;
-
-    // null = quick-login disabled on the backend (DEV_QUICK_LOGIN not true),
-    // in which case nothing dev-related is rendered at all.
-    const [devUsers, setDevUsers] = useState(null);
-
-    useEffect(() => {
-        getDevUsers().then(setDevUsers);
-    }, []);
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -96,7 +86,6 @@ export default function Login() {
                     </button>
                 </form>
 
-                {devUsers && <DevQuickLogin users={devUsers} onError={setError} />}
             </div>
         </main>
     );

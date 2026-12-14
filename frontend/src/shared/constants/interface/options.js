@@ -1,4 +1,4 @@
-import { Monitor, Blocks, LayoutDashboard, CircleHelp, Users, TrainFront, QrCode, Tv } from "lucide-react";
+import { Monitor, Blocks, LayoutDashboard, CircleHelp, Users, TrainFront, QrCode, Tv, Network, UserRound } from "lucide-react";
 
 // Page titles live in en.js / ja.js under settings.sidebar[page.id].
 export const SETTINGS_PAGES = [
@@ -21,6 +21,12 @@ export const SETTINGS_PAGES = [
     },
 
     {
+        id: "account",
+        icon: UserRound,
+        minRole: "user", // Guests have no account of their own
+    },
+
+    {
         id: "transit",
         icon: TrainFront,
         minRole: "manager", // Managers and above upload timetables
@@ -36,6 +42,12 @@ export const SETTINGS_PAGES = [
         id: "display",
         icon: Tv,
         minRole: "moderator", // Moderators and above pair and revoke display screens
+    },
+
+    {
+        id: "networks",
+        icon: Network,
+        minRole: "moderator", // Administrators create networks, Moderators create sub-networks
     },
 
     {

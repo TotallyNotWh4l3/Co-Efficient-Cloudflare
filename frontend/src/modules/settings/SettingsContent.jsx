@@ -14,9 +14,11 @@ import InterfaceSettings from "./pages/InterfaceSettings";
 import ModuleSettings from "./pages/ModuleSettings";
 import DashboardSettings from "./pages/DashboardSettings";
 import AboutSettings from "./pages/AboutSettings";
+import AccountSettings from "../account/AccountSettings";
 import GuestAccessSettings from "../guest/GuestAccessSettings";
 import DisplaySettings from "../display/DisplaySettings";
 import TransitSettings from "../transit/TransitSettings";
+import NetworkSettings from "../network/NetworkSettings";
 import UserManagementSettings from "../users/UserManagementSettings";
 import { useLanguage } from "./useLanguage";
 
@@ -24,9 +26,11 @@ const PAGE_COMPONENTS = {
     interface: InterfaceSettings,
     modules: ModuleSettings,
     dashboard: DashboardSettings,
+    account: AccountSettings,
     transit: TransitSettings,
     guest: GuestAccessSettings,
     display: DisplaySettings,
+    networks: NetworkSettings,
     users: UserManagementSettings,
     about: AboutSettings,
 };

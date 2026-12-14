@@ -1,0 +1,63 @@
+.network-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.network-settings__form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 4px;
+}
+
+.network-settings__error {
+    color: var(--color-error);
+    font-size: 12px;
+    margin: 0;
+}
+
+.network-settings__notice {
+    color: var(--color-success);
+    font-size: 12px;
+    margin: 0;
+}
+
+.network-settings__icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        opacity 0.15s ease;
+}
+
+.network-settings__icon-btn:hover:not(:disabled) {
+    background: var(--color-element-hover);
+    color: var(--color-text);
+    border-color: var(--color-border-hover);
+}
+
+.network-settings__icon-btn--danger {
+    color: var(--color-error);
+}
+
+.network-settings__icon-btn--danger:hover:not(:disabled) {
+    background: var(--color-error-bg);
+    border-color: var(--color-error);
+}
+
+.network-settings__icon-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

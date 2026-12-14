@@ -20,12 +20,11 @@
             "migrations_dir": "migrations"
         }
     ],
-    // User icons. Off until the bucket exists (the icon endpoints answer 501 without it). To turn on:
-    //   npx wrangler r2 bucket create coefficient-icons      (R2 must be enabled in the Cloudflare dashboard)
-    // then remove the two slashes in front of each line below and deploy.
-    // "r2_buckets": [
-    //     { "binding": "ICONS", "bucket_name": "coefficient-icons" }
-    // ],
+    // User icons (R2). Create the bucket once before deploying (R2 must be enabled in the Cloudflare dashboard):
+    //   npx wrangler r2 bucket create coefficient-icons
+    "r2_buckets": [
+        { "binding": "ICONS", "bucket_name": "coefficient-icons" }
+    ],
     // Weather refresh: four passes after each 15-minute slot.
     "triggers": {
         "crons": ["1,3,5,7,16,18,20,22,31,33,35,37,46,48,50,52 * * * *"]
@@ -45,6 +44,15 @@
             "namespace_id": "1002",
             "simple": {
                 "limit": 100,
+                "period": 60
+            }
+        },
+        // Requests per guest session and IP (a QR session may be open on many devices, so the limit is per IP).
+        {
+            "name": "GUEST_LIMITER",
+            "namespace_id": "1004",
+            "simple": {
+                "limit": 120,
                 "period": 60
             }
         },

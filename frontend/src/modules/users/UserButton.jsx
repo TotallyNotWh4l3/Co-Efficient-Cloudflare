@@ -7,7 +7,8 @@
 // ===================================================
 
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { User, LogIn, LogOut, ChevronDown } from "lucide-react";
+import { LogIn, LogOut, ChevronDown } from "lucide-react";
+import UserAvatar from "../account/UserAvatar";
 import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
 import "./user-button.css";
@@ -22,7 +23,7 @@ export default function UserButton() {
         <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
                 <button className="user-button">
-                    <User size={18} />
+                    <UserAvatar user={user} size={18} />
 
                     <span className="user-button__username">
                         {isLoggedIn ? user.username : lang.userMenu.guest}
