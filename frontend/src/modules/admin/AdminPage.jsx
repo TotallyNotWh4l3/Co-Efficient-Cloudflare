@@ -23,10 +23,12 @@ import {
 import "./admin-page.css";
 
 import { getAudit, getOverview } from "./adminService";
+import AdminLists from "./AdminLists";
 import { getNetworks } from "../network/networkService";
 import { useAuth } from "../auth/useAuth";
 import { useSettings } from "../settings/useSettings";
 import { useLanguage } from "../settings/useLanguage";
+import Notice from "../../common/ui/Notice";
 
 const OVERVIEW_REFRESH_MS = 60_000;
 const PAGE_SIZE = 50;
@@ -68,6 +70,7 @@ export default function AdminPage() {
     const [auditError, setAuditError] = useState(false);
 
     const [networkNames, setNetworkNames] = useState({});
+    const [openList, setOpenList] = useState(null); // "users" | "guests" | "displays" | null
 
     const loadOverview = useCallback(async () => {
         try {
@@ -163,14 +166,15 @@ export default function AdminPage() {
                 value: overview.database === "ok" ? h.ok : h.problem,
                 tone: overview.database === "ok" ? "ok" : "bad",
             },
-            { id: "users", Icon: Users, label: h.users, value: overview.users },
+            { id: "users", Icon: Users, label: h.users, value: overview.users, list: "users" },
             { id: "networks", Icon: Network, label: h.networks, value: overview.networks },
-            { id: "guests", Icon: QrCode, label: h.guestSessions, value: overview.guestSessions },
+            { id: "guests", Icon: QrCode, label: h.guestSessions, value: overview.guestSessions, list: "guests" },
             {
                 id: "displays",
                 Icon: Tv,
                 label: h.displays,
                 value: overview.displaySessions.active,
+                list: "displays",
                 hint: lastSeen
                     ? fill(h.lastSeen, { time: formatAgo(lastSeen, locale) })
                     : h.noneSeen,
@@ -247,20 +251,58 @@ export default function AdminPage() {
             <section className="admin-page__section">
                 <h3 className="admin-page__section-title">{t.health.title}</h3>
 
-                {overviewError && <p className="admin-page__error">{t.loadError}</p>}
+                {overviewError && <Notice tone="error">{t.loadError}</Notice>}
 
                 <div className="admin-page__cards">
-                    {cards.map(({ id, Icon, label, value, hint, tone }) => (
-                        <div key={id} className={`admin-page__card${tone ? ` admin-page__card--${tone}` : ""}`}>
-                            <div className="admin-page__card-label">
-                                <Icon size={15} aria-hidden="true" />
-                                {label}
+                    {cards.map(({ id, Icon, label, value, hint, tone, list }) => {
+                        const body = (
+                            <>
+                                <div className="admin-page__card-label">
+                                    <Icon size={15} aria-hidden="true" />
+                                    {label}
+                                </div>
+                                <div className="admin-page__card-value">{value}</div>
+                                {hint && <div className="admin-page__card-hint">{hint}</div>}
+                            </>
+                        );
+                        const className = `admin-page__card${tone ? ` admin-page__card--${tone}` : ""}`;
+
+                        // Cards with a list behind them are buttons.
+                        return list ? (
+                            <button
+                                key={id}
+                                type="button"
+                                className={`${className} admin-page__card--button${openList === list ? " admin-page__card--open" : ""}`}
+                                aria-expanded={openList === list}
+                                onClick={() => setOpenList(openList === list ? null : list)}
+                            >
+                                {body}
+                            </button>
+                        ) : (
+                            <div key={id} className={className}>
+                                {body}
                             </div>
-                            <div className="admin-page__card-value">{value}</div>
-                            {hint && <div className="admin-page__card-hint">{hint}</div>}
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
+
+                {openList ? (
+                    <AdminLists
+                        kind={openList}
+                        t={t}
+                        roleNames={roleNames}
+                        networkNames={networkNames}
+                        showNetwork={showNetwork}
+                        locale={locale}
+                        formatAgo={formatAgo}
+                        fill={fill}
+                        parseTime={parseTime}
+                        refreshKey={updatedAt?.getTime()}
+                        onClose={() => setOpenList(null)}
+                    />
+                ) : (
+                    overview && <p className="admin-page__note">{t.lists.hint}</p>
+                )}
 
                 <p className="admin-page__note">
                     {t.usage}{" "}
@@ -279,7 +321,7 @@ export default function AdminPage() {
                 {auditLoading ? (
                     <p className="admin-page__note">{t.activity.loading}</p>
                 ) : auditError && entries.length === 0 ? (
-                    <p className="admin-page__error">{t.activity.loadError}</p>
+                    <Notice tone="error">{t.activity.loadError}</Notice>
                 ) : entries.length === 0 ? (
                     <p className="admin-page__note">{t.activity.empty}</p>
                 ) : (
@@ -315,7 +357,7 @@ export default function AdminPage() {
                 )}
 
                 {auditError && entries.length > 0 && (
-                    <p className="admin-page__error">{t.activity.loadError}</p>
+                    <Notice tone="error">{t.activity.loadError}</Notice>
                 )}
 
                 {hasMore && (

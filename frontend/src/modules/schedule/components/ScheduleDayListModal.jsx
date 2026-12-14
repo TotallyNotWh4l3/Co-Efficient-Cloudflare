@@ -1,3 +1,4 @@
+import Button from "../../../common/ui/Button";
 // ===================================================
 // ファイル名: ScheduleDayListModal.jsx
 // 作成日: 2026/08/27
@@ -74,10 +75,10 @@ export default function ScheduleDayListModal({
 
                 {onAdd && (
                     <div className="sch-overlay-footer">
-                        <button className="sch-btn-primary" onClick={() => onAdd(dateStr)}>
+                        <Button variant="primary" className="sch-btn-primary" onClick={() => onAdd(dateStr)}>
                             <Plus className="icon-xs" />
                             <span>{t.addEvent}</span>
-                        </button>
+                        </Button>
                     </div>
                 )}
             </div>

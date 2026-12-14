@@ -5,6 +5,7 @@
        cell (dialogs, portals, dropdowns) and is re-derived from the cell's
        size inside one (see common/ModuleHost/module-renderer.css). These
        are the only raw sizes; tune the whole scale from here. */
+    --control-height: 2.25rem;
     --ui-base: 16px; /* one unit at the reference cell size */
     --ui-scale-min: 0.9; /* smallest --u, as a multiple of --ui-base */
     --ui-scale-max: 1.75; /* largest --u, as a multiple of --ui-base */
@@ -13,82 +14,115 @@
     --hairline: 1px;
     --radius-full: 9999px;
 
+    /* Type. Noto Sans JP for everything (Japanese and Latin, text and readouts) until the
+       module overhaul. --font-mono is kept as its own token so readouts can change later;
+       readouts use tabular figures (font-variant-numeric) to stay aligned. */
+    --font-sans: "Comfortaa", "Zen Maru Gothic", system-ui, sans-serif;
+    --font-mono: "Comfortaa", "Zen Maru Gothic", system-ui, sans-serif;
+    --text-xs: 0.75rem;
+    --text-sm: 0.8125rem;
+    --text-md: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.75rem;
+    --text-readout: 3rem; /* large monospaced readouts: clock, countdowns */
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-bold: 700;
+
+    /* Shape: flat panels with solid borders and small corners */
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 6px;
+    --border-width: 1px;
+    --border-width-strong: 2px;
+
+    /* Motion */
+    --motion-fast: 120ms;
+    --motion-base: 200ms;
+    --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+
     /* Spacing */
     --space-xs: 4px;
     --space-sm: 8px;
     --space-md: 16px;
     --space-lg: 24px;
     --space-xl: 32px;
+    --space-2xl: 48px;
 
+    /* Colors below are the Aluminium preset, the default theme. A saved theme overrides them
+       at runtime (modules/themes/useTheme.js); they only show before it loads. */
     /* Brand */
-    --color-accent: #7c3aed;
-    --color-accent-hover: #8b5cf6;
-    --color-accent-active: #6d28d9;
-    --color-accent-muted: rgba(124, 58, 237, 0.15);
-    --color-accent-border: rgba(124, 58, 237, 0.35);
+    --color-accent: #A83A08;
+    --color-on-accent: #FFFFFF;
+    --color-on-accent-hover: #FFFFFF;
+    --color-on-accent-active: #FFFFFF;
+    --color-accent-hover: #862e06;
+    --color-accent-active: #642205;
+    --color-accent-muted: rgba(168, 58, 8, 0.12);
+    --color-accent-border: #ca8d6f;
 
     /* Background */
-    --color-bg: #090b13;
-    --color-bg-elevated: #0e1220;
-    --color-surface: #151a2d;
-    --color-surface-elevated: #1b2138;
-    --color-surface-floating: #222943;
+    --color-bg: #D9D7D0;
+    --color-bg-elevated: #F4F3EE;
+    --color-surface: #F4F3EE;
+    --color-surface-elevated: #e7e5df;
+    --color-surface-floating: #F4F3EE;
 
     /* Elements */
-    --color-element: #151a2d;
-    --color-element-hover: #1a2036;
-    --color-element-active: #232b47;
-    --color-element-selected: rgba(124, 58, 237, 0.18);
-    --color-element-disabled: rgba(255, 255, 255, 0.04);
+    --color-element: #F4F3EE;
+    --color-element-hover: #e8e6e1;
+    --color-element-active: #dcdad3;
+    --color-element-selected: rgba(168, 58, 8, 0.14);
+    --color-element-disabled: rgba(23, 23, 21, 0.05);
 
     /* Border */
-    --color-border: rgba(255, 255, 255, 0.08);
-    --color-border-hover: rgba(124, 58, 237, 0.35);
-    --color-border-active: rgba(124, 58, 237, 0.65);
-    --color-border-focus: #8b5cf6;
+    --color-border: #c3c3be;
+    --color-border-hover: #ce977b;
+    --color-border-active: #A83A08;
+    --color-border-focus: #A83A08;
 
     /* Text */
-    --color-text: #f8fafc;
-    --color-text-secondary: #b8c0d9;
-    --color-text-muted: #7e87a7;
-    --color-text-disabled: #5b6380;
-    --color-text-accent: #a78bfa;
+    --color-text: #171715;
+    --color-text-secondary: #4e4e4b;
+    --color-text-muted: #7a7a77;
+    --color-text-disabled: #a09f9c;
+    --color-text-accent: #A83A08;
 
     /* Interactive */
-    --color-hover: #1a2036;
-    --color-active: #232b47;
-    --color-focus: rgba(139, 92, 246, 0.35);
-    --color-selected: rgba(124, 58, 237, 0.25);
+    --color-hover: #e8e6e1;
+    --color-active: #dcdad3;
+    --color-focus: rgba(168, 58, 8, 0.35);
+    --color-selected: rgba(168, 58, 8, 0.14);
 
     /* Overlay */
     --color-overlay: rgba(0, 0, 0, 0.55);
-    --color-overlay-light: rgba(255, 255, 255, 0.04);
+    --color-overlay-light: rgba(23, 23, 21, 0.04);
 
     /* Shadows */
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+    --shadow-sm: 0 1px 0 rgba(0,0,0,0.18);
+    --shadow-md: 0 2px 0 rgba(0,0,0,0.18);
+    --shadow-lg: 0 4px 0 rgba(0,0,0,0.18);
 
     /* Status */
-    --color-success: #22c55e;
-    --color-success-hover: #16a34a;
-    --color-success-bg: rgba(34, 197, 94, 0.15);
-    --color-warning: #f59e0b;
-    --color-warning-hover: #d97706;
-    --color-warning-bg: rgba(245, 158, 11, 0.15);
-    --color-error: #ef4444;
-    --color-error-hover: #dc2626;
-    --color-error-bg: rgba(239, 68, 68, 0.15);
+    --color-success: #15803d;
+    --color-success-hover: #0f5d2c;
+    --color-success-bg: rgba(21, 128, 61, 0.15);
+    --color-warning: #b45309;
+    --color-warning-hover: #8d4107;
+    --color-warning-bg: rgba(180, 83, 9, 0.15);
+    --color-error: #b91c1c;
+    --color-error-hover: #961717;
+    --color-error-bg: rgba(185, 28, 28, 0.15);
 
     /* Inputs */
-    --color-input-bg: #0e1220;
-    --color-input-hover: #151a2d;
-    --color-input-focus: #1b2138;
-    --color-input-disabled: #090b13;
+    --color-input-bg: #fbfaf8;
+    --color-input-hover: #e8e6e1;
+    --color-input-focus: #ffffff;
+    --color-input-disabled: #e7e5df;
 
     /* Scrollbar */
-    --color-scrollbar: rgba(255, 255, 255, 0.12);
-    --color-scrollbar-hover: rgba(255, 255, 255, 0.22);
+    --color-scrollbar: rgba(23, 23, 21, 0.25);
+    --color-scrollbar-hover: rgba(23, 23, 21, 0.4);
 
     /* Dashboard */
     --z-dashboard: 0;

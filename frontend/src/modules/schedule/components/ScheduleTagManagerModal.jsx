@@ -1,3 +1,5 @@
+import Button from "../../../common/ui/Button";
+import TextInput from "../../../common/ui/TextInput";
 // ===================================================
 // ファイル名: ScheduleTagManagerModal.jsx
 // 作成日: 2026/08/27
@@ -9,6 +11,7 @@ import AnimatedLayer from "../../../common/AnimatedLayer/AnimatedLayer";
 import { useState } from "react";
 import { X, Trash2 } from "lucide-react";
 import { useLanguage } from "../../settings/useLanguage";
+import Tooltip from "../../../common/ui/Tooltip";
 
 export default function ScheduleTagManagerModal({ tags, onClose, onUpsert, onRemove }) {
     const lang = useLanguage();
@@ -41,7 +44,7 @@ export default function ScheduleTagManagerModal({ tags, onClose, onUpsert, onRem
                 </div>
 
                 <form className="sch-tag-add-form" onSubmit={handleAdd}>
-                    <input
+                    <TextInput
                         type="text"
                         className="sch-input"
                         placeholder={t.namePlaceholder}
@@ -55,9 +58,9 @@ export default function ScheduleTagManagerModal({ tags, onClose, onUpsert, onRem
                         value={color}
                         onChange={(e) => setColor(e.target.value)}
                     />
-                    <button type="submit" className="sch-btn-primary" disabled={submitting}>
+                    <Button variant="primary" type="submit" className="sch-btn-primary" disabled={submitting}>
                         {t.add}
-                    </button>
+                    </Button>
                 </form>
 
                 <div className="sch-tag-list">
@@ -68,13 +71,15 @@ export default function ScheduleTagManagerModal({ tags, onClose, onUpsert, onRem
                             <div key={tag.id} className="sch-tag-list-row">
                                 <span className="sch-tag-dot" style={{ background: tag.color }} />
                                 <span className="sch-tag-list-name">{tag.id}</span>
-                                <button
-                                    className="sch-icon-toggle"
-                                    onClick={() => onRemove(tag.id)}
-                                    title={t.deleteTitle}
-                                >
-                                    <Trash2 className="icon-xxs" />
-                                </button>
+                                <Tooltip label={t.deleteTitle}>
+                                    <button
+                                        className="sch-icon-toggle"
+                                        onClick={() => onRemove(tag.id)}
+                                        aria-label={t.deleteTitle}
+                                    >
+                                        <Trash2 className="icon-xxs" />
+                                    </button>
+                                </Tooltip>
                             </div>
                         ))
                     )}

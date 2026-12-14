@@ -1,3 +1,4 @@
+import Button from "../../common/ui/Button";
 // ===================================================
 // ファイル名: ScheduleModule.jsx
 // 作成日: 2026/08/27
@@ -205,9 +206,9 @@ export default function ScheduleModule({ module }) {
                         <AlertCircle className="icon-sm sch-error-text" />
                         <p className="sch-empty-title sch-error-text">{t.status.errorTitle}</p>
                         <p className="sch-empty-text">{error}</p>
-                        <button className="sch-btn-secondary" onClick={reload}>
+                        <Button variant="secondary" className="sch-btn-secondary" onClick={reload}>
                             {t.status.retry}
-                        </button>
+                        </Button>
                     </div>
                 ) : viewMode === "relative" ? (
                     <ScheduleCalendarGrid

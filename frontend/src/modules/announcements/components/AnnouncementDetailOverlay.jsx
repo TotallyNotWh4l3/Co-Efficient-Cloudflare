@@ -1,3 +1,4 @@
+import Button from "../../../common/ui/Button";
 
 // ===================================================
 // ファイル名: AnnouncementDetailOverlay.jsx
@@ -70,9 +71,9 @@ export default function AnnouncementDetailOverlay({ item, isJapanese, onClose })
             </div>
 
             <div className="ann-overlay-footer">
-                <button className="ann-btn-secondary" onClick={onClose}>
+                <Button variant="secondary" className="ann-btn-secondary" onClick={onClose}>
                     {t.detail.closeReader}
-                </button>
+                </Button>
             </div>
         </AnimatedLayer>
     );

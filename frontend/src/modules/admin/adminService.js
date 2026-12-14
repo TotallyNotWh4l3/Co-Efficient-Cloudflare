@@ -18,3 +18,19 @@ export function getAudit({ limit = 50, before } = {}) {
         .get("/admin/audit", { params: { limit, ...(before ? { before } : {}) } })
         .then(({ data }) => data);
 }
+
+// Read-only lists behind the overview cards (same scope as the overview).
+// [{ id, username, displayName, isAdmin, createdAt, memberships: [{ networkId, network, role }] }]
+export function getUserList() {
+    return apiClient.get("/admin/users").then(({ data }) => data);
+}
+
+// Active ones: [{ id, networkId, name, createdBy, createdAt, expiresAt (null = 24/7), subNetworks, hasLayout }]
+export function getGuestSessionList() {
+    return apiClient.get("/admin/guest-sessions").then(({ data }) => data);
+}
+
+// Paired screens that are not revoked: [{ id, networkId, name, approvedBy, createdAt, lastSeenAt }]
+export function getScreenList() {
+    return apiClient.get("/admin/screens").then(({ data }) => data);
+}

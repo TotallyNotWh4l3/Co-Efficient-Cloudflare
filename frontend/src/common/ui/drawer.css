@@ -1,0 +1,35 @@
+.drawer__positioner {
+    align-items: stretch;
+    justify-content: flex-end;
+}
+
+.dialog.drawer {
+    box-sizing: border-box;
+    width: min(calc(36 * var(--ui-base)), 100%);
+    max-height: 100%;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    border-right: 0;
+    overscroll-behavior: contain;
+    animation: drawerEnter var(--motion-base) var(--motion-ease);
+}
+
+.drawer__title {
+    margin: 0;
+    padding: var(--space-md);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+@keyframes drawerEnter {
+    from {
+        opacity: 0;
+        transform: translateX(var(--space-lg));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dialog.drawer {
+        animation: none;
+    }
+}

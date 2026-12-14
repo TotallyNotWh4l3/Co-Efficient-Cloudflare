@@ -9,6 +9,9 @@
 import { useState } from "react";
 import Settings from "./components/SettingsComponents";
 import { useLanguage } from "./useLanguage";
+import Button from "../../common/ui/Button";
+import TextInput from "../../common/ui/TextInput";
+import Notice from "../../common/ui/Notice";
 
 export default function SetPasswordDialog({ username, onConfirm, onClose }) {
     const T = useLanguage();
@@ -54,7 +57,7 @@ export default function SetPasswordDialog({ username, onConfirm, onClose }) {
                 <Settings.RowContent>
                     <Settings.RowLabel>{t.newPasswordLabel}</Settings.RowLabel>
                 </Settings.RowContent>
-                <Settings.TextInput
+                <TextInput
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -69,7 +72,7 @@ export default function SetPasswordDialog({ username, onConfirm, onClose }) {
                         {t.confirmPasswordLabel}
                     </Settings.RowLabel>
                 </Settings.RowContent>
-                <Settings.TextInput
+                <TextInput
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -77,22 +80,22 @@ export default function SetPasswordDialog({ username, onConfirm, onClose }) {
                 />
             </Settings.Row>
 
-            {error && <p className="user-mgmt-settings__error">{error}</p>}
+            {error && <Notice tone="error">{error}</Notice>}
 
             <Settings.Divider />
 
             <Settings.Row>
-                <Settings.Button
+                <Button
                     type="button"
                     variant="secondary"
                     onClick={onClose}
                     disabled={saving}
                 >
                     {t.cancel}
-                </Settings.Button>
-                <Settings.Button type="submit" disabled={saving}>
+                </Button>
+                <Button type="submit" disabled={saving}>
                     {saving ? (t.submitting) : (t.submit)}
-                </Settings.Button>
+                </Button>
             </Settings.Row>
         </form>
     );

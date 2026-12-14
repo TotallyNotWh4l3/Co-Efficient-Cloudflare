@@ -1,0 +1,20 @@
+.ui-menu[data-state="open"] {
+    animation: ui-menu-in var(--motion-base) var(--motion-ease);
+}
+
+.ui-menu [data-part="item"] {
+    cursor: pointer;
+}
+
+@keyframes ui-menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-menu[data-state="open"] {
+        animation: none;
+    }
+}

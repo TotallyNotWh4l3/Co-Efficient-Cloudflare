@@ -1,22 +1,30 @@
 .settings__content {
     flex: 1;
     min-width: 0;
-    padding: 1.5rem 2rem 2rem;
+    min-height: 0;
+    padding: var(--space-lg);
     overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--color-bg-elevated);
-    animation: settings-page-in 200ms ease-out;
+    animation: settings-page-in var(--motion-base) var(--motion-ease);
 }
 
 @keyframes settings-page-in {
-    from {
-        opacity: 0;
-        translate: 0 6px;
-    }
+    from { opacity: 0; translate: 0 var(--space-xs); }
 }
 
 .settings-content__empty {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings__content { animation: none; }
+}
+
+.settings-content__breadcrumb { color: var(--color-text-secondary); font-size: var(--text-xs); margin-bottom: var(--space-sm); }
+
+@media (max-width: 720px) {
+    .settings__content { padding: var(--space-sm); }
 }

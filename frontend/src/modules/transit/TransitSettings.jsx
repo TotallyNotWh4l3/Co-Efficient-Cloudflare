@@ -15,6 +15,9 @@ import { useLanguage } from "../settings/useLanguage";
 import { useSync } from "../../shared/sse/RealtimeContext";
 
 import Settings from "../settings/components/SettingsComponents";
+import Button from "../../common/ui/Button";
+import Notice from "../../common/ui/Notice";
+import Tooltip from "../../common/ui/Tooltip";
 
 // The Worker rejects bigger bodies (see src/index.js).
 const MAX_FILE_BYTES = 100 * 1024;
@@ -131,18 +134,23 @@ export default function TransitSettings() {
             <Settings.Section>
                 <Settings.SectionTitle>{up.title}</Settings.SectionTitle>
 
-                <label className="transit-settings__file">
-                    <input
-                        className="transit-settings__file-input"
-                        type="file"
-                        accept="application/json,.json"
-                        onChange={handleFile}
-                    />
-                    <span className="transit-settings__file-button">{up.choose}</span>
-                    <span className="transit-settings__file-name">
-                        {picked ? picked.name : up.noFile}
-                    </span>
-                </label>
+                <div className="transit-settings__upload-row">
+                    <label className="transit-settings__file">
+                        <input
+                            className="transit-settings__file-input"
+                            type="file"
+                            accept="application/json,.json"
+                            onChange={handleFile}
+                        />
+                        <span className="transit-settings__file-button">{up.choose}</span>
+                        <span className="transit-settings__file-name">
+                            {picked ? picked.name : up.noFile}
+                        </span>
+                    </label>
+                    <Button type="button" disabled={!picked || uploading} onClick={handleUpload}>
+                        {uploading ? up.submitting : up.submit}
+                    </Button>
+                </div>
 
                 {picked && (
                     <Settings.Description>
@@ -152,8 +160,8 @@ export default function TransitSettings() {
                     </Settings.Description>
                 )}
 
-                {pickError && <p className="transit-settings__error">{pickError}</p>}
-                {uploadError && <p className="transit-settings__error">{uploadError}</p>}
+                {pickError && <Notice tone="error">{pickError}</Notice>}
+                {uploadError && <Notice tone="error">{uploadError}</Notice>}
 
                 {problems.length > 0 && (
                     <div className="transit-settings__problems">
@@ -168,11 +176,9 @@ export default function TransitSettings() {
                     </div>
                 )}
 
-                {done && <p className="transit-settings__success">{done}</p>}
+                {done && <Notice tone="success">{done}</Notice>}
 
-                <Settings.Button type="button" disabled={!picked || uploading} onClick={handleUpload}>
-                    {uploading ? up.submitting : up.submit}
-                </Settings.Button>
+
             </Settings.Section>
 
             <Settings.Divider />
@@ -200,14 +206,15 @@ export default function TransitSettings() {
                                 </Settings.RowDescription>
                             </Settings.RowContent>
 
-                            <button
-                                className="transit-settings__delete-btn"
-                                onClick={() => handleDelete(stop)}
-                                title={list.delete}
-                                aria-label={list.delete}
-                            >
-                                <Trash2 size={16} />
-                            </button>
+                            <Tooltip label={list.delete}>
+                                <button
+                                    className="transit-settings__delete-btn"
+                                    onClick={() => handleDelete(stop)}
+                                    aria-label={list.delete}
+                                >
+                                    <Trash2 size={16} />
+                                </button>
+                            </Tooltip>
                         </Settings.Row>
                     ))
                 )}

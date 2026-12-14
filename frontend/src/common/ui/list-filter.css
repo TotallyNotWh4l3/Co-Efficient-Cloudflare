@@ -1,0 +1,22 @@
+.list-filter { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; gap: var(--space-sm); align-items: center; margin-block: var(--space-sm); }
+.list-filter__count { font-size: var(--text-sm); white-space: nowrap; }
+@media (max-width: 650px) { .list-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Filter controls share a single baseline and control height. */
+.list-filter > .ui-select {
+    margin: 0;
+    max-width: none;
+    min-width: 0;
+}
+.list-filter > .ui-input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+.list-filter__count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height);
+    font-variant-numeric: tabular-nums;
+}

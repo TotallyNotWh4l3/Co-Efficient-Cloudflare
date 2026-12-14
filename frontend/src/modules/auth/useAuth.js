@@ -164,6 +164,7 @@ export function useAuthState() {
         console.log("[Auth] Login successful.");
     }, []);
 
+<<<<<<< HEAD
     // Reads the signed-in user again, e.g. after the display name or icon changed.
     const refreshUser = useCallback(async () => {
         const user = await AuthService.getCurrentUser();
@@ -177,6 +178,8 @@ export function useAuthState() {
         setAuth((prev) => ({ ...prev, token }));
     }, []);
 
+=======
+>>>>>>> 8617622f52573930d5d24700986b6f5debb17612
     // A screen that was approved on the pairing page: its "ds_..." token works like a login token.
     const startDisplay = useCallback(async (token) => {
         localStorage.setItem(TOKEN_KEY, token);
@@ -233,13 +236,31 @@ export function useAuthState() {
         }
     }, []);
 
+    // After a password change the server returns a new token (the old ones stop working).
+    const replaceToken = useCallback((token) => {
+        localStorage.setItem(TOKEN_KEY, token);
+        setAuth((prev) => ({ ...prev, token }));
+    }, []);
+
+    // Reads the account again (display name, icon) without touching the session.
+    const refreshUser = useCallback(async () => {
+        const user = await AuthService.getCurrentUser();
+
+        setAuth((prev) => ({ ...prev, user }));
+    }, []);
+
     return {
         ...auth,
         linkError,
 
         login,
+<<<<<<< HEAD
         refreshUser,
         replaceToken,
+=======
+        replaceToken,
+        refreshUser,
+>>>>>>> 8617622f52573930d5d24700986b6f5debb17612
         startDisplay,
         logout,
         switchNetwork,

@@ -5,7 +5,7 @@
 // ===================================================
 
 import { useEffect, useState } from "react";
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { MenuRadioGroup, MenuRadioItem, MenuItemIndicator, MenuSeparator } from "../../common/ui/Menu";
 import { Check } from "lucide-react";
 import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
@@ -35,9 +35,9 @@ export default function NetworkMenuGroup() {
 
     if (!networks || networks.length < 2) return null;
 
-    const handleSelect = (event, id) => {
-        // Keep the menu open until the switch is done; a successful switch remounts the app.
-        event.preventDefault();
+    // Items keep the menu open; a successful switch remounts the app.
+    const handleSelect = (value) => {
+        const id = networks.find((n) => String(n.id) === value).id;
         if (id === user.networkId) return;
 
         setFailed(false);
@@ -46,30 +46,33 @@ export default function NetworkMenuGroup() {
 
     return (
         <>
-            <DropdownMenu.Label className="network-menu__label">{copy.label}</DropdownMenu.Label>
+            <div className="network-menu__label">{copy.label}</div>
 
-            <DropdownMenu.RadioGroup value={String(user.networkId)}>
+            <MenuRadioGroup
+                value={String(user.networkId)}
+                onValueChange={(e) => handleSelect(e.value)}
+            >
                 {networks.map((network) => (
-                    <DropdownMenu.RadioItem
+                    <MenuRadioItem
                         key={network.id}
                         value={String(network.id)}
                         className={`sidebar__identity-menu-item network-menu__item${
                             network.parentId ? " network-menu__item--sub" : ""
                         }`}
-                        onSelect={(event) => handleSelect(event, network.id)}
+                        closeOnSelect={false}
                     >
                         <span className="network-menu__check">
-                            <DropdownMenu.ItemIndicator>
+                            <MenuItemIndicator>
                                 <Check size={14} />
-                            </DropdownMenu.ItemIndicator>
+                            </MenuItemIndicator>
                         </span>
                         <span className="network-menu__name">{network.name}</span>
                         <span className="network-menu__role">
                             {roleLabels[network.role] ?? network.role}
                         </span>
-                    </DropdownMenu.RadioItem>
+                    </MenuRadioItem>
                 ))}
-            </DropdownMenu.RadioGroup>
+            </MenuRadioGroup>
 
             {failed && (
                 <p className="network-menu__error" role="alert">
@@ -77,7 +80,7 @@ export default function NetworkMenuGroup() {
                 </p>
             )}
 
-            <DropdownMenu.Separator className="network-menu__separator" />
+            <MenuSeparator className="network-menu__separator" />
         </>
     );
 }

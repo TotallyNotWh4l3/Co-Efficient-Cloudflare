@@ -5,7 +5,7 @@
 // 概要: ダイアログマネージャー コンポーネント
 // ===================================================
 
-import Dialog from "./Dialog";
+import Dialog from "../ui/Dialog";
 
 import { useDialog } from "../../shared/dialog/useDialog";
 import { useLocation } from "../../modules/locations/useLocation";
@@ -14,7 +14,7 @@ import { useThemes } from "../../modules/themes/useThemes";
 
 // Dialogs
 import LocationDialog from "../../modules/locations/LocationDialog";
-import ConfirmDialog from "../../modules/settings/ConfirmDialog";
+import ConfirmDialog from "../ui/ConfirmDialog";
 import ModuleSettingsDialog from "../../modules/settings/components/ModuleSettingsDialog";
 import ThemeDialog from "../../modules/themes/ThemeDialog";
 
@@ -89,7 +89,7 @@ export default function DialogManager() {
                                     await deleteTheme(id);
 
                                     if (wasActive) {
-                                        applyTheme("dark-default");
+                                        applyTheme("aluminium");
                                     }
 
                                     closeDialog(dialog.id);
@@ -106,7 +106,10 @@ export default function DialogManager() {
                         key={dialog.id}
                         zIndex={zIndex}
                         onClose={() => closeDialog(dialog.id)}
-                        className={dialog.type === "theme" ? "dialog--wide" : ""}
+                        className={
+                            dialog.type === "theme" ? "dialog--wide" : dialog.type === "confirm" ? "dialog--narrow" : ""
+                        }
+                        guardEdits={dialog.type === "theme" || dialog.type === "location"}
                     >
                         {content}
                     </Dialog>

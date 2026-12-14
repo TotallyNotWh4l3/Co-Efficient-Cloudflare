@@ -1,3 +1,4 @@
+import TextInput from "../../common/ui/TextInput";
 // ===================================================
 // ファイル名: ColorField.jsx
 // 概要: テーマ用カラー入力フィールド (カラーピッカー / HEX / RGB / 不透明度)
@@ -131,7 +132,7 @@ export default function ColorField({ label, value, onChange, disabled, extra = n
                             #
                         </span>
                     )}
-                    <input
+                    <TextInput
                         type="text"
                         className="theme-dialog__color-text"
                         value={displayValue}

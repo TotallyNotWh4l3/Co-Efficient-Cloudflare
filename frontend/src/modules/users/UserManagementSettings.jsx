@@ -1,3 +1,4 @@
+import ListFilter, { useListFilter } from "../../common/ui/ListFilter";
 
 // ===================================================
 // ファイル名: UserManagementSettings.jsx
@@ -6,6 +7,7 @@
 // 概要: ユーザー管理設定ページ コンポーネント
 // ===================================================
 
+import { toast } from "../../common/ui/toast";
 import { useState } from "react";
 import { Users, Trash2, KeyRound } from "lucide-react";
 
@@ -16,11 +18,17 @@ import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
 
 import Settings from "../settings/components/SettingsComponents";
+import BatchUserSettings from "./BatchUserSettings";
 import SetPasswordDialog from "../settings/SetPasswordDialog";
 import { ROLE_ORDER, rankOf } from "../../shared/utils/roles";
+import Button from "../../common/ui/Button";
+import TextInput from "../../common/ui/TextInput";
+import Select from "../../common/ui/Select";
+import Notice from "../../common/ui/Notice";
+import Tooltip from "../../common/ui/Tooltip";
 
 export default function UserManagementSettings() {
-    const { users, isLoading, error, createUser, updateUserRole, updateUserPassword, deleteUser } =
+    const { users, isLoading, error, reload, createUser, createUsersBatch, updateUserRole, updateUserPassword, deleteUser } =
         useUsers();
     const { user: currentUser } = useAuth();
 
@@ -45,7 +53,8 @@ export default function UserManagementSettings() {
     const [formError, setFormError] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [passwordDialogUser, setPasswordDialogUser] = useState(null);
-    const [passwordToast, setPasswordToast] = useState("");
+
+    const userFilter = useListFilter(users, { options: ALL_ROLE_OPTIONS });
 
     const handleCreate = async (e) => {
         e.preventDefault();
@@ -81,13 +90,7 @@ export default function UserManagementSettings() {
         await updateUserPassword(passwordDialogUser.id, password);
         const username = passwordDialogUser.username;
         setPasswordDialogUser(null);
-        setPasswordToast(
-            passwordCopy.successToast.replace(
-                "{username}",
-                username,
-            ),
-        );
-        setTimeout(() => setPasswordToast(""), 3000);
+        toast.success(passwordCopy.successToast.replace("{username}", username));
     };
 
     return (
@@ -109,7 +112,7 @@ export default function UserManagementSettings() {
                                 {copy.addUser?.usernameLabel}
                             </Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             value={form.username}
                             onChange={(e) => setForm({ ...form, username: e.target.value })}
                             placeholder={copy.addUser?.usernamePlaceholder}
@@ -122,7 +125,7 @@ export default function UserManagementSettings() {
                                 {copy.addUser?.passwordLabel}
                             </Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             type="password"
                             value={form.password}
                             onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -136,33 +139,36 @@ export default function UserManagementSettings() {
                                 {copy.addUser?.roleLabel}
                             </Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.Select
+                        <Select
                             options={ROLE_OPTIONS}
                             value={form.role}
-                            onChange={(e) => setForm({ ...form, role: e.target.value })}
+                            onValueChange={(e) => setForm({ ...form, role: e })}
                         />
                     </Settings.Row>
 
-                    {formError && <p className="user-mgmt-settings__error">{formError}</p>}
+                    {formError && <Notice tone="error">{formError}</Notice>}
 
-                    <Settings.Button type="submit" disabled={submitting}>
+                    <Button type="submit" disabled={submitting}>
                         {submitting
                             ? (copy.addUser?.submitting)
                             : (copy.addUser?.submit)}
-                    </Settings.Button>
+                    </Button>
                 </form>
             </Settings.Section>
 
             <Settings.Divider />
 
+            <BatchUserSettings
+                copy={copy}
+                roleOptions={ROLE_OPTIONS}
+                users={users}
+                createUsersBatch={createUsersBatch}
+                onChanged={() => reload({ silent: true })}
+            />
+
             <Settings.Section>
                 <Settings.SectionTitle>{copy.allUsers?.title}</Settings.SectionTitle>
-
-                {passwordToast && (
-                    <Settings.Description className="user-mgmt-settings__toast">
-                        {passwordToast}
-                    </Settings.Description>
-                )}
+                <ListFilter state={userFilter} />
 
                 {isLoading ? (
                     <Settings.Description>
@@ -171,7 +177,7 @@ export default function UserManagementSettings() {
                 ) : error ? (
                     <Settings.Description>{error}</Settings.Description>
                 ) : (
-                    users.map((u) => (
+                    userFilter.rows.map((u) => (
                         <Settings.Row key={u.id}>
                             <Settings.RowContent>
                                 <Settings.RowLabel>{u.username}</Settings.RowLabel>
@@ -183,12 +189,12 @@ export default function UserManagementSettings() {
                                 </Settings.RowDescription>
                             </Settings.RowContent>
 
-                            <Settings.Select
+                            <Select
                                 options={isAboveMe(u) ? ALL_ROLE_OPTIONS : ROLE_OPTIONS}
                                 value={u.role}
                                 disabled={u.id === currentUser?.id || isAboveMe(u)}
-                                onChange={(e) =>
-                                    updateUserRole(u.id, e.target.value).catch((err) =>
+                                onValueChange={(e) =>
+                                    updateUserRole(u.id, e).catch((err) =>
                                         setFormError(
                                             err.response?.data?.message || copy.addUser?.genericError,
                                         ),
@@ -196,22 +202,26 @@ export default function UserManagementSettings() {
                                 }
                             />
 
-                            <button
-                                className="user-mgmt-settings__password-btn"
-                                onClick={() => setPasswordDialogUser(u)}
-                                title={passwordCopy.buttonTitle}
-                            >
-                                <KeyRound size={16} />
-                            </button>
+                            <Tooltip label={passwordCopy.buttonTitle}>
+                                <button
+                                    className="user-mgmt-settings__password-btn"
+                                    onClick={() => setPasswordDialogUser(u)}
+                                    aria-label={passwordCopy.buttonTitle}
+                                >
+                                    <KeyRound size={16} />
+                                </button>
+                            </Tooltip>
 
-                            <button
-                                className="user-mgmt-settings__delete-btn"
-                                disabled={u.id === currentUser?.id || isAboveMe(u)}
-                                onClick={() => handleDelete(u.id, u.username)}
-                                title={copy.delete?.title}
-                            >
-                                <Trash2 size={16} />
-                            </button>
+                            <Tooltip label={copy.delete?.title}>
+                                <button
+                                    className="user-mgmt-settings__delete-btn"
+                                    disabled={u.id === currentUser?.id || isAboveMe(u)}
+                                    onClick={() => handleDelete(u.id, u.username)}
+                                    aria-label={copy.delete?.title}
+                                >
+                                    <Trash2 size={16} />
+                                </button>
+                            </Tooltip>
                         </Settings.Row>
                     ))
                 )}

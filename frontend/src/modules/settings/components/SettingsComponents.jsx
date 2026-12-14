@@ -6,7 +6,6 @@
 // ===================================================
 
 
-import { ChevronDown } from "lucide-react";
 import "./settings-components.css";
 
 function Title({ children, Icon = null, className = "" }) {
@@ -60,79 +59,6 @@ function RowDescription({ children, className = "" }) {
     return <p className={`settings__row-description ${className}`}>{children}</p>;
 }
 
-function Button({ children, variant = "primary", className = "", ...props }) {
-    return (
-        <button className={`settings__button settings__button--${variant} ${className}`} {...props}>
-            {children}
-        </button>
-    );
-}
-
-function Select({ options = [], value, className = "", ...props }) {
-    return (
-        <div className={`settings__select-wrapper ${className}`}>
-            <select className="settings__select" value={value} {...props}>
-                {options.map((option) => (
-                    <option key={option.id} value={option.id}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
-
-            <ChevronDown className="settings__select-icon" size={16} />
-        </div>
-    );
-}
-
-function Switch({ checked, className = "", ...props }) {
-    return (
-        <label className={`settings__switch ${className}`}>
-            <input
-                className="settings__switch-input"
-                type="checkbox"
-                checked={checked}
-                {...props}
-            />
-
-            <span className="settings__switch-slider" />
-        </label>
-    );
-}
-
-function Segmented({ options, value, onChange, label }) {
-    return (
-        <div className="settings__segmented" role="group" aria-label={label}>
-            {options.map((option) => (
-                <button
-                    key={option.id}
-                    type="button"
-                    aria-pressed={option.id === value}
-                    onClick={() => onChange(option.id)}
-                >
-                    {option.label}
-                </button>
-            ))}
-        </div>
-    );
-}
-
-function Slider({ min = 0, max = 100, value, className = "", ...props }) {
-    return (
-        <input
-            className={`settings__slider ${className}`}
-            type="range"
-            min={min}
-            max={max}
-            value={value}
-            {...props}
-        />
-    );
-}
-
-function TextInput({ className = "", ...props }) {
-    return <input className={`settings__text-input ${className}`} type="text" {...props} />;
-}
-
 const Settings = {
     Title,
     Description,
@@ -145,13 +71,6 @@ const Settings = {
     RowContent,
     RowLabel,
     RowDescription,
-
-    Button,
-    Select,
-    Switch,
-    Slider,
-    Segmented,
-    TextInput,
 };
 
 export default Settings;

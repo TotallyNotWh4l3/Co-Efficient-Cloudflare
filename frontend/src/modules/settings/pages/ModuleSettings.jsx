@@ -1,3 +1,5 @@
+import TextInput from "../../../common/ui/TextInput";
+import Button from "../../../common/ui/Button";
 // ===================================================
 // ファイル名: ModuleSettings.jsx
 // 作成日: 2026/08/27
@@ -42,7 +44,7 @@ function SizeField({ label, value, min, max, onCommit, disabled }) {
     return (
         <label className="module-settings__size-field">
             <span className="module-settings__size-field-label">{label}</span>
-            <input
+            <TextInput
                 type="number"
                 className="module-settings__size-input"
                 min={min}
@@ -99,6 +101,7 @@ export default function ModuleSettings() {
     const positionCopy = copy.position ?? {};
     const maxW = dashboard.layout?.columns ?? 3;
     const maxH = dashboard.layout?.rows ?? 4;
+    const addSpan = { w: Math.min(pendingSpan.w, maxW), h: Math.min(pendingSpan.h, maxH) };
 
     // Mirrors ModuleManager.jsx's list — kept here too since this page owns
     // the "add module" UI now. If you add a new module type, add it in both
@@ -144,18 +147,22 @@ export default function ModuleSettings() {
 
                 <Settings.Description>{copy.availableDescription}</Settings.Description>
 
+                <div className="module-settings__add-layout">
+                <div className="module-settings__add-size">
                 <span className="module-settings__span-label">{sizeCopy.label}</span>
                 <SizeInputs
-                    value={pendingSpan}
+                    value={addSpan}
                     onChange={setPendingSpan}
                     maxW={maxW}
                     maxH={maxH}
                     labels={sizeCopy}
                 />
 
+                </div>
                 <div className="module-settings__grid">
                     {AVAILABLE_MODULES.map((module) => (
-                        <button
+                        <Button
+                            variant="secondary"
                             key={module.type}
                             type="button"
                             className="module-settings__add-card"
@@ -163,7 +170,7 @@ export default function ModuleSettings() {
                                 addModule(
                                     module.type,
                                     settings.moduleDefaults?.[module.type] ?? {},
-                                    { w: pendingSpan.w, h: pendingSpan.h },
+                                    addSpan,
                                 )
                             }
                         >
@@ -171,8 +178,9 @@ export default function ModuleSettings() {
                             <span className="module-settings__add-icon">
                                 <Plus size={16} />
                             </span>
-                        </button>
+                        </Button>
                     ))}
+                </div>
                 </div>
             </Settings.Section>
 

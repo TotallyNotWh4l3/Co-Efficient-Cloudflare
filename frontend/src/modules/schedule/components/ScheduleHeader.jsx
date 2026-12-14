@@ -1,3 +1,4 @@
+import Button from "../../../common/ui/Button";
 // ===================================================
 // ファイル名: ScheduleHeader.jsx
 // 作成日: 2026/08/27
@@ -7,6 +8,7 @@
 
 import { Calendar, Plus, Tags } from "lucide-react";
 import { useLanguage } from "../../settings/useLanguage";
+import Tooltip from "../../../common/ui/Tooltip";
 
 export default function ScheduleHeader({
     onAdd,
@@ -28,15 +30,17 @@ export default function ScheduleHeader({
             </div>
             <div className="sch-header-actions">
                 {canManageTags && (
-                    <button className="sch-icon-toggle" onClick={onManageTags} title={t.manageTags}>
-                        <Tags className="icon-xs" />
-                    </button>
+                    <Tooltip label={t.manageTags}>
+                        <button className="sch-icon-toggle" onClick={onManageTags} aria-label={t.manageTags}>
+                            <Tags className="icon-xs" />
+                        </button>
+                    </Tooltip>
                 )}
                 {onAdd && (
-                    <button className="sch-btn-primary" onClick={onAdd}>
+                    <Button variant="primary" className="sch-btn-primary" onClick={onAdd}>
                         <Plus className="icon-xs" />
                         <span>{t.addEvent}</span>
-                    </button>
+                    </Button>
                 )}
             </div>
         </div>

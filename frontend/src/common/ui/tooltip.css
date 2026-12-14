@@ -1,0 +1,27 @@
+.ui-tooltip {
+    z-index: 1200;
+    max-width: 16rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--color-surface-floating);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+}
+
+.ui-tooltip[data-state="open"] {
+    animation: ui-tooltip-in var(--motion-fast) var(--motion-ease);
+}
+
+@keyframes ui-tooltip-in {
+    from {
+        opacity: 0;
+        transform: translateY(2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-tooltip[data-state="open"] {
+        animation: none;
+    }
+}

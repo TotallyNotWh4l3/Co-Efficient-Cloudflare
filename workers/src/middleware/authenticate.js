@@ -17,9 +17,17 @@ async function authenticateGuest(c, next, payload) {
         return c.json({ message: "Invalid or expired token." }, 401);
     }
 
+<<<<<<< HEAD
     // Counted per session and address. Visitors on one Wi-Fi share an address, so the limit is generous.
     const ip = c.req.header("CF-Connecting-IP") ?? "local";
     if (!(await c.env.GUEST_LIMITER.limit({ key: `${session.id}|${ip}` })).success) {
+=======
+    // Guests are anonymous, so they get a request limit of their own (per session and IP).
+    // Optional chaining: a deploy that does not have the binding yet still works.
+    const ip = c.req.header("CF-Connecting-IP") ?? "unknown";
+    const limited = await c.env.GUEST_LIMITER?.limit({ key: `${session.id}|${ip}` });
+    if (limited && !limited.success) {
+>>>>>>> 8617622f52573930d5d24700986b6f5debb17612
         return c.json({ message: "Too many requests. Please wait a minute and try again." }, 429);
     }
 

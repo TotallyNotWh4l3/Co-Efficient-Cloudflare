@@ -1,3 +1,4 @@
+import Button from "../../../common/ui/Button";
 // ===================================================
 // ファイル名: ScheduleSettingsPanel.jsx
 // 作成日: 2026/08/27
@@ -104,12 +105,12 @@ export default function ScheduleSettingsPanel({
                                 className="sch-slider"
                             />
 
-                            <button
+                            <Button variant="secondary"
                                 className="sch-btn-secondary"
                                 onClick={() => onDaysBeforeChange && onDaysBeforeChange(0)}
                             >
                                 {rt.reset}
-                            </button>
+                            </Button>
                         </div>
                     )}
                 </div>

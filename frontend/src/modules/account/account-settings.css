@@ -1,0 +1,111 @@
+.account-settings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    container-type: inline-size;
+}
+
+.account-settings__profile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-lg);
+    align-items: start;
+}
+
+.account-settings__avatar,
+.account-settings__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+}
+
+.account-settings__avatar {
+    align-items: flex-start;
+}
+
+.account-settings__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.account-settings__actions--end {
+    justify-content: flex-end;
+}
+
+.account-settings__password-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+}
+
+.account-settings .ui-input {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@container (max-width: 480px) {
+    .account-settings__profile,
+    .account-settings__password-pair {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .account-settings * { transition: none; }
+}
+
+.account-settings__avatar-frame {
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    box-sizing: content-box;
+    border: var(--border-width, 1px) solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-elevated);
+    color: var(--color-text-secondary);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.account-settings__avatar-frame > svg {
+    width: 48px;
+    height: 48px;
+}
+
+.account-settings__identifier {
+    display: grid;
+    gap: var(--space-xs);
+}
+
+.account-settings__username {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    min-height: var(--control-height);
+    padding: var(--space-xs) var(--space-sm);
+    box-sizing: border-box;
+    border: var(--border-width, 1px) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-elevated);
+    color: var(--color-text);
+}
+
+.account-settings__username code {
+    font-family: ui-monospace, Consolas, monospace;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.account-settings__readonly {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}

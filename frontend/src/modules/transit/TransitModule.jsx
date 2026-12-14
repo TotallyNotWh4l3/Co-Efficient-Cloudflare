@@ -1,3 +1,4 @@
+import Button from "../../common/ui/Button";
 // ===================================================
 // ファイル名: TransitModule.jsx
 // 作成日: 2026/09/30
@@ -113,9 +114,9 @@ export default function TransitModule({ module }) {
                 <AlertCircle className="icon-sm sch-error-text" />
                 <p className="sch-empty-title sch-error-text">{t.status.errorTitle}</p>
                 <p className="sch-empty-text">{error}</p>
-                <button className="sch-btn-secondary" onClick={reload}>
+                <Button variant="secondary" className="sch-btn-secondary" onClick={reload}>
                     {t.status.retry}
-                </button>
+                </Button>
             </div>
         );
     } else if (stops.length === 0) {

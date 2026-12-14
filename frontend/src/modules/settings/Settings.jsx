@@ -1,49 +1,36 @@
-// ===================================================
-// ファイル名: Settings.jsx
-// 作成日: 2026/08/27
-// 作成者: ゴンザガ　ウェイン
-// 概要: 設定コンポーネント
-// ===================================================
-
 import { useState } from "react";
-
-import "./settings.css";
-
+import { X } from "lucide-react";
+import Dialog from "../../common/ui/Dialog";
+import Button from "../../common/ui/Button";
 import { useLanguage } from "./useLanguage";
 import { SETTINGS_PAGES } from "../../shared/constants/interface/options";
 import { useAuth } from "../auth/useAuth";
 import { atLeast } from "../../shared/utils/roles";
-
 import SettingsSidebar from "./SettingsSidebar";
 import SettingsContent from "./SettingsContent";
-import { X } from "lucide-react";
+import "./settings.css";
 
-export default function Settings({ onClose, closing }) {
+// In-memory navigation only; permissions are checked again on every open.
+let lastPage;
+
+export default function Settings({ onClose }) {
     const { user } = useAuth();
-    const firstPage =
-        SETTINGS_PAGES.find((page) => !page.minRole || atLeast(user?.role, page.minRole)) ?? SETTINGS_PAGES[0];
-    const [currentPage, setCurrentPage] = useState(firstPage.id);
     const lang = useLanguage();
+    const visiblePages = SETTINGS_PAGES.filter((page) => !page.minRole || atLeast(user?.role, page.minRole));
+    const [selectedPage, setSelectedPage] = useState(() => lastPage ?? visiblePages[0]?.id);
+    const currentPage = visiblePages.some((page) => page.id === selectedPage)
+        ? selectedPage : visiblePages[0]?.id;
 
     return (
-        <div className={`settings ${closing ? "settings--closing" : ""}`}>
-            <button
-                className="settings__close-button"
-                type="button"
-                aria-label={lang.settings.close}
-                onClick={onClose}
-            >
-                <X />
-            </button>
-
-            <SettingsSidebar
-                currentPage={currentPage}
-                onPageChange={setCurrentPage}
-                role={user?.role}
-            />
-
-            {/* key: replay the entry animation and reset scroll on page change */}
-            <SettingsContent key={currentPage} currentPage={currentPage} />
-        </div>
+        <Dialog onClose={onClose} zIndex={1000} className="settings-modal" title={lang.settings.title}>
+            <Button variant="secondary" type="button" className="settings__close-button"
+                aria-label={lang.settings.close} onClick={onClose}>
+                <X aria-hidden="true" size={20} />
+            </Button>
+            <div className="settings">
+                <SettingsSidebar currentPage={currentPage} onPageChange={(id) => { lastPage = id; setSelectedPage(id); }} pages={visiblePages} />
+                <SettingsContent key={currentPage} currentPage={currentPage} />
+            </div>
+        </Dialog>
     );
 }

@@ -112,7 +112,7 @@
     font-size: var(--ui-text-md);
     font-weight: 800;
     background: var(--color-accent);
-    color: var(--color-text);
+    color: var(--color-on-accent);
     border: var(--hairline) solid var(--color-accent-border);
     border-radius: var(--ui-radius-sm);
     cursor: pointer;
@@ -120,9 +120,11 @@
 }
 .ann-btn-primary:hover {
     background: var(--color-accent-hover);
+    color: var(--color-on-accent-hover);
 }
 .ann-btn-primary:active {
     background: var(--color-accent-active);
+    color: var(--color-on-accent-active);
 }
 
 .ann-btn-primary:disabled {
@@ -891,7 +893,7 @@
     padding: var(--hairline) calc(0.4375 * var(--u));
     border-radius: var(--radius-full);
     background: var(--color-accent);
-    color: var(--color-text);
+    color: var(--color-on-accent);
     font-size: calc(0.5312 * var(--u));
     font-weight: 800;
     letter-spacing: 0.02em;
@@ -961,4 +963,17 @@
 .ann-search-toggle:hover {
     color: var(--color-text-accent);
     background: var(--color-element-hover);
+}
+
+/* Centered announcement form: the shared dialog owns scrolling. */
+.dialog.ann-form-dialog {
+    box-sizing: border-box;
+    width: min(640px, 94vw);
+}
+.ann-form-dialog__body {
+    padding: var(--space-md);
+}
+.ann-form-dialog .ann-form {
+    overflow: visible;
+    padding-right: 0;
 }

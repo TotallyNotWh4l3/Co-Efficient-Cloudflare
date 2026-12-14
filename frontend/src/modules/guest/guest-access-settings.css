@@ -7,8 +7,8 @@
 .guest-settings__form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    margin-top: 4px;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
 }
 
 /* ---- QR code: always black on white so cameras can read it in dark themes too ---- */
@@ -20,12 +20,6 @@
     border-radius: 8px;
     background: #fff;
     line-height: 0;
-}
-
-.guest-settings__warning {
-    margin: 8px 0;
-    color: var(--color-text-secondary);
-    font-size: 12px;
 }
 
 .guest-settings__actions {
@@ -66,12 +60,6 @@
     font-size: 12px;
 }
 
-.guest-settings__error {
-    color: var(--color-error);
-    font-size: 12px;
-    margin: -4px 0 0;
-}
-
 /* ---- session list ---- */
 
 .guest-settings__revoke-btn {
@@ -100,4 +88,42 @@
 .guest-settings__revoke-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
+}
+
+/* Compact management forms; columns follow the available panel width. */
+.guest-settings { container-type: inline-size; }
+.guest-settings__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+.guest-settings__form > * { min-width: 0; grid-column: 1 / -1; }
+.guest-settings__form > .settings__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-xs);
+    border-top: 0;
+    padding: 0;
+}
+.guest-settings__form > .settings__row > .ui-select { max-width: none; margin-top: 0; }
+.guest-settings__form > .settings__row > .ui-input { width: 100%; box-sizing: border-box; }
+.guest-settings__form > .ui-button { justify-self: end; }
+@container (min-width: 420px) {
+    .guest-settings__form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .guest-settings__form > .settings__row { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .guest-settings button { transition: none; }
+}
+
+.guest-settings__subs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-sm); min-width: 0; }
+.guest-settings__check { min-width: 0; overflow-wrap: anywhere; }
+.guest-settings__note { grid-column: 1 / -1; }
+
+.guest-settings__result { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); align-items: start; }
+.guest-settings__result-details { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
+.guest-settings__qr { justify-self: start; margin: 0; max-width: 100%; box-sizing: border-box; }
+.guest-settings__qr svg { max-width: 100%; height: auto; }
+.guest-settings__actions { flex-wrap: wrap; }
+@container (min-width: 520px) {
+    .guest-settings__result { grid-template-columns: auto minmax(0, 1fr); }
 }

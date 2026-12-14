@@ -1,3 +1,4 @@
+import TextInput from "../../common/ui/TextInput";
 // ===================================================
 // ファイル名: ThemePreview.jsx
 // 概要: テーマ編集のライブプレビュー コンポーネント
@@ -84,7 +85,7 @@ export default function ThemePreview({ colors, shadows }) {
                     </div>
 
                     <div className="theme-preview__controls">
-                        <input
+                        <TextInput
                             className="theme-preview__input"
                             readOnly
                             value={t.inputPlaceholder}

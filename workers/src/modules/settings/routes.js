@@ -7,7 +7,7 @@ import { DEFAULT_SETTINGS } from "../../../../shared/constants/defaults/defaultS
 
 // The frontend still reads and writes one settings object. It is split on the way in:
 //   preferences.language                  -> user_settings.language (per user)
-//   preferences.appearance.currentTheme   -> user_network_settings.theme_id (per user per network)
+//   preferences.appearance.currentTheme   -> user_settings.data (global preferred theme; currentTheme is resolved on read)
 //   preferences.locationId                -> user_network_settings.location_id (per user per network)
 //   everything else                       -> user_settings.data
 // and put back together on the way out.
@@ -30,6 +30,30 @@ async function builtInFor(db, table, id, networkId) {
     return found?.id ?? id;
 }
 
+const defaultTheme = DEFAULT_SETTINGS.preferences.appearance.currentTheme;
+
+function canonicalTheme(row) {
+    return row.built_in ? row.id.replace(/@\d+$/, "") : row.id;
+}
+
+async function preferredTheme(db, userId, data) {
+    const saved = data.preferences?.appearance?.preferredTheme;
+    if (typeof saved === "string" && saved) return saved;
+    // Legacy preferences: use the most recently updated surviving network selection.
+    const legacy = await db.prepare(`SELECT t.id, t.built_in FROM user_network_settings s
+        JOIN themes t ON t.id = s.theme_id WHERE s.user_id = ?
+        ORDER BY s.updated_at DESC, s.network_id ASC LIMIT 1`).bind(userId).first();
+    return legacy ? canonicalTheme(legacy) : defaultTheme;
+}
+
+async function visibleTheme(db, user, access, id) {
+    const where = await visibleWhere(db, user, access);
+    return db.prepare(`SELECT id, built_in FROM themes WHERE
+        (id = ? OR (built_in = 1 AND id = ? || '@' || network_id)) AND ${where.sql}
+        ORDER BY network_id = ? DESC LIMIT 1`)
+        .bind(id, id, ...where.binds, access.networkId).first();
+}
+
 const settings = new Hono();
 settings.use(authenticate);
 
@@ -50,16 +74,14 @@ settings.get("/", async (c) => {
     const data = row ? JSON.parse(row.data) : structuredClone(DEFAULT_SETTINGS);
     const preferences = { ...data.preferences, language: row?.language ?? data.preferences.language };
     if (perNetwork?.location_id) preferences.locationId = perNetwork.location_id;
-    if (perNetwork?.theme_id) {
-        preferences.appearance = { ...preferences.appearance, currentTheme: perNetwork.theme_id };
-    }
     if (!perNetwork?.location_id && preferences.locationId) {
         preferences.locationId = await builtInFor(c.env.DB, "locations", preferences.locationId, networkId);
     }
-    if (!perNetwork?.theme_id && preferences.appearance?.currentTheme) {
-        const currentTheme = await builtInFor(c.env.DB, "themes", preferences.appearance.currentTheme, networkId);
-        preferences.appearance = { ...preferences.appearance, currentTheme };
-    }
+    const preferred = await preferredTheme(c.env.DB, user.id, data);
+    const effective = await visibleTheme(c.env.DB, user, c.get("access"), preferred)
+        ?? await visibleTheme(c.env.DB, user, c.get("access"), defaultTheme);
+    preferences.appearance = { ...preferences.appearance, preferredTheme: preferred,
+        currentTheme: effective?.id ?? defaultTheme };
     return c.json({ ...data, preferences });
 });
 
@@ -82,15 +104,25 @@ settings.put("/", requireRole("user"), async (c) => {
 
     const preferences = { ...body.preferences };
     const language = preferences.language;
-    const themeId = preferences.appearance?.currentTheme ?? null;
-    const locationId = preferences.locationId ?? null;
+    const existing = await c.env.DB.prepare("SELECT data FROM user_settings WHERE user_id = ?")
+        .bind(user.id).first();
+    const previous = await preferredTheme(c.env.DB, user.id, existing ? JSON.parse(existing.data) : {});
+    const requested = preferences.appearance?.preferredTheme;
+    let preferred = previous;
+    if (requested !== undefined && requested !== previous) {
+        if (typeof requested !== "string" || !requested) return c.json({ message: "Invalid theme." }, 400);
+        const found = await visibleTheme(c.env.DB, user, c.get("access"), requested);
+        if (!found) return c.json({ message: "Unknown theme." }, 400);
+        preferred = canonicalTheme(found);
+    }
+    const locationId = preferences.locationId ? await builtInFor(c.env.DB, "locations", preferences.locationId, networkId) : null;
 
     if (language !== undefined && !LANGUAGES.includes(language)) {
         return c.json({ message: "Unsupported language." }, 400);
     }
 
     // The chosen theme and location must be ones this user can actually see in this network.
-    for (const [table, id] of [["themes", themeId], ["locations", locationId]]) {
+    for (const [table, id] of [["locations", locationId]]) {
         if (id === null) continue;
         const where = await visibleWhere(c.env.DB, user, c.get("access"));
         const found = await c.env.DB.prepare(`SELECT 1 FROM ${table} WHERE id = ? AND ${where.sql}`)
@@ -101,10 +133,8 @@ settings.put("/", requireRole("user"), async (c) => {
 
     delete preferences.language;
     delete preferences.locationId;
-    if (preferences.appearance) {
-        preferences.appearance = { ...preferences.appearance };
-        delete preferences.appearance.currentTheme;
-    }
+    preferences.appearance = { ...preferences.appearance, preferredTheme: preferred };
+    delete preferences.appearance.currentTheme;
     const data = JSON.stringify({ ...body, preferences });
     const stamp = now();
 
@@ -115,14 +145,14 @@ settings.put("/", requireRole("user"), async (c) => {
                  language = COALESCE(?2, language), data = ?3, updated_at = ?4`,
         ).bind(user.id, language ?? null, data, stamp),
     ];
-    if (themeId || locationId) {
+    if (locationId) {
         statements.push(
             c.env.DB.prepare(
-                `INSERT INTO user_network_settings (user_id, network_id, theme_id, location_id, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5)
+                `INSERT INTO user_network_settings (user_id, network_id, location_id, updated_at)
+                 VALUES (?1, ?2, ?3, ?4)
                  ON CONFLICT(user_id, network_id) DO UPDATE SET
-                     theme_id = COALESCE(?3, theme_id), location_id = COALESCE(?4, location_id), updated_at = ?5`,
-            ).bind(user.id, networkId, themeId, locationId, stamp),
+                     location_id = COALESCE(?3, location_id), updated_at = ?4`,
+            ).bind(user.id, networkId, locationId, stamp),
         );
     }
     await c.env.DB.batch(statements);

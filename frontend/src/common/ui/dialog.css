@@ -1,0 +1,69 @@
+.dialog__overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    animation: dialogFadeIn var(--motion-base) var(--motion-ease);
+}
+
+.dialog__positioner {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dialog {
+    width: min(560px, 90vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+    border: var(--border-width-strong) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    animation: dialogPop var(--motion-base) var(--motion-ease);
+}
+
+.dialog__unsaved {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--color-surface);
+    border-top: var(--border-width-strong) solid var(--color-accent);
+}
+
+/* Narrow variant for confirmations. */
+.dialog--narrow {
+    width: min(420px, 90vw);
+}
+
+/* Wider variant for side-by-side content (theme editor). */
+.dialog--wide {
+    width: min(960px, 95vw);
+}
+
+@keyframes dialogFadeIn {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes dialogPop {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dialog,
+    .dialog__overlay {
+        animation: none;
+    }
+}

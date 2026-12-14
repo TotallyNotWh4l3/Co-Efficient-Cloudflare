@@ -17,6 +17,8 @@ import { useLanguage } from "../settings/useLanguage";
 import geocodingService from "../geocoding/geocodingService";
 
 import Settings from "../settings/components/SettingsComponents";
+import Button from "../../common/ui/Button";
+import TextInput from "../../common/ui/TextInput";
 
 export default function LocationDialog({ initialLocation = null, onClose, onSave }) {
     const { requestCurrentLocation } = useLocation();
@@ -210,23 +212,23 @@ export default function LocationDialog({ initialLocation = null, onClose, onSave
 
             <Settings.Section className="location-dialog__section">
                 <Settings.Row className="location-dialog__mode">
-                    <Settings.Button
+                    <Button
                         variant={mode === "search" ? "primary" : "secondary"}
                         className="location-dialog__mode-button"
                         onClick={() => setMode("search")}
                     >
                         <Search size={16} />
                         {copy?.mode?.search}
-                    </Settings.Button>
+                    </Button>
 
-                    <Settings.Button
+                    <Button
                         variant={mode === "coordinates" ? "primary" : "secondary"}
                         className="location-dialog__mode-button"
                         onClick={() => setMode("coordinates")}
                     >
                         <MapPin size={16} />
                         {copy?.mode?.coordinates}
-                    </Settings.Button>
+                    </Button>
                 </Settings.Row>
             </Settings.Section>
 
@@ -248,7 +250,7 @@ export default function LocationDialog({ initialLocation = null, onClose, onSave
                         </Settings.RowContent>
                     </Settings.Row>
 
-                    <Settings.TextInput
+                    <TextInput
                         className="location-dialog__input"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -256,13 +258,13 @@ export default function LocationDialog({ initialLocation = null, onClose, onSave
                         placeholder={copy?.search?.placeholder}
                     />
 
-                    <Settings.Button
+                    <Button
                         className="location-dialog__search-button"
                         onClick={handleSearch}
                         disabled={searching || !searchQuery.trim()}
                     >
                         {searching ? copy?.search?.searching : copy?.search?.button}
-                    </Settings.Button>
+                    </Button>
 
                     {searchError && (
                         <Settings.Description className="location-dialog__error">
@@ -310,7 +312,7 @@ export default function LocationDialog({ initialLocation = null, onClose, onSave
                             </Settings.RowContent>
                         </Settings.Row>
 
-                        <Settings.TextInput
+                        <TextInput
                             className="location-dialog__input"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
@@ -325,7 +327,7 @@ export default function LocationDialog({ initialLocation = null, onClose, onSave
                             </Settings.RowContent>
                         </Settings.Row>
 
-                        <Settings.TextInput
+                        <TextInput
                             className="location-dialog__input"
                             value={latitude}
                             onChange={(e) => setLatitude(e.target.value)}
@@ -345,7 +347,7 @@ export default function LocationDialog({ initialLocation = null, onClose, onSave
                             </Settings.RowContent>
                         </Settings.Row>
 
-                        <Settings.TextInput
+                        <TextInput
                             className="location-dialog__input"
                             value={longitude}
                             onChange={(e) => setLongitude(e.target.value)}
@@ -358,7 +360,7 @@ export default function LocationDialog({ initialLocation = null, onClose, onSave
                         )}
                     </Settings.Section>
 
-                    <Settings.Button
+                    <Button
                         className="location-dialog__gps-button"
                         variant="secondary"
                         onClick={handleUseCurrentLocation}
@@ -367,7 +369,7 @@ export default function LocationDialog({ initialLocation = null, onClose, onSave
                         <MapPin size={16} />
 
                         {loadingGps ? copy?.gps?.locating : copy?.gps?.button}
-                    </Settings.Button>
+                    </Button>
                 </>
             )}
 
@@ -380,21 +382,21 @@ export default function LocationDialog({ initialLocation = null, onClose, onSave
             )}
 
             <div className="location-dialog__footer">
-                <Settings.Button
+                <Button
                     className="location-dialog__cancel"
                     variant="secondary"
                     onClick={onClose}
                 >
                     {copy?.footer?.cancel}
-                </Settings.Button>
+                </Button>
 
-                <Settings.Button
+                <Button
                     className="location-dialog__save"
                     onClick={handleSave}
                     disabled={!isValid || saving}
                 >
                     {saving ? copy?.footer?.saving : copy?.footer?.save}
-                </Settings.Button>
+                </Button>
             </div>
         </div>
     );

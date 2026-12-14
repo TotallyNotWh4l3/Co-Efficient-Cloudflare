@@ -5,7 +5,7 @@
 //       値は表示単位で入力し、保存時に SI 系へ戻す。
 // ===================================================
 
-import Checkbox from "../../../common/Checkbox/Checkbox";
+import Checkbox from "../../../common/ui/Checkbox";
 import { X, Plus, Trash2 } from "lucide-react";
 
 import { ALERT_METRICS } from "../utils/alerts";
@@ -53,7 +53,7 @@ export default function AlertPanel({ rules, setRules, units, T, onClose }) {
                         <li key={rule.id} className={rule.on ? "" : "is-off"}>
                             <Checkbox
                                 checked={rule.on}
-                                onChange={(e) => patch(rule.id, { on: e.target.checked })}
+                                onCheckedChange={(on) => patch(rule.id, { on })}
                                 aria-label={T.enabled}
                             />
                             <select

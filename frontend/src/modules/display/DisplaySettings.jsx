@@ -1,3 +1,4 @@
+import Checkbox from "../../common/ui/Checkbox";
 // ===================================================
 // ファイル名: DisplaySettings.jsx
 // 概要: ディスプレイ設定ページ (設定 > ディスプレイ)。Moderator 以上。
@@ -16,6 +17,10 @@ import { useAuth } from "../auth/useAuth";
 import { useLanguage } from "../settings/useLanguage";
 
 import Settings from "../settings/components/SettingsComponents";
+import Button from "../../common/ui/Button";
+import TextInput from "../../common/ui/TextInput";
+import Notice from "../../common/ui/Notice";
+import Tooltip from "../../common/ui/Tooltip";
 
 const cleanCode = (value) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
@@ -170,7 +175,7 @@ export default function DisplaySettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{form.code}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             value={code}
                             maxLength={9}
                             autoComplete="off"
@@ -183,7 +188,7 @@ export default function DisplaySettings() {
                         <Settings.RowContent>
                             <Settings.RowLabel>{form.name}</Settings.RowLabel>
                         </Settings.RowContent>
-                        <Settings.TextInput
+                        <TextInput
                             value={name}
                             maxLength={100}
                             onChange={(e) => setName(e.target.value)}
@@ -195,37 +200,23 @@ export default function DisplaySettings() {
                         <fieldset className="display-settings__subs">
                             <legend className="display-settings__legend">{form.subNetworks}</legend>
                             {subNetworkOptions.map((n) => (
-                                <label key={n.id} className="display-settings__check">
-                                    <input
-                                        type="checkbox"
-                                        checked={chosenSubs.includes(n.id)}
-                                        onChange={() => toggleSub(n.id)}
-                                    />
-                                    {n.name}
-                                </label>
+                                <Checkbox key={n.id} className="display-settings__check" checked={chosenSubs.includes(n.id)} onCheckedChange={() => toggleSub(n.id)} label={n.name} />
                             ))}
                         </fieldset>
                     )}
 
-                    <label className="display-settings__check">
-                        <input
-                            type="checkbox"
-                            checked={useMyLayout}
-                            onChange={(e) => setUseMyLayout(e.target.checked)}
-                        />
-                        {form.useLayout}
-                    </label>
+                    <Checkbox className="display-settings__check" checked={useMyLayout} onCheckedChange={setUseMyLayout} label={form.useLayout} />
 
-                    {formError && <p className="display-settings__error">{formError}</p>}
+                    {formError && <Notice tone="error">{formError}</Notice>}
                     {pairedName && (
                         <p className="display-settings__note">
                             {(form.success ?? "").replace("{name}", pairedName)}
                         </p>
                     )}
 
-                    <Settings.Button type="submit" disabled={submitting}>
+                    <Button type="submit" disabled={submitting}>
                         {submitting ? form.submitting : form.submit}
-                    </Settings.Button>
+                    </Button>
                 </form>
             </Settings.Section>
 
@@ -249,40 +240,44 @@ export default function DisplaySettings() {
                             </Settings.RowContent>
 
                             <div className="display-settings__actions">
-                                <button
-                                    className="display-settings__icon-btn"
-                                    onClick={() => handleRename(s)}
-                                    title={list.rename}
-                                    aria-label={list.rename}
-                                >
-                                    <Pencil size={16} />
-                                </button>
-                                <button
-                                    className="display-settings__icon-btn"
-                                    onClick={() => change(s.id, { layout: "mine" })}
-                                    title={list.useMyLayout}
-                                    aria-label={list.useMyLayout}
-                                >
-                                    <LayoutDashboard size={16} />
-                                </button>
-                                {s.hasLayout && (
+                                <Tooltip label={list.rename}>
                                     <button
                                         className="display-settings__icon-btn"
-                                        onClick={() => change(s.id, { layout: null })}
-                                        title={list.useDefaultLayout}
-                                        aria-label={list.useDefaultLayout}
+                                        onClick={() => handleRename(s)}
+                                        aria-label={list.rename}
                                     >
-                                        <RotateCcw size={16} />
+                                        <Pencil size={16} />
                                     </button>
+                                </Tooltip>
+                                <Tooltip label={list.useMyLayout}>
+                                    <button
+                                        className="display-settings__icon-btn"
+                                        onClick={() => change(s.id, { layout: "mine" })}
+                                        aria-label={list.useMyLayout}
+                                    >
+                                        <LayoutDashboard size={16} />
+                                    </button>
+                                </Tooltip>
+                                {s.hasLayout && (
+                                    <Tooltip label={list.useDefaultLayout}>
+                                        <button
+                                            className="display-settings__icon-btn"
+                                            onClick={() => change(s.id, { layout: null })}
+                                            aria-label={list.useDefaultLayout}
+                                        >
+                                            <RotateCcw size={16} />
+                                        </button>
+                                    </Tooltip>
                                 )}
-                                <button
-                                    className="display-settings__icon-btn display-settings__icon-btn--danger"
-                                    onClick={() => handleRevoke(s)}
-                                    title={list.revoke}
-                                    aria-label={list.revoke}
-                                >
-                                    <Trash2 size={16} />
-                                </button>
+                                <Tooltip label={list.revoke}>
+                                    <button
+                                        className="display-settings__icon-btn display-settings__icon-btn--danger"
+                                        onClick={() => handleRevoke(s)}
+                                        aria-label={list.revoke}
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </Tooltip>
                             </div>
                         </Settings.Row>
                     ))

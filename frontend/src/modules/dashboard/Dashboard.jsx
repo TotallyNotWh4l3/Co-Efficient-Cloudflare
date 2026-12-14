@@ -24,19 +24,11 @@ import { useLocation } from "../locations/useLocation";
 export default function Dashboard() {
     const { user } = useAuth();
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-    const [isSettingsClosing, setIsSettingsClosing] = useState(false);
     const [activeSection, setActiveSection] = useState("dashboard");
 
     const sidebar = useSidebar(user);
 
-    const closeSettings = () => {
-        setIsSettingsClosing(true);
-
-        setTimeout(() => {
-            setIsSettingsOpen(false);
-            setIsSettingsClosing(false);
-        }, 180);
-    };
+    const closeSettings = () => setIsSettingsOpen(false);
 
     const { requestCurrentLocation } = useLocation();
 
@@ -87,18 +79,7 @@ export default function Dashboard() {
                 )}
             </div>
 
-            {isSettingsOpen && (
-                <>
-                    <div
-                        className={`dashboard__overlay ${
-                            isSettingsClosing ? "dashboard__overlay--closing" : ""
-                        }`}
-                        onClick={closeSettings}
-                    />
-
-                    <Settings onClose={closeSettings} closing={isSettingsClosing} />
-                </>
-            )}
+            {isSettingsOpen && <Settings onClose={closeSettings} />}
         </div>
     );
 }

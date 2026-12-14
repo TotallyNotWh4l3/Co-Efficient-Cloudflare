@@ -14,6 +14,7 @@ import Settings from "./SettingsComponents";
 import ModuleSpecificSettings from "./ModuleSpecificSettings";
 import { useDashboard } from "../../dashboard/useDashboard";
 import { useLanguage } from "../useLanguage";
+import Button from "../../../common/ui/Button";
 
 export default function ModuleSettingsDialog({ moduleId, title, onMove, onClose }) {
     const { dashboard } = useDashboard();
@@ -44,7 +45,7 @@ export default function ModuleSettingsDialog({ moduleId, title, onMove, onClose 
 
             <Settings.Row>
                 {onMove && (
-                    <Settings.Button
+                    <Button
                         variant="secondary"
                         onClick={() => {
                             onMove();
@@ -52,11 +53,11 @@ export default function ModuleSettingsDialog({ moduleId, title, onMove, onClose 
                         }}
                     >
                         {copy.move}
-                    </Settings.Button>
+                    </Button>
                 )}
-                <Settings.Button variant="primary" onClick={onClose}>
+                <Button variant="primary" onClick={onClose}>
                     {copy.done}
-                </Settings.Button>
+                </Button>
             </Settings.Row>
         </div>
     );

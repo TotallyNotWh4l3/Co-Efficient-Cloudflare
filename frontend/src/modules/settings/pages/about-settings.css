@@ -1,3 +1,20 @@
-.about-settings {
-    /* padding: 1.5rem; */
+.about-settings__stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-sm);
+}
+.about-settings__stack > .settings__row {
+    box-sizing: border-box;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-sm);
+}
+.about-settings__reset {
+    align-self: flex-end;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+@media (prefers-reduced-motion: reduce) {
+    .about-settings__reset { transition: none; }
 }

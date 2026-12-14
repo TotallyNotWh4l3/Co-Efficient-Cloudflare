@@ -7,8 +7,8 @@
 .display-settings__form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    margin-top: 4px;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
 }
 
 .display-settings__subs {
@@ -39,12 +39,6 @@
 .display-settings__note {
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: 12px;
-}
-
-.display-settings__error {
-    margin: -4px 0 0;
-    color: var(--color-error);
     font-size: 12px;
 }
 
@@ -85,3 +79,32 @@
     background: var(--color-error-bg);
     border-color: var(--color-error);
 }
+
+/* Compact management forms; columns follow the available panel width. */
+.display-settings { container-type: inline-size; }
+.display-settings__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+.display-settings__form > * { min-width: 0; grid-column: 1 / -1; }
+.display-settings__form > .settings__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-xs);
+    border-top: 0;
+    padding: 0;
+}
+.display-settings__form > .settings__row > .ui-select { max-width: none; margin-top: 0; }
+.display-settings__form > .settings__row > .ui-input { width: 100%; box-sizing: border-box; }
+.display-settings__form > .ui-button { justify-self: end; }
+@container (min-width: 420px) {
+    .display-settings__form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .display-settings__form > .settings__row { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .display-settings button { transition: none; }
+}
+
+.display-settings__subs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-sm); min-width: 0; }
+.display-settings__check { min-width: 0; overflow-wrap: anywhere; }
+.display-settings__note { grid-column: 1 / -1; }

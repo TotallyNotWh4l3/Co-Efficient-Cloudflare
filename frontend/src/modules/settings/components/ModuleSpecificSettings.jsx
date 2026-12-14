@@ -1,3 +1,4 @@
+import Select from "../../../common/ui/Select";
 // ===================================================
 // ファイル名: ModuleSpecificSettings.jsx
 // 概要: 1つのモジュール固有の設定フォーム。モジュール配置プレビューで
@@ -5,7 +6,7 @@
 //       値は module.settings に保存され、モジュール本体はそこから読み取る。
 // ===================================================
 
-import Checkbox from "../../../common/Checkbox/Checkbox";
+import Checkbox from "../../../common/ui/Checkbox";
 import "./module-specific-settings.css";
 
 import { useEffect, useState } from "react";
@@ -55,7 +56,7 @@ function Toggle({ label, checked, onChange }) {
             className="mss__toggle"
             label={label}
             checked={checked}
-            onChange={(e) => onChange(e.target.checked)}
+            onCheckedChange={onChange}
         />
     );
 }
@@ -125,17 +126,7 @@ function WeatherForm({ module, copy }) {
     return (
         <>
             <Group label={copy.location}>
-                <select
-                    className="mss__select"
-                    value={location}
-                    onChange={(e) => updateModuleSettings(module.id, "location", e.target.value)}
-                >
-                    {locationOptions.map((loc) => (
-                        <option key={loc.id} value={loc.id}>
-                            {loc.label}
-                        </option>
-                    ))}
-                </select>
+                <Select className="mss__select" label={copy.location} value={location} options={locationOptions} onValueChange={(value) => updateModuleSettings(module.id, "location", value)} />
             </Group>
 
             <Group label={t.layout.title}>
@@ -285,18 +276,7 @@ function TransitForm({ module, copy }) {
                 {!isLoading && stops.length === 0 ? (
                     <p className="mss__hint">{t.noStops}</p>
                 ) : (
-                    <select
-                        className="mss__select"
-                        value={stopId ?? ""}
-                        onChange={(e) => updateModuleSettings(module.id, "stopId", e.target.value)}
-                    >
-                        {!stopId && <option value="">{t.selectStop}</option>}
-                        {stops.map((st) => (
-                            <option key={st.id} value={st.id}>
-                                {st.name}
-                            </option>
-                        ))}
-                    </select>
+                    <Select className="mss__select" label={copy.station} value={stopId ?? ""} options={[{ id: "", label: t.selectStop }, ...stops.map((st) => ({ id: st.id, label: st.name }))]} onValueChange={(value) => updateModuleSettings(module.id, "stopId", value)} />
                 )}
             </Group>
 
