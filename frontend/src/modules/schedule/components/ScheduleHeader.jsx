@@ -1,3 +1,4 @@
+import Button from "../../../common/ui/Button";
 // ===================================================
 // ファイル名: ScheduleHeader.jsx
 // 作成日: 2026/08/27
@@ -36,10 +37,10 @@ export default function ScheduleHeader({
                     </Tooltip>
                 )}
                 {onAdd && (
-                    <button className="sch-btn-primary" onClick={onAdd}>
+                    <Button variant="primary" className="sch-btn-primary" onClick={onAdd}>
                         <Plus className="icon-xs" />
                         <span>{t.addEvent}</span>
-                    </button>
+                    </Button>
                 )}
             </div>
         </div>

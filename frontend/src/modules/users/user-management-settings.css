@@ -9,8 +9,8 @@
 .user-mgmt-settings__form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    margin-top: 4px;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
 }
 
 /* ---- user list row ---- */
@@ -100,3 +100,34 @@
     flex-direction: column;
     gap: 6px;
 }
+
+/* Compact management forms; columns follow the available panel width. */
+.user-mgmt-settings { container-type: inline-size; }
+.user-mgmt-settings__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+.user-mgmt-settings__form > * { min-width: 0; grid-column: 1 / -1; }
+.user-mgmt-settings__form > .settings__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-xs);
+    border-top: 0;
+    padding: 0;
+}
+.user-mgmt-settings__form > .settings__row > .ui-select { max-width: none; margin-top: 0; }
+.user-mgmt-settings__form > .settings__row > .ui-input { width: 100%; box-sizing: border-box; }
+.user-mgmt-settings__form > .ui-button { justify-self: end; }
+@container (min-width: 560px) {
+    .user-mgmt-settings__form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .user-mgmt-settings__form > .settings__row { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .user-mgmt-settings button { transition: none; }
+}
+
+.user-mgmt-settings__checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-sm); }
+.user-mgmt-settings__checks > .settings__row-label { grid-column: 1 / -1; }
+.user-mgmt-settings__check { min-width: 0; overflow-wrap: anywhere; }
+.user-mgmt-settings__generated { overflow-wrap: anywhere; }
+.user-mgmt-settings__generated > .ui-button { align-self: flex-start; }

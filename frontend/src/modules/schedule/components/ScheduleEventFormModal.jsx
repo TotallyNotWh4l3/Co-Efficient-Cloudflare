@@ -1,3 +1,7 @@
+import Button from "../../../common/ui/Button";
+import FormField from "../../../common/ui/FormField";
+import TextArea from "../../../common/ui/TextArea";
+import TextInput from "../../../common/ui/TextInput";
 // ===================================================
 // ファイル名: ScheduleEventFormModal.jsx
 // 作成日: 2026/08/27
@@ -5,7 +9,7 @@
 // 概要: スケジュールイベントフォームモーダル コンポーネント
 // ===================================================
 
-import AnimatedLayer from "../../../common/AnimatedLayer/AnimatedLayer";
+import Dialog from "../../../common/ui/Dialog";
 import { useState } from "react";
 import { X, Trash2, Clock, Plus } from "lucide-react";
 import { useLanguage } from "../../settings/useLanguage";
@@ -84,21 +88,11 @@ export default function ScheduleEventFormModal({
     };
 
     return (
-        <AnimatedLayer className="sch-overlay" onClick={onClose}>
-            <div className="sch-overlay-panel" onClick={(e) => e.stopPropagation()}>
-                <div className="sch-overlay-header">
-                    <span className="sch-overlay-title">
-                        {mode === "edit" ? t.titleEdit : t.titleAdd}
-                    </span>
-                    <button className="sch-icon-btn" onClick={onClose}>
-                        <X className="icon-xs" />
-                    </button>
-                </div>
-
+        <Dialog className="sch-form-dialog" onClose={onClose} busy={submitting} guardEdits title={mode === "edit" ? t.titleEdit : t.titleAdd}>
+            <div className="sch-form-dialog__body">
                 <form className="sch-form" onSubmit={handleSubmit}>
-                    <div>
-                        <label className="sch-label">{t.titleField}</label>
-                        <input
+                    <FormField label={t.titleField} required>
+                        <TextInput
                             className="sch-input"
                             type="text"
                             required
@@ -106,18 +100,17 @@ export default function ScheduleEventFormModal({
                             onChange={(e) => setForm({ ...form, title: e.target.value })}
                             placeholder={t.titlePlaceholder}
                         />
-                    </div>
+                    </FormField>
 
-                    <div>
-                        <label className="sch-label">{t.subtitleField}</label>
-                        <input
+                    <FormField label={t.subtitleField}>
+                        <TextInput
                             className="sch-input"
                             type="text"
                             value={form.subtitle}
                             onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
                             placeholder={t.subtitlePlaceholder}
                         />
-                    </div>
+                    </FormField>
 
                     <div>
                         <label className="sch-label">{t.startField}</label>
@@ -159,18 +152,18 @@ export default function ScheduleEventFormModal({
                             onToggle={toggleTag}
                         />
                         {onCreateTag && !newTag && (
-                            <button
+                            <Button variant="secondary"
                                 type="button"
                                 className="sch-btn-secondary sch-new-tag-btn"
                                 onClick={() => setNewTag({ name: "", color: "#3b82f6" })}
                             >
                                 <Plus className="icon-xs" />
                                 <span>{t.createTag}</span>
-                            </button>
+                            </Button>
                         )}
                         {newTag && (
                             <div className="sch-new-tag">
-                                <input
+                                <TextInput
                                     className="sch-input"
                                     autoFocus
                                     value={newTag.name}
@@ -188,9 +181,9 @@ export default function ScheduleEventFormModal({
                                     value={newTag.color}
                                     onChange={(e) => setNewTag({ ...newTag, color: e.target.value })}
                                 />
-                                <button type="button" className="sch-btn-primary" onClick={createTag}>
+                                <Button variant="primary" type="button" className="sch-btn-primary" onClick={createTag}>
                                     {lang.modules.schedule.tagManager.add}
-                                </button>
+                                </Button>
                                 <button
                                     type="button"
                                     className="sch-icon-btn"
@@ -206,16 +199,15 @@ export default function ScheduleEventFormModal({
                         )}
                     </div>
 
-                    <div>
-                        <label className="sch-label">{t.descriptionField}</label>
-                        <textarea
+                    <FormField label={t.descriptionField}>
+                        <TextArea
                             className="sch-textarea"
                             rows={3}
                             value={form.description}
                             onChange={(e) => setForm({ ...form, description: e.target.value })}
                             placeholder={t.descriptionPlaceholder}
                         />
-                    </div>
+                    </FormField>
 
                     {mode === "edit" && authorName && (
                         <p className="sch-meta-line">
@@ -225,7 +217,7 @@ export default function ScheduleEventFormModal({
 
                     <div className="sch-form-actions">
                         {mode === "edit" && onDelete ? (
-                            <button
+                            <Button variant="danger"
                                 type="button"
                                 className="sch-btn-danger"
                                 onClick={handleDelete}
@@ -233,21 +225,21 @@ export default function ScheduleEventFormModal({
                             >
                                 <Trash2 className="icon-xs" />
                                 <span>{t.delete}</span>
-                            </button>
+                            </Button>
                         ) : (
                             <div />
                         )}
                         <div className="sch-form-actions-right">
-                            <button type="button" className="sch-btn-secondary" onClick={onClose}>
+                            <Button variant="secondary" type="button" className="sch-btn-secondary" disabled={submitting} onClick={onClose}>
                                 {t.cancel}
-                            </button>
-                            <button type="submit" className="sch-btn-primary" disabled={submitting || !isEndValid}>
+                            </Button>
+                            <Button variant="primary" type="submit" className="sch-btn-primary" disabled={submitting || !isEndValid}>
                                 {mode === "edit" ? t.saveChanges : t.addEvent}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </form>
             </div>
-        </AnimatedLayer>
+        </Dialog>
     );
 }

@@ -1,3 +1,4 @@
+import Checkbox from "../../common/ui/Checkbox";
 // ===================================================
 // ファイル名: DisplaySettings.jsx
 // 概要: ディスプレイ設定ページ (設定 > ディスプレイ)。Moderator 以上。
@@ -199,26 +200,12 @@ export default function DisplaySettings() {
                         <fieldset className="display-settings__subs">
                             <legend className="display-settings__legend">{form.subNetworks}</legend>
                             {subNetworkOptions.map((n) => (
-                                <label key={n.id} className="display-settings__check">
-                                    <input
-                                        type="checkbox"
-                                        checked={chosenSubs.includes(n.id)}
-                                        onChange={() => toggleSub(n.id)}
-                                    />
-                                    {n.name}
-                                </label>
+                                <Checkbox key={n.id} className="display-settings__check" checked={chosenSubs.includes(n.id)} onCheckedChange={() => toggleSub(n.id)} label={n.name} />
                             ))}
                         </fieldset>
                     )}
 
-                    <label className="display-settings__check">
-                        <input
-                            type="checkbox"
-                            checked={useMyLayout}
-                            onChange={(e) => setUseMyLayout(e.target.checked)}
-                        />
-                        {form.useLayout}
-                    </label>
+                    <Checkbox className="display-settings__check" checked={useMyLayout} onCheckedChange={setUseMyLayout} label={form.useLayout} />
 
                     {formError && <Notice tone="error">{formError}</Notice>}
                     {pairedName && (

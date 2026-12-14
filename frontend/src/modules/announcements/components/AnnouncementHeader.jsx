@@ -1,3 +1,4 @@
+import Button from "../../../common/ui/Button";
 
 // ===================================================
 // ファイル名: AnnouncementHeader.jsx
@@ -40,10 +41,10 @@ export default function AnnouncementHeader({
 
             <div className="ann-header-actions">
                 {currentUser ? (
-                    <button className="ann-btn-primary" onClick={onCreate}>
+                    <Button variant="primary" className="ann-btn-primary" onClick={onCreate}>
                         <Plus className="icon-xs" />
                         <span>{t.create}</span>
-                    </button>
+                    </Button>
                 ) : (
                     <div className="ann-viewer-badge">
                         <Lock className="icon-xxs" />

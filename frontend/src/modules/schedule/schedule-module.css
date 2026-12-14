@@ -102,7 +102,7 @@
     font-size: calc(0.6875 * var(--u));
     font-weight: 800;
     background: var(--color-accent);
-    color: var(--color-text);
+    color: var(--color-on-accent);
     border: var(--hairline) solid var(--color-accent-border);
     border-radius: calc(0.375 * var(--u));
     cursor: pointer;
@@ -112,10 +112,12 @@
 }
 .sch-btn-primary:hover {
     background: var(--color-accent-hover);
+    color: var(--color-on-accent-hover);
     box-shadow: var(--shadow-sm);
 }
 .sch-btn-primary:active {
     background: var(--color-accent-active);
+    color: var(--color-on-accent-active);
 }
 .sch-btn-primary:disabled {
     opacity: 0.5;
@@ -302,7 +304,7 @@
 }
 .sch-day-number-today {
     background: var(--color-accent);
-    color: var(--color-text);
+    color: var(--color-on-accent);
 }
 
 /* National holidays. Themes can override --color-holiday; it defaults to the
@@ -1284,4 +1286,25 @@
 .sch-new-tag .sch-input {
     flex: 1;
     min-width: 0;
+}
+
+.sch-drawer-body {
+    padding: var(--space-md);
+}
+
+/* Centered event form. */
+.dialog.sch-form-dialog {
+    box-sizing: border-box;
+    width: min(640px, 94vw);
+}
+.sch-form-dialog__body {
+    padding: var(--space-md);
+}
+.sch-form-dialog .sch-form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 480px) {
+    .sch-form-dialog .sch-form-row {
+        grid-template-columns: 1fr;
+    }
 }

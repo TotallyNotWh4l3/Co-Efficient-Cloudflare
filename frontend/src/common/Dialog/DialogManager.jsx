@@ -89,7 +89,7 @@ export default function DialogManager() {
                                     await deleteTheme(id);
 
                                     if (wasActive) {
-                                        applyTheme("dark-default");
+                                        applyTheme("aluminium");
                                     }
 
                                     closeDialog(dialog.id);

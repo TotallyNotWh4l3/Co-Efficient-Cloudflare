@@ -1,3 +1,4 @@
+import ListFilter, { useListFilter } from "../../common/ui/ListFilter";
 
 // ===================================================
 // ファイル名: UserManagementSettings.jsx
@@ -52,6 +53,8 @@ export default function UserManagementSettings() {
     const [formError, setFormError] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [passwordDialogUser, setPasswordDialogUser] = useState(null);
+
+    const userFilter = useListFilter(users, { options: ALL_ROLE_OPTIONS });
 
     const handleCreate = async (e) => {
         e.preventDefault();
@@ -165,6 +168,7 @@ export default function UserManagementSettings() {
 
             <Settings.Section>
                 <Settings.SectionTitle>{copy.allUsers?.title}</Settings.SectionTitle>
+                <ListFilter state={userFilter} />
 
                 {isLoading ? (
                     <Settings.Description>
@@ -173,7 +177,7 @@ export default function UserManagementSettings() {
                 ) : error ? (
                     <Settings.Description>{error}</Settings.Description>
                 ) : (
-                    users.map((u) => (
+                    userFilter.rows.map((u) => (
                         <Settings.Row key={u.id}>
                             <Settings.RowContent>
                                 <Settings.RowLabel>{u.username}</Settings.RowLabel>

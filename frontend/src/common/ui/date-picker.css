@@ -119,7 +119,7 @@
 
 .ui-date__cell[data-selected] {
     background: var(--color-accent);
-    color: var(--color-bg-elevated);
+    color: var(--color-on-accent);
     font-weight: var(--weight-medium);
 }
 
@@ -148,4 +148,12 @@
     .ui-date__content[data-state="open"] {
         animation: none;
     }
+}
+
+.ui-date__toggle {
+    box-sizing: border-box;
+    min-height: var(--control-height);
+    height: var(--control-height);
+    padding-block: 0;
+    font-size: var(--text-md);
 }

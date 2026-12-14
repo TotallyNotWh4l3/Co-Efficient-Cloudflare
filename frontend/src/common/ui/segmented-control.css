@@ -41,3 +41,15 @@
         transition: none;
     }
 }
+
+.ui-segmented {
+    box-sizing: border-box;
+    min-height: var(--control-height);
+    height: var(--control-height);
+    padding-block: 0;
+    font-size: var(--text-md);
+}
+.ui-segmented__item { display: flex; align-items: center; padding-block: 0; }
+
+.ui-segmented--equal { display: flex; width: 100%; align-self: stretch; }
+.ui-segmented--equal .ui-segmented__item { flex: 1 1 0; min-width: 0; justify-content: center; }

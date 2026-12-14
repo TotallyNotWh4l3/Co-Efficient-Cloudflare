@@ -12,21 +12,23 @@ import { useLanguage } from "../useLanguage";
 import { useLocation } from "../../locations/useLocation";
 import { useDialog } from "../../../shared/dialog/useDialog";
 import { useAuth } from "../../auth/useAuth";
+import { resolveTheme } from "../../themes/resolveTheme";
 import { useThemes } from "../../themes/useThemes";
-import { themeOptions as buildThemeOptions } from "../../themes/themeGroups";
+import { THEME_GROUP_ORDER, themeGroupOf } from "../../themes/themeGroups";
 
 import Settings from "../components/SettingsComponents";
 import LocationList from "../../locations/LocationList";
 
 import { LANGUAGE_OPTIONS } from "../../../shared/constants/interface/options";
 
-import { Computer } from "lucide-react";
+import { Languages, MapPin, Check } from "lucide-react";
 import { atLeast } from "../../../shared/utils/roles";
 import SegmentedControl from "../../../common/ui/SegmentedControl";
 import Button from "../../../common/ui/Button";
+import { themeValuesToCssVars } from "../../themes/utils/colorUtils";
 import Select from "../../../common/ui/Select";
 
-export default function InterfaceSettings() {
+export default function InterfaceSettings({ section = "language" }) {
     const { loading, settings, updatePreference, applyTheme, applyLocation } = useSettings();
 
     const T = useLanguage();
@@ -44,23 +46,24 @@ export default function InterfaceSettings() {
         return <div className="interface-settings">{T.settings.status.loadFailed}</div>;
     }
 
-        // Same permission tier as Locations — managing the shared list (themes,
+    // Same permission tier as Locations — managing the shared list (themes,
     // locations) is manager/admin only. The backend also enforces this;
     // this just keeps the buttons from showing to everyone.
     const canManageShared = atLeast(user, "manager");
 
     // Presets first (by group), then the classic built-ins, then custom themes in their own section.
-    const themeOptions = buildThemeOptions(themes ?? [], T.settings.interface.appearance.groups);
+    const groupedThemes = THEME_GROUP_ORDER.map((group) => ({
+        group,
+        themes: (themes ?? []).filter((theme) => themeGroupOf(theme) === group),
+    }));
 
-    const currentTheme = (themes ?? []).find(
-        (theme) => theme.id === settings.preferences.appearance.currentTheme,
-    );
+    const currentTheme = resolveTheme(themes ?? [], settings.preferences.appearance);
 
     return (
         <div className="interface-settings">
-            <Settings.Title Icon={Computer}>{T.settings.interface.title}</Settings.Title>
+            <Settings.Title Icon={section === "locations" ? MapPin : Languages}>{T.settings.sidebar[section]}</Settings.Title>
 
-            <Settings.Description>{T.settings.interface.description}</Settings.Description>
+            
 
             <Settings.Divider mod="thick" />
 
@@ -68,6 +71,7 @@ export default function InterfaceSettings() {
                 LANGUAGE
             ======================== */}
 
+            {section === "language" && (
             <Settings.Section>
                 <Settings.SectionTitle>{T.settings.interface.language.title}</Settings.SectionTitle>
 
@@ -82,13 +86,16 @@ export default function InterfaceSettings() {
                     onValueChange={(language) => updatePreference("language", language)}
                 />
             </Settings.Section>
+            )}
 
-            <Settings.Divider />
+
+            {section === "language" && <Settings.Divider />}
 
             {/* =======================
                 APPEARANCE
             ======================== */}
 
+            {section === "language" && (
             <Settings.Section>
                 <Settings.SectionTitle>
                     {T.settings.interface.appearance.title}
@@ -98,16 +105,36 @@ export default function InterfaceSettings() {
                     {T.settings.interface.appearance.description}
                 </Settings.Description>
 
-                <Select
-                    value={settings.preferences.appearance.currentTheme}
-                    options={themeOptions}
-                    onValueChange={(event) => applyTheme(event)}
-                />
+                {groupedThemes.map(({ group, themes: items }) => (
+                    (items.length > 0 || group === "custom") && (
+                        <div className="interface-settings__theme-group" key={group}>
+                            <h3>{T.settings.interface.appearance.groups[group]}</h3>
+                            <div className="interface-settings__theme-grid">
+                                {items.map((theme) => {
+                                    const active = theme.id === currentTheme?.id;
+                                    return (
+                                        <Button key={theme.id} type="button" variant="secondary"
+                                            className="interface-settings__theme-card" aria-pressed={active}
+                                            onClick={() => applyTheme(theme.id)}>
+                                            <span className="interface-settings__theme-sample" style={themeValuesToCssVars(theme.appearance ?? {})}>
+                                                <span className="interface-settings__theme-sample-panel">Aa</span>
+                                                <span className="interface-settings__theme-sample-accent" />
+                                            </span>
+                                            <span className="interface-settings__theme-name">{theme.name}{active && <Check size={16} aria-hidden="true" />}</span>
+                                        </Button>
+                                    );
+                                })}
+                                {!items.length && <span className="interface-settings__empty">N/A</span>}
+                            </div>
+                        </div>
+                    )
+                ))}
 
                 {canManageShared && (
                     <Settings.Row className="interface-settings__theme-actions">
                         <Button
                             variant="secondary"
+                            disabled={!currentTheme || (currentTheme.builtIn && !atLeast(user, "admin"))}
                             onClick={() =>
                                 openDialog({
                                     type: "theme",
@@ -132,13 +159,14 @@ export default function InterfaceSettings() {
                     </Settings.Row>
                 )}
             </Settings.Section>
+            )}
 
-            <Settings.Divider />
 
             {/* =======================
                 LOCATION
             ======================== */}
 
+            {section === "locations" && (
             <Settings.Section>
                 <Settings.SectionTitle>{T.settings.interface.location.title}</Settings.SectionTitle>
 
@@ -148,6 +176,7 @@ export default function InterfaceSettings() {
 
                 {/* Every user picks their own default from the shared list. */}
                 <Select
+                    label={T.settings.interface.location.title}
                     value={settings.preferences.locationId}
                     options={locationOptions}
                     onValueChange={(event) => applyLocation(event)}
@@ -205,6 +234,7 @@ export default function InterfaceSettings() {
                     </>
                 )}
             </Settings.Section>
+            )}
         </div>
     );
 }

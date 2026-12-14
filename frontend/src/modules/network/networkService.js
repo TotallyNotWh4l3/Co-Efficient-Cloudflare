@@ -38,3 +38,13 @@ export async function deleteNetwork(id, name) {
 
     return data;
 }
+
+export async function setupNetwork(payload) {
+    const { data } = await API.post("/networks/setup", payload);
+    return data;
+}
+
+export async function getNetworkMembers(id) {
+    const { data } = await API.get(`/networks/${id}/members`);
+    return data;
+}

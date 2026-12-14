@@ -1,3 +1,4 @@
+import TextInput from "../../../common/ui/TextInput";
 // ===================================================
 // ファイル名: AnnouncementFilters.jsx
 // 作成日: 2026/08/27
@@ -41,7 +42,7 @@ export default function AnnouncementFilters({
             {isSearchOpen ? (
                 <div className="ann-search">
                     <Search className="ann-search-icon icon-xs" />
-                    <input
+                    <TextInput
                         type="text"
                         autoFocus
                         placeholder={t.filters.searchPlaceholder}

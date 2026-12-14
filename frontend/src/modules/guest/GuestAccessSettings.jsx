@@ -1,3 +1,4 @@
+import Checkbox from "../../common/ui/Checkbox";
 // ===================================================
 // ファイル名: GuestAccessSettings.jsx
 // 概要: ゲストアクセス設定ページ (設定 > ゲスト)。Moderator 以上。
@@ -156,31 +157,34 @@ export default function GuestAccessSettings() {
                             {result.title} · {created.name}
                         </Settings.SectionTitle>
 
-                        <div className="guest-settings__qr">
-                            <QRCodeSVG value={created.link} size={224} marginSize={2} level="M" />
-                        </div>
+                        <div className="guest-settings__result">
+                            <div className="guest-settings__qr">
+                                <QRCodeSVG value={created.link} size={224} marginSize={2} level="M" />
+                            </div>
+                            <div className="guest-settings__result-details">
+                                <TextInput
+                                    type="text"
+                                    readOnly
+                                    value={created.link}
+                                    onFocus={(e) => e.target.select()}
+                                    aria-label={result.link}
+                                />
 
-                        <TextInput
-                            type="text"
-                            readOnly
-                            value={created.link}
-                            onFocus={(e) => e.target.select()}
-                            aria-label={result.link}
-                        />
+                                <Notice tone="warning">{result.warning}</Notice>
 
-                        <Notice tone="warning">{result.warning}</Notice>
-
-                        <div className="guest-settings__actions">
-                            <Button type="button" onClick={handleCopy}>
-                                {copied ? result.copied : result.copy}
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                onClick={() => setCreated(null)}
-                            >
-                                {result.done}
-                            </Button>
+                                <div className="guest-settings__actions">
+                                    <Button type="button" onClick={handleCopy}>
+                                        {copied ? result.copied : result.copy}
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        onClick={() => setCreated(null)}
+                                    >
+                                        {result.done}
+                                    </Button>
+                                </div>
+                            </div>
                         </div>
                     </Settings.Section>
 
@@ -222,27 +226,13 @@ export default function GuestAccessSettings() {
                         <fieldset className="guest-settings__subs" disabled={is247}>
                             <legend className="guest-settings__legend">{form.subNetworks}</legend>
                             {subNetworkOptions.map((n) => (
-                                <label key={n.id} className="guest-settings__check">
-                                    <input
-                                        type="checkbox"
-                                        checked={!is247 && chosenSubs.includes(n.id)}
-                                        onChange={() => toggleSub(n.id)}
-                                    />
-                                    {n.name}
-                                </label>
+                                <Checkbox key={n.id} className="guest-settings__check" checked={!is247 && chosenSubs.includes(n.id)} onCheckedChange={() => toggleSub(n.id)} label={n.name} disabled={is247} />
                             ))}
                             {is247 && <p className="guest-settings__note">{form.subNetworksNote}</p>}
                         </fieldset>
                     )}
 
-                    <label className="guest-settings__check">
-                        <input
-                            type="checkbox"
-                            checked={useMyLayout}
-                            onChange={(e) => setUseMyLayout(e.target.checked)}
-                        />
-                        {form.useLayout}
-                    </label>
+                    <Checkbox className="guest-settings__check" checked={useMyLayout} onCheckedChange={setUseMyLayout} label={form.useLayout} />
 
                     {formError && <Notice tone="error">{formError}</Notice>}
 

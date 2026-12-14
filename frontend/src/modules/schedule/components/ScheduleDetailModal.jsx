@@ -1,3 +1,4 @@
+import Button from "../../../common/ui/Button";
 // ===================================================
 // ファイル名: ScheduleDetailModal.jsx
 // 作成日: 2026/08/27
@@ -79,19 +80,19 @@ export default function ScheduleDetailModal({
                 <div className="sch-overlay-footer sch-overlay-footer-split">
                     {editable ? (
                         <>
-                            <button className="sch-btn-danger" onClick={onDelete}>
+                            <Button variant="danger" className="sch-btn-danger" onClick={onDelete}>
                                 <Trash2 className="icon-xs" />
                                 <span>{t.delete}</span>
-                            </button>
-                            <button className="sch-btn-primary" onClick={onEdit}>
+                            </Button>
+                            <Button variant="primary" className="sch-btn-primary" onClick={onEdit}>
                                 <Pencil className="icon-xs" />
                                 <span>{t.edit}</span>
-                            </button>
+                            </Button>
                         </>
                     ) : (
-                        <button className="sch-btn-secondary" onClick={onClose}>
+                        <Button variant="secondary" className="sch-btn-secondary" onClick={onClose}>
                             {t.close}
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>

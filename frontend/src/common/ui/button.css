@@ -29,15 +29,17 @@
 .ui-button--primary {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: white;
+    color: var(--color-on-accent);
 }
 
 .ui-button--primary:hover {
     background: var(--color-accent-hover);
+    color: var(--color-on-accent-hover);
 }
 
 .ui-button--primary:active {
     background: var(--color-accent-active);
+    color: var(--color-on-accent-active);
 }
 
 .ui-button--danger {
@@ -68,4 +70,12 @@
     .ui-button:active {
         transform: none;
     }
+}
+
+.ui-button {
+    box-sizing: border-box;
+    min-height: var(--control-height);
+    height: var(--control-height);
+    padding-block: 0;
+    font-size: var(--text-md);
 }

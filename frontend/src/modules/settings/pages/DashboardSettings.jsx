@@ -41,6 +41,7 @@ export default function DashboardSettings() {
 
                 <Settings.Description>{copy.layout?.description}</Settings.Description>
 
+                <div className="dashboard-settings__layout">
                 {/* Miniature of the grid; gap and padding are scaled down. */}
                 <div
                     className="dashboard-settings__preview"
@@ -57,6 +58,7 @@ export default function DashboardSettings() {
                     ))}
                 </div>
 
+                <div className="dashboard-settings__controls">
                 {FIELDS.map(({ key, min, max, unit }) => (
                     <Settings.Row key={key}>
                         <span className="dashboard-settings__name">{copy.layout?.[key]}</span>
@@ -73,6 +75,8 @@ export default function DashboardSettings() {
                         </output>
                     </Settings.Row>
                 ))}
+                </div>
+                </div>
             </Settings.Section>
         </div>
     );

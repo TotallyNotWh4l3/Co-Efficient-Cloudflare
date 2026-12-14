@@ -1,3 +1,4 @@
+import { useListFilter } from "../../common/ui/ListFilter";
 // ===================================================
 // ファイル名: BatchUserSettings.jsx
 // 概要: ユーザーの一括作成と、既存ユーザーの一括ネットワーク追加
@@ -10,8 +11,14 @@ import { useAuth } from "../auth/useAuth";
 import { getNetworks, addMembersBatch } from "../network/networkService";
 import { rankOf } from "../../shared/utils/roles";
 import Button from "../../common/ui/Button";
+import Checkbox from "../../common/ui/Checkbox";
 import TextArea from "../../common/ui/TextArea";
 import Select from "../../common/ui/Select";
+import { Popover as ArkPopover } from "@ark-ui/react/popover";
+import { Network, Users, ChevronDown } from "lucide-react";
+import ListFilter from "../../common/ui/ListFilter";
+import { useLanguage } from "../settings/useLanguage";
+import "./batch-user-picker.css";
 import Notice from "../../common/ui/Notice";
 
 // "username", "username, password" or "username, password, role" per line (commas or tabs).
@@ -135,6 +142,7 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
             setAttachMessage(fill(attach.summary, { ok, failed: outcome.length - ok }));
             setAttachErrors(outcome.filter((r) => !r.ok));
             setPicked([]);
+            setPickerOpen(false);
             onChanged?.();
         } catch (err) {
             setAttachMessage(err.response?.data?.message || err.message);
@@ -144,6 +152,10 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
     };
 
     const attachable = users.filter((u) => u.id !== currentUser?.id && u.role !== "admin");
+
+    const attachFilter = useListFilter(attachable, { options: roleOptions });
+    const pickerCopy = useLanguage().userPicker;
+    const [pickerOpen, setPickerOpen] = useState(false);
 
     return (
         <>
@@ -177,14 +189,13 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                         <div className="user-mgmt-settings__checks">
                             <Settings.RowLabel>{batch.extraNetworksLabel}</Settings.RowLabel>
                             {networks.map((n) => (
-                                <label key={n.id} className="user-mgmt-settings__check">
-                                    <input
-                                        type="checkbox"
-                                        checked={extraIds.includes(n.id)}
-                                        onChange={() => toggle(extraIds, setExtraIds, n.id)}
-                                    />
-                                    {n.name}
-                                </label>
+                                <Checkbox
+                                    key={n.id}
+                                    label={n.name}
+                                    checked={extraIds.includes(n.id)}
+                                    disabled={busy}
+                                    onCheckedChange={() => toggle(extraIds, setExtraIds, n.id)}
+                                />
                             ))}
                         </div>
                     )}
@@ -223,23 +234,10 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                 </Settings.Description>
 
                 {networks.length > 0 && (
-                    <form onSubmit={handleAttach} className="user-mgmt-settings__form">
-                        <div className="user-mgmt-settings__checks user-mgmt-settings__checks--scroll">
-                            {attachable.map((u) => (
-                                <label key={u.id} className="user-mgmt-settings__check">
-                                    <input
-                                        type="checkbox"
-                                        checked={picked.includes(u.id)}
-                                        onChange={() => toggle(picked, setPicked, u.id)}
-                                    />
-                                    {u.username}
-                                </label>
-                            ))}
-                        </div>
-
+                    <form onSubmit={handleAttach} className="user-mgmt-settings__form batch-attach">
                         <Settings.Row className="settings__row--stacked">
                             <Settings.RowContent>
-                                <Settings.RowLabel>{attach.networkLabel}</Settings.RowLabel>
+                                <Settings.RowLabel><Network size={16} aria-hidden="true" /> {attach.networkLabel}</Settings.RowLabel>
                             </Settings.RowContent>
                             <Select
                                 options={networks.map((n) => ({ id: String(n.id), label: n.name }))}
@@ -258,6 +256,39 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                                 onValueChange={(e) => setAttachRole(e)}
                             />
                         </Settings.Row>
+
+                        <div className="batch-user-picker">
+                            <Settings.RowLabel>{pickerCopy.users}</Settings.RowLabel>
+                            <ArkPopover.Root
+                                open={pickerOpen}
+                                onOpenChange={({ open }) => setPickerOpen(open)}
+                                positioning={{ sameWidth: true, strategy: "fixed", placement: "bottom-start" }}
+                                autoFocus={false}
+                            >
+                            <ArkPopover.Trigger type="button" className="ui-select__trigger" disabled={attachBusy}>
+                                <span className="batch-user-picker__label"><Users size={16} aria-hidden="true" /> {pickerCopy.choose}</span>
+                                <span className="batch-user-picker__label"><span aria-live="polite">{fill(pickerCopy.selected, { count: picked.length })}</span><ChevronDown size={16} aria-hidden="true" /></span>
+                            </ArkPopover.Trigger>
+                            <ArkPopover.Positioner className="batch-user-picker__positioner">
+                            <ArkPopover.Content className="batch-user-picker__panel" aria-label={pickerCopy.users}>
+                                <ListFilter state={attachFilter} />
+                                <div className="batch-user-picker__list">
+                                    {attachFilter.rows.map((u) => (
+                                        <Checkbox
+                                            key={u.id}
+                                            label={u.username}
+                                            checked={picked.includes(u.id)}
+                                            disabled={attachBusy}
+                                            onCheckedChange={(checked) => setPicked((old) => checked ? [...old.filter((id) => id !== u.id), u.id] : old.filter((id) => id !== u.id))}
+                                        />
+                                    ))}
+                                    {!attachFilter.rows.length && <span>N/A</span>}
+                                </div>
+                                <Button type="button" variant="secondary" onClick={() => setPickerOpen(false)}>{pickerCopy.done}</Button>
+                            </ArkPopover.Content>
+                            </ArkPopover.Positioner>
+                            </ArkPopover.Root>
+                        </div>
 
                         {attachMessage && <Notice tone="success">{attachMessage}</Notice>}
                         {attachErrors.map((r) => (

@@ -134,18 +134,23 @@ export default function TransitSettings() {
             <Settings.Section>
                 <Settings.SectionTitle>{up.title}</Settings.SectionTitle>
 
-                <label className="transit-settings__file">
-                    <input
-                        className="transit-settings__file-input"
-                        type="file"
-                        accept="application/json,.json"
-                        onChange={handleFile}
-                    />
-                    <span className="transit-settings__file-button">{up.choose}</span>
-                    <span className="transit-settings__file-name">
-                        {picked ? picked.name : up.noFile}
-                    </span>
-                </label>
+                <div className="transit-settings__upload-row">
+                    <label className="transit-settings__file">
+                        <input
+                            className="transit-settings__file-input"
+                            type="file"
+                            accept="application/json,.json"
+                            onChange={handleFile}
+                        />
+                        <span className="transit-settings__file-button">{up.choose}</span>
+                        <span className="transit-settings__file-name">
+                            {picked ? picked.name : up.noFile}
+                        </span>
+                    </label>
+                    <Button type="button" disabled={!picked || uploading} onClick={handleUpload}>
+                        {uploading ? up.submitting : up.submit}
+                    </Button>
+                </div>
 
                 {picked && (
                     <Settings.Description>
@@ -173,9 +178,7 @@ export default function TransitSettings() {
 
                 {done && <Notice tone="success">{done}</Notice>}
 
-                <Button type="button" disabled={!picked || uploading} onClick={handleUpload}>
-                    {uploading ? up.submitting : up.submit}
-                </Button>
+
             </Settings.Section>
 
             <Settings.Divider />

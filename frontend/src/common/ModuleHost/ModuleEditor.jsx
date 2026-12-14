@@ -1,3 +1,4 @@
+import TextInput from "../ui/TextInput";
 
 // ===================================================
 // ファイル名: ModuleEditor.jsx
@@ -15,7 +16,7 @@ export default function ModuleEditor({ module }) {
         <div>
             <label>Title</label>
 
-            <input
+            <TextInput
                 value={module.settings.title ?? ""}
                 onChange={(e) => updateModuleSettings(module.id, "title", e.target.value)}
             />
@@ -24,7 +25,7 @@ export default function ModuleEditor({ module }) {
                 <>
                     <label>City</label>
 
-                    <input
+                    <TextInput
                         value={module.settings.city ?? ""}
                         onChange={(e) => updateModuleSettings(module.id, "city", e.target.value)}
                     />

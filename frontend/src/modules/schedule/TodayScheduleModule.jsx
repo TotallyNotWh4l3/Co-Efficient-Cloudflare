@@ -1,3 +1,4 @@
+import Button from "../../common/ui/Button";
 // ===================================================
 // ファイル名: TodayScheduleModule.jsx
 // 概要: 今日の予定と明日の予定を表示するモジュール。
@@ -279,9 +280,9 @@ export default function TodayScheduleModule({ module }) {
                         <AlertCircle className="icon-sm sch-error-text" />
                         <p className="sch-empty-title sch-error-text">{t.status.errorTitle}</p>
                         <p className="sch-empty-text">{error}</p>
-                        <button className="sch-btn-secondary" onClick={reload}>
+                        <Button variant="secondary" className="sch-btn-secondary" onClick={reload}>
                             {t.status.retry}
-                        </button>
+                        </Button>
                     </div>
                 ) : (
                     <div

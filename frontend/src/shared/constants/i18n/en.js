@@ -6,6 +6,8 @@
 // ===================================================
 
 export default {
+    userPicker: { users: "Users", choose: "Select users", selected: "{count} selected", done: "Done" },
+    listFilter: {"search": "Search names", "filter": "Filter", "all": "All", "sort": "Sort", "asc": "Name A–Z", "desc": "Name Z–A"},
     picker: {
         prevMonth: "Previous month",
         nextMonth: "Next month",
@@ -510,6 +512,8 @@ export default {
         },
     },
     settings: {
+        categories: { general: "General", appearance: "Appearance", workspace: "Dashboard", network: "Network", access: "Access and devices", data: "Data management" },
+        groups: { basic: "Basic", advanced: "Advanced" },
         title: "Settings",
         autoSave: "Auto-saved",
         close: "Close Settings",
@@ -519,6 +523,7 @@ export default {
             contentFailed: "Unable to load settings content.",
         },
         sidebar: {
+            language: "Language and Theme", locations: "Locations", themes: "Themes",
             interface: "Interface",
             dashboard: "Dashboard",
             modules: "Modules",
@@ -929,6 +934,7 @@ export default {
             profile: {
                 title: "Profile",
                 usernameLabel: "Username",
+                usernameReadOnly: "Read-only",
                 displayNameLabel: "Display name",
                 save: "Save",
                 saving: "Saving…",
@@ -968,6 +974,16 @@ export default {
             description:
                 "Networks keep schedules, announcements, themes and locations apart. Administrators create networks; Moderators create sub-networks of the networks they moderate.",
             create: {
+                notMember: "Not a member",
+                submitSub: "Create Sub-network",
+                networkMode: "Network",
+                subMode: "Sub-network",
+                attach: "Attach existing users",
+                roleLabel: "Role",
+                addSub: "Add sub-network",
+                removeSub: "Remove",
+                inheritance: "Parent membership takes precedence over sub-network roles.",
+
                 title: "Create Network",
                 nameLabel: "Name",
                 namePlaceholder: "e.g. School-A",

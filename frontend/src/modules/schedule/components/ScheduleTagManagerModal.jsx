@@ -1,3 +1,5 @@
+import Button from "../../../common/ui/Button";
+import TextInput from "../../../common/ui/TextInput";
 // ===================================================
 // ファイル名: ScheduleTagManagerModal.jsx
 // 作成日: 2026/08/27
@@ -42,7 +44,7 @@ export default function ScheduleTagManagerModal({ tags, onClose, onUpsert, onRem
                 </div>
 
                 <form className="sch-tag-add-form" onSubmit={handleAdd}>
-                    <input
+                    <TextInput
                         type="text"
                         className="sch-input"
                         placeholder={t.namePlaceholder}
@@ -56,9 +58,9 @@ export default function ScheduleTagManagerModal({ tags, onClose, onUpsert, onRem
                         value={color}
                         onChange={(e) => setColor(e.target.value)}
                     />
-                    <button type="submit" className="sch-btn-primary" disabled={submitting}>
+                    <Button variant="primary" type="submit" className="sch-btn-primary" disabled={submitting}>
                         {t.add}
-                    </button>
+                    </Button>
                 </form>
 
                 <div className="sch-tag-list">

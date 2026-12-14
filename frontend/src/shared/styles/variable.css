@@ -5,6 +5,7 @@
        cell (dialogs, portals, dropdowns) and is re-derived from the cell's
        size inside one (see common/ModuleHost/module-renderer.css). These
        are the only raw sizes; tune the whole scale from here. */
+    --control-height: 2.25rem;
     --ui-base: 16px; /* one unit at the reference cell size */
     --ui-scale-min: 0.9; /* smallest --u, as a multiple of --ui-base */
     --ui-scale-max: 1.75; /* largest --u, as a multiple of --ui-base */
@@ -52,6 +53,9 @@
        at runtime (modules/themes/useTheme.js); they only show before it loads. */
     /* Brand */
     --color-accent: #A83A08;
+    --color-on-accent: #FFFFFF;
+    --color-on-accent-hover: #FFFFFF;
+    --color-on-accent-active: #FFFFFF;
     --color-accent-hover: #862e06;
     --color-accent-active: #642205;
     --color-accent-muted: rgba(168, 58, 8, 0.12);

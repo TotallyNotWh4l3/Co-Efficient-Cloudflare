@@ -62,6 +62,7 @@
 }
 
 .checkbox__mark[data-state="checked"] .checkbox__tick {
+    stroke: var(--color-on-accent);
     stroke-dashoffset: 0;
 }
 

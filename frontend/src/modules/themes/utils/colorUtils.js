@@ -56,6 +56,7 @@ export function themeValuesToCssVars({ colors, shadows }) {
         if (value === undefined || value === null || value === "") return;
         style[`--shadow-${toKebabCase(key)}`] = value;
     });
+    Object.assign(style, accentForegroundVars(colors));
     return style;
 }
 
@@ -195,4 +196,21 @@ export function relativeLuminance(value) {
 
 export function isLightColor(value) {
     return relativeLuminance(value) > 0.4;
+}
+
+// Choose the higher WCAG contrast of black and white for each accent state.
+export function accentForegroundVars(colors = {}) {
+    const result = {};
+    const surface = parseColor(colors.surface) ?? parseColor(colors.bg) ?? parseColor("#F4F3EE");
+    for (const [key, suffix] of [["accent", ""], ["accentHover", "-hover"], ["accentActive", "-active"]]) {
+        const c = parseColor(colors[key]) ?? parseColor(colors.accent) ?? parseColor("#A83A08");
+        const composite = formatColor({
+            r: c.r * c.a + surface.r * (1 - c.a),
+            g: c.g * c.a + surface.g * (1 - c.a),
+            b: c.b * c.a + surface.b * (1 - c.a),
+        });
+        const l = relativeLuminance(composite);
+        result[`--color-on-accent${suffix}`] = (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#FFFFFF";
+    }
+    return result;
 }

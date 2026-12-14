@@ -71,7 +71,7 @@
 
 .wth-btn-retry:hover {
     background: var(--color-accent);
-    color: #fff;
+    color: var(--color-on-accent);
 }
 
 /* ===== Scrollable body =====
@@ -510,7 +510,7 @@
 
 .wth-tabs-btn-active {
     background: var(--color-accent);
-    color: #fff;
+    color: var(--color-on-accent);
     font-weight: 700;
     box-shadow: var(--shadow-sm);
 }

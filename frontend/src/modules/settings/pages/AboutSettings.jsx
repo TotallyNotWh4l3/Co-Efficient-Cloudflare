@@ -21,10 +21,10 @@ const APP_VERSION = "Beta 1.0.0";
 
 const TECH_STACK = [
     { name: "React", role: "frontend" },
-    { name: "Express", role: "backend" },
-    { name: "Node.js", role: "runtime" },
-    { name: "DynamoDB", role: "database" },
-    { name: "AWS Lambda", role: "hosting" },
+    { name: "Hono", role: "backend" },
+    { name: "Cloudflare Workers", role: "runtime" },
+    { name: "Cloudflare D1", role: "database" },
+    { name: "Cloudflare Workers Assets", role: "hosting" },
 ];
 
 export default function AboutSettings() {
@@ -78,6 +78,7 @@ export default function AboutSettings() {
                     {copy.stack?.description}
                 </Settings.Description>
 
+                <div className="about-settings__stack">
                 {TECH_STACK.map((tech) => (
                     <Settings.Row key={tech.name}>
                         <Settings.RowContent>
@@ -88,6 +89,7 @@ export default function AboutSettings() {
                         </Settings.RowContent>
                     </Settings.Row>
                 ))}
+                </div>
             </Settings.Section>
 
             <Settings.Divider />
@@ -99,7 +101,7 @@ export default function AboutSettings() {
                     {copy.resetSectionDescription}
                 </Settings.Description>
 
-                <Button variant="secondary" onClick={handleReset}>
+                <Button className="about-settings__reset" variant="secondary" onClick={handleReset}>
                     <RotateCcw size={16} />
                     {copy.resetButton}
                 </Button>

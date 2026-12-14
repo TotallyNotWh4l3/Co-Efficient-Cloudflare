@@ -1,3 +1,5 @@
+import { useContext, useMemo } from "react";
+import { DialogScope } from "./dialogScope";
 import { Select as Ark, createListCollection } from "@ark-ui/react/select";
 import { Portal } from "@ark-ui/react/portal";
 import { Check, ChevronDown } from "lucide-react";
@@ -8,10 +10,16 @@ const EMPTY = "__empty__";
 const toValue = (id) => (id === "" || id == null ? EMPTY : String(id));
 
 /** options: [{ id, label, group? }]. onValueChange receives the chosen id as a string, like a native select. */
-export default function Select({ options = [], value, onValueChange, disabled, label, className = "" }) {
-    const collection = createListCollection({
-        items: options.map((o) => ({ ...o, value: toValue(o.id) })),
-    });
+export default function Select({ options = [], value, onValueChange, disabled, label, className = "", emptyLabel = "N/A" }) {
+    const insideDialog = useContext(DialogScope);
+    const collection = useMemo(() => createListCollection({
+        items: options.length ? options.map((o) => ({ ...o, value: toValue(o.id) })) : [
+            { value: "__no_options__", label: emptyLabel, disabled: true },
+        ],
+        itemToString: (item) => item.label,
+        itemToValue: (item) => item.value,
+        isItemDisabled: (item) => Boolean(item.disabled),
+    }), [options, emptyLabel]);
 
     const groups = new Map();
     for (const item of collection.items) {
@@ -20,23 +28,28 @@ export default function Select({ options = [], value, onValueChange, disabled, l
         groups.get(key).push(item);
     }
 
+    const Popup = insideDialog ? InlinePopup : Portal;
+
     return (
         <Ark.Root
             className={`ui-select ${className}`}
             collection={collection}
-            value={[toValue(value)]}
+            value={options.some((o) => toValue(o.id) === toValue(value)) ? [toValue(value)] : []}
             disabled={disabled}
-            positioning={{ sameWidth: true }}
-            onValueChange={(e) => onValueChange(String(e.items[0].id))}
+            positioning={{ sameWidth: true, strategy: "fixed", hideWhenDetached: true }}
+            onValueChange={(e) => {
+                const item = e.items[0];
+                if (item && !item.disabled) onValueChange?.(String(item.id ?? ""));
+            }}
         >
             <Ark.Control>
                 <Ark.Trigger className="ui-select__trigger" aria-label={label}>
-                    <Ark.ValueText />
+                    <Ark.ValueText placeholder={emptyLabel} />
                     <ChevronDown size={16} />
                 </Ark.Trigger>
             </Ark.Control>
-            <Portal>
-                <Ark.Positioner>
+            <Popup>
+                <Ark.Positioner className="ui-select__positioner">
                     <Ark.Content className="ui-select__content">
                         {[...groups].map(([group, items]) => (
                             <Ark.ItemGroup key={group}>
@@ -55,8 +68,12 @@ export default function Select({ options = [], value, onValueChange, disabled, l
                         ))}
                     </Ark.Content>
                 </Ark.Positioner>
-            </Portal>
+            </Popup>
             <Ark.HiddenSelect />
         </Ark.Root>
     );
+}
+
+function InlinePopup({ children }) {
+    return children;
 }

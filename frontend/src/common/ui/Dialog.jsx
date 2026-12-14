@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Dialog as Ark } from "@ark-ui/react/dialog";
 import { Portal } from "@ark-ui/react/portal";
+import { DialogScope } from "./dialogScope";
 import Button from "./Button";
 import { useLanguage } from "../../modules/settings/useLanguage";
 import "./dialog.css";
@@ -34,7 +35,7 @@ export default function Dialog({ children, onClose, zIndex = 1100, className = "
                         onChangeCapture={markDirty}
                     >
                         {title && <Ark.Title className="drawer__title">{title}</Ark.Title>}
-                        {children}
+                        <DialogScope.Provider value={true}>{children}</DialogScope.Provider>
                         {asking && (
                             <div className="dialog__unsaved" role="alert">
                                 <span>{copy.message}</span>

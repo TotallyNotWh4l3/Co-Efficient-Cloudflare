@@ -1,86 +1,55 @@
-.settings {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    display: flex;
-    width: min(1040px, 92vw);
-    height: min(740px, 88vh);
-    background: var(--color-bg-elevated);
-    border: 1px solid var(--color-border);
-    border-radius: 1.25rem;
-    overflow: hidden;
-    box-shadow:
-        0 24px 64px rgba(0, 0, 0, 0.45),
-        0 8px 24px rgba(0, 0, 0, 0.35);
-    z-index: var(--z-settings);
-    transform: translate(-50%, -50%) scale(1);
-    animation: settings-open 180ms ease-out;
-}
-
-.settings--closing {
-    animation: settings-close 180ms ease-in forwards;
-}
-
-@keyframes settings-close {
-    from {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-    }
-    to {
-        opacity: 0;
-        transform: translate(-50%, -48%) scale(0.96);
-    }
-}
-
-@keyframes settings-open {
-    from {
-        opacity: 0;
-        transform: translate(-50%, -48%) scale(0.96);
-    }
-    to {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-    }
-}
-
-.settings__content {
-    flex: 1;
+.dialog.settings-modal {
+    box-sizing: border-box;
+    position: relative;
     display: flex;
     flex-direction: column;
-    min-width: 0;
-    min-height: 0;
+    width: min(calc(76 * var(--ui-base)), 94vw);
+    height: min(calc(52 * var(--ui-base)), 90dvh);
+    max-height: 90dvh;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
 }
 
-.settings__title {
-    margin: 0;
+.settings-modal > .drawer__title {
+    flex: none;
+    padding: var(--space-md) calc(4 * var(--ui-base)) var(--space-md) var(--space-lg);
+    background: var(--color-bg);
+    border-bottom: var(--border-width-strong) solid var(--color-border);
 }
 
-.settings__body {
+.settings {
+    display: flex;
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
-    padding: 0 2rem 2rem;
+    min-width: 0;
 }
 
-.settings__close-button {
+.settings-modal .settings__close-button {
     position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    z-index: 2;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: none;
-    border-radius: 50%;
-    background: var(--color-element);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition: 150ms;
+    top: var(--space-sm);
+    right: var(--space-md);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    width: var(--control-height);
+    height: var(--control-height);
 }
 
-.settings__close-button:hover {
-    background: var(--color-element-hover);
-    color: var(--color-text);
+@media (prefers-reduced-motion: reduce) {
+    .dialog.settings-modal { animation: none; }
+}
+
+/* Settings icons follow the active theme; filled controls retain contrast. */
+.settings-modal svg.lucide {
+    color: var(--color-accent);
+}
+
+.settings-modal .ui-button--primary svg.lucide,
+.settings-modal .ui-button--danger svg.lucide {
+    color: inherit;
+}
+
+.settings-modal [data-state="checked"] svg.lucide {
+    color: inherit;
 }

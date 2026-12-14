@@ -37,20 +37,3 @@
     overflow: hidden;
 }
 
-.dashboard__overlay {
-    position: fixed;
-    inset: 0;
-    background: var(--color-overlay);
-    z-index: calc(var(--z-settings) - 1);
-    animation: dashboard-overlay-in 180ms ease-out;
-}
-
-@keyframes dashboard-overlay-in {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}

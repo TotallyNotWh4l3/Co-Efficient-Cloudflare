@@ -33,9 +33,12 @@
     cursor: not-allowed;
 }
 
+.ui-select__positioner {
+    z-index: 990;
+}
+
 .ui-select__content {
-    z-index: 1000;
-    max-height: min(20rem, var(--available-height));
+    max-height: min(20rem, var(--available-height, 20rem));
     overflow-y: auto;
     padding: 0.25rem;
     background: var(--color-surface-floating);
@@ -82,4 +85,18 @@
     .ui-select__content[data-state="open"] {
         animation: none;
     }
+}
+
+.ui-select__item[data-disabled] {
+    color: var(--color-text-muted);
+    cursor: default;
+    pointer-events: none;
+}
+
+.ui-select__trigger {
+    box-sizing: border-box;
+    min-height: var(--control-height);
+    height: var(--control-height);
+    padding-block: 0;
+    font-size: var(--text-md);
 }

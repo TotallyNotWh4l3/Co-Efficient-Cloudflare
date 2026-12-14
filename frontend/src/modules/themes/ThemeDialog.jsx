@@ -368,7 +368,7 @@ export default function ThemeDialog({
                                             <span className="theme-dialog__color-label">
                                                 {field}
                                             </span>
-                                            <input
+                                            <TextInput
                                                 type="text"
                                                 className="theme-dialog__color-text"
                                                 value={shadows[field] ?? ""}

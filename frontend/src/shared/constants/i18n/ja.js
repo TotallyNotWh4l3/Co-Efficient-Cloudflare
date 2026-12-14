@@ -6,6 +6,8 @@
 // ===================================================
 
 export default {
+    userPicker: { users: "ユーザー", choose: "ユーザーを選択", selected: "{count} 人選択中", done: "完了" },
+    listFilter: {"search": "名前で検索", "filter": "絞り込み", "all": "すべて", "sort": "並び替え", "asc": "名前 昇順", "desc": "名前 降順"},
     picker: {
         prevMonth: "前の月",
         nextMonth: "次の月",
@@ -541,6 +543,8 @@ export default {
     },
 
     settings: {
+        categories: { general: "一般", appearance: "外観", workspace: "ダッシュボード", network: "ネットワーク", access: "アクセスと端末", data: "データ管理" },
+        groups: { basic: "基本", advanced: "詳細" },
         title: "設定",
         autoSave: "自動保存しました",
         close: "設定を閉じる",
@@ -552,6 +556,7 @@ export default {
         },
 
         sidebar: {
+            language: "言語とテーマ", locations: "地点", themes: "テーマ",
             interface: "画面設定",
             dashboard: "ダッシュボード",
             modules: "ウィジェット",
@@ -996,6 +1001,7 @@ export default {
             profile: {
                 title: "プロフィール",
                 usernameLabel: "ユーザー名",
+                usernameReadOnly: "変更不可",
                 displayNameLabel: "表示名",
                 save: "保存",
                 saving: "保存中...",
@@ -1035,6 +1041,16 @@ export default {
             description:
                 "ネットワークごとに予定・お知らせ・テーマ・場所が分かれます。ネットワークの作成は管理者、サブネットワークの作成は担当ネットワークのモデレーターが行えます。",
             create: {
+                notMember: "未所属",
+                submitSub: "サブネットワークを作成",
+                networkMode: "ネットワーク",
+                subMode: "サブネットワーク",
+                attach: "既存ユーザーを追加",
+                roleLabel: "権限",
+                addSub: "サブネットワークを追加",
+                removeSub: "削除",
+                inheritance: "親ネットワークの権限が優先されます。",
+
                 title: "ネットワークを作成",
                 nameLabel: "名前",
                 namePlaceholder: "例: School-A",

@@ -95,7 +95,7 @@ export function useSettingsState(user) {
 
     const applyTheme = useCallback(
         (themeId) => {
-            updateSetting("preferences.appearance.currentTheme", themeId);
+            updateSetting("preferences.appearance", { currentTheme: themeId, preferredTheme: themeId.replace(/@\d+$/, "") });
         },
         [updateSetting],
     );
@@ -141,7 +141,9 @@ export function useSettingsState(user) {
     }, []);
 
     const resetToDefaults = useCallback(() => {
-        setSettings(structuredClone(DEFAULT_SETTINGS));
+        const defaults = structuredClone(DEFAULT_SETTINGS);
+        defaults.preferences.appearance.preferredTheme = defaults.preferences.appearance.currentTheme;
+        setSettings(defaults);
     }, []);
 
     const getSetting = useCallback(

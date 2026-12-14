@@ -76,7 +76,6 @@ Rules:
 - Every control has the same states: hover, focus, active, disabled, invalid, loading. Colours, radius, border and motion come from tokens only.
 - Every CSS file has a `prefers-reduced-motion` block. Actions animate quietly (120 to 320 ms, fade and a few pixels).
 - Shared screens and display sessions get only light effects (animated numbers and text, small transitions). Canvas, WebGL and background effects are for PC and the login page only. An Administrator can set a display session to "motion off".
-- A component gallery page (`frontend/gallery.html`) shows every control in all six themes, so the look can be checked by eye.
 
 ### Migration list
 
@@ -121,3 +120,69 @@ Hooks and helpers that come along: `useSubmitLock`, `useRetryAfter`, and the sha
 
 - [ ] Phone navigation: stack or bottom bar (after the PC layouts)
 - [ ] The layout library for guest sessions (shipped presets plus saved layouts): its format belongs to the layout JSON spec (WS0)
+
+## Step 2 follow-up (untested)
+
+- Gallery cancelled by owner; no gallery page is planned.
+- Shared text controls and conventional schedule/announcement action buttons migrated in non-weather screens; account and simple schedule/announcement fields use FormField.
+- Module settings native selects and batch/guest/display checkboxes migrated. Schedule event form uses Drawer.
+- AnimatedNumber added as an original lightweight helper; readout adoption, display motion setting, remaining specialized controls, overlays and tooltip/popover migration are still open.
+
+## Settings shell (step 3.1, untested)
+
+- Large centered modal using shared Dialog; independent sidebar and content scrolling. Existing Interface and Account pages remain in Basic until step 3.2. Advanced and About are grouped without changing permissions.
+- Future option: per-user Settings presentation (centered modal or side panel), sharing navigation and page content. Not implemented now.
+
+## UI overhaul 3.2 — nested settings navigation (untested)
+
+Large modal retained. Basic: General (Language, Locations, Account), Appearance (Themes). Advanced: Dashboard (Grid and layout, Modules), Network (Networks, Users), Access and devices (Displays, Guest access), Data management (Transit). About stays at the bottom. Role filtering remains per leaf; empty branches are hidden. Expansion and selection are remembered in memory until reload. Theme subpages and layout presets are deferred; no placeholder pages. Existing page content is retained except Interface is split into three sections. No gallery.
+
+
+### Step 3.3 — General and Appearance (written, untested)
+
+- Shared Select: fixed-position popup inside dialogs, explicit disabled N/A item for empty lists, guarded selection callback. Outside dialogs it remains portalled.
+- Appearance: selectable theme preview cards grouped by preset/classic/custom; existing theme permissions retained. Language and Locations retain shared controls with distinct page icons; account form spacing refined.
+- No gallery. Runtime verification pending, including nested dialog dropdowns.
+
+
+## Settings compactness refinement (December 14, 2026, untested)
+
+Use available horizontal space for related settings, merge redundant sections, keep actions content-sized, and stack columns when the content area is narrow. Account combines profile and icon in one section, with separate save/upload actions; new and confirmation password fields share a row. Apply this principle to subsequent settings pages.
+
+
+## Settings navigation refinement (December 14, 2026, untested)
+
+General now contains Language and Theme, Locations, and Account. Language is shown first on the combined page, followed by the existing theme cards and management actions. The separate Appearance branch and Themes leaf are removed. This supersedes the earlier navigation proposal; permissions and theme behavior are unchanged.
+
+
+## Step 3.4 — Dashboard settings compact layout (written, untested)
+
+Grid and layout places its live grid preview beside the four sliders when space permits. Modules places the add-size fields beside the module choices, using shared Button controls, and keeps the interactive position preview full width. Both layouts wrap in narrow content areas. Existing navigation leaves and permissions remain unchanged. Add dimensions are bounded by the current grid. No in-dashboard editor or layout presets added.
+
+
+## Step 3.5 — Compact management settings (written, untested)
+
+Network creation, display pairing, guest creation and user management forms use responsive field columns and content-sized submit actions. Sub-network and batch-user choices wrap into columns. Guest QR results place the link, warning and actions alongside the code where width permits. Transit file selection and upload share a row. Existing navigation leaves, role checks, handlers and API behavior are retained. No gallery; no runtime verification performed.
+
+
+### Network setup and control sizing (December 14, 2026, untested)
+
+Shared single-line controls use `--control-height` (2.25rem). Network setup supports a new top-level network with up to ten children, or one child of an existing parent, with separate existing-user selections and one role per destination. `POST /api/networks/setup` writes the setup in one D1 batch; maximum 50 distinct users and 100 assignments. Parent roles still take precedence. Moderators may only create children of managed parents and attach existing parent members. Network list branches collapse. No schema migration.
+
+## Network setup refinement (December 14, 2026, untested)
+
+Equal-width creation mode segments, inline secondary add-sub-network action, single primary footer action, and per-user per-destination membership roles. The setup endpoint accepts memberships as `{ id, role }` entries and retains legacy bulk payload support. Parent membership precedence is unchanged.
+
+## Step 3.6 — Settings consistency and cleanup (written, untested)
+
+- Settings sidebar uses the shared control height, compact group spacing and wrapping labels; narrow content uses smaller padding. Shared section spacing and borders use tokens. Close button is square. About uses a compact technology grid, a content-sized reset action and the Cloudflare stack instead of legacy AWS/Express labels.
+- Step 3 implementation pass complete; runtime acceptance remains pending. Before deployment verify populated/empty/nested-dialog Select, both network setup modes, per-user memberships, parent inheritance, role restrictions, failed setup rollback, account and dashboard settings, and both languages. No gallery, phone overhaul or Weather Lab changes. Remaining Step 2 migrations and display motion preference are not claimed complete.
+- Deploy frontend and Worker together using `npm run deploy` from `workers/` (builds frontend then runs Wrangler). No new schema migration in these settings deliveries.
+
+
+### Settings visual hotfix (December 14, 2026, untested)
+Theme cards opt out of fixed shared button height. Solid accent controls use derived `--color-on-accent` foreground tokens for normal, hover and active states, including scoped theme previews. Weather Lab remains untouched.
+
+## Global theme preference (December 14, 2026, untested)
+
+Supersedes the per-network theme selection decision. `user_settings.data.preferences.appearance.preferredTheme` stores the global choice; `currentTheme` is the effective visible theme returned by GET. Built-ins use canonical IDs, custom themes retain their IDs. Missing or inaccessible themes temporarily fall back to Aluminium without replacing the preference. Explicit selection replaces it. Legacy accounts use the most recently updated surviving per-network theme row until their next settings save (row timestamps may also reflect location changes). Location and theme visibility remain network-scoped. No schema migration.

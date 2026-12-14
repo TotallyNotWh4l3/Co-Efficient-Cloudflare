@@ -1,3 +1,4 @@
+import FormField from "../../common/ui/FormField";
 // ===================================================
 // ファイル名: AccountSettings.jsx
 // 概要: アカウント設定ページ (設定 > アカウント)。表示名、アイコン、パスワードの変更。
@@ -5,7 +6,7 @@
 // ===================================================
 
 import { useRef, useState } from "react";
-import { UserRound } from "lucide-react";
+import { LockKeyhole, UserRound } from "lucide-react";
 
 import "./account-settings.css";
 
@@ -150,57 +151,57 @@ export default function AccountSettings() {
             <Settings.Section>
                 <Settings.SectionTitle>{profile.title}</Settings.SectionTitle>
 
-                <form onSubmit={handleName} className="account-settings__form">
-                    <Settings.Row>
-                        <Settings.RowContent>
-                            <Settings.RowLabel>{profile.usernameLabel}</Settings.RowLabel>
-                        </Settings.RowContent>
-                        <Settings.RowDescription>{user?.username}</Settings.RowDescription>
-                    </Settings.Row>
-
-                    <Settings.Row>
-                        <Settings.RowContent>
-                            <Settings.RowLabel>{profile.displayNameLabel}</Settings.RowLabel>
-                        </Settings.RowContent>
-                        <TextInput
-                            value={displayName}
-                            maxLength={64}
-                            onChange={(e) => setDisplayName(e.target.value)}
+                <div className="account-settings__profile">
+                    <div className="account-settings__avatar">
+                        <div className="account-settings__avatar-frame">
+                            <UserAvatar user={user} size={user?.icon ? 80 : 48} />
+                        </div>
+                        <input
+                            ref={fileInput}
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            hidden
+                            onChange={handleFile}
                         />
-                    </Settings.Row>
-
-                    {note(nameMessage)}
-                    <Button type="submit" disabled={nameBusy}>
-                        {nameBusy ? profile.saving : profile.save}
-                    </Button>
-                </form>
-            </Settings.Section>
-
-            <Settings.Divider />
-
-            <Settings.Section>
-                <Settings.SectionTitle>{icon.title}</Settings.SectionTitle>
-                <Settings.Description>{icon.description}</Settings.Description>
-
-                <div className="account-settings__icon-row">
-                    <UserAvatar user={user} size={64} />
-                    <input
-                        ref={fileInput}
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        hidden
-                        onChange={handleFile}
-                    />
-                    <Button type="button" disabled={iconBusy} onClick={() => fileInput.current?.click()}>
-                        {iconBusy ? icon.uploading : icon.upload}
-                    </Button>
-                    {user?.icon && (
-                        <Button type="button" variant="secondary" disabled={iconBusy} onClick={handleRemoveIcon}>
-                            {icon.remove}
-                        </Button>
-                    )}
+                        <div className="account-settings__actions">
+                            <Button type="button" disabled={iconBusy} onClick={() => fileInput.current?.click()}>
+                                {iconBusy ? icon.uploading : icon.upload}
+                            </Button>
+                            {user?.icon && (
+                                <Button type="button" variant="secondary" disabled={iconBusy} onClick={handleRemoveIcon}>
+                                    {icon.remove}
+                                </Button>
+                            )}
+                        </div>
+                        <Settings.Description>{icon.description}</Settings.Description>
+                        {note(iconMessage)}
+                    </div>
+                    <form onSubmit={handleName} className="account-settings__form">
+                        <div className="account-settings__identifier">
+                            <Settings.RowLabel>{profile.usernameLabel}</Settings.RowLabel>
+                            <div className="account-settings__username">
+                                <code>{user?.username}</code>
+                                <span className="account-settings__readonly">
+                                    <LockKeyhole size={14} aria-hidden="true" />
+                                    {profile.usernameReadOnly}
+                                </span>
+                            </div>
+                        </div>
+                        <FormField label={profile.displayNameLabel}>
+                            <TextInput
+                                value={displayName}
+                                maxLength={64}
+                                onChange={(e) => setDisplayName(e.target.value)}
+                            />
+                        </FormField>
+                        {note(nameMessage)}
+                        <div className="account-settings__actions account-settings__actions--end">
+                            <Button type="submit" disabled={nameBusy}>
+                                {nameBusy ? profile.saving : profile.save}
+                            </Button>
+                        </div>
+                    </form>
                 </div>
-                {note(iconMessage)}
             </Settings.Section>
 
             <Settings.Divider />
@@ -209,47 +210,42 @@ export default function AccountSettings() {
                 <Settings.SectionTitle>{pw.title}</Settings.SectionTitle>
 
                 <form onSubmit={handlePassword} className="account-settings__form">
-                    <Settings.Row>
-                        <Settings.RowContent>
-                            <Settings.RowLabel>{pw.currentLabel}</Settings.RowLabel>
-                        </Settings.RowContent>
+                    <FormField label={pw.currentLabel}>
                         <TextInput
                             type="password"
                             autoComplete="current-password"
                             value={current}
                             onChange={(e) => setCurrent(e.target.value)}
                         />
-                    </Settings.Row>
+                    </FormField>
 
-                    <Settings.Row>
-                        <Settings.RowContent>
-                            <Settings.RowLabel>{pw.newLabel}</Settings.RowLabel>
-                        </Settings.RowContent>
-                        <TextInput
-                            type="password"
-                            autoComplete="new-password"
-                            value={next}
-                            placeholder={pw.newPlaceholder}
-                            onChange={(e) => setNext(e.target.value)}
-                        />
-                    </Settings.Row>
+                    <div className="account-settings__password-pair">
+                        <FormField label={pw.newLabel}>
+                            <TextInput
+                                type="password"
+                                autoComplete="new-password"
+                                value={next}
+                                placeholder={pw.newPlaceholder}
+                                onChange={(e) => setNext(e.target.value)}
+                            />
+                        </FormField>
 
-                    <Settings.Row>
-                        <Settings.RowContent>
-                            <Settings.RowLabel>{pw.confirmLabel}</Settings.RowLabel>
-                        </Settings.RowContent>
-                        <TextInput
-                            type="password"
-                            autoComplete="new-password"
-                            value={confirm}
-                            onChange={(e) => setConfirm(e.target.value)}
-                        />
-                    </Settings.Row>
+                        <FormField label={pw.confirmLabel}>
+                            <TextInput
+                                type="password"
+                                autoComplete="new-password"
+                                value={confirm}
+                                onChange={(e) => setConfirm(e.target.value)}
+                            />
+                        </FormField>
 
+                    </div>
                     {note(pwMessage)}
-                    <Button type="submit" disabled={pwBusy || !current}>
-                        {pwBusy ? pw.submitting : pw.submit}
-                    </Button>
+                    <div className="account-settings__actions account-settings__actions--end">
+                        <Button type="submit" disabled={pwBusy || !current}>
+                            {pwBusy ? pw.submitting : pw.submit}
+                        </Button>
+                    </div>
                 </form>
             </Settings.Section>
         </div>

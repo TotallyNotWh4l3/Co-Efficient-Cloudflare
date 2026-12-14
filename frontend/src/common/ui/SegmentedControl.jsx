@@ -2,10 +2,10 @@ import { SegmentGroup } from "@ark-ui/react/segment-group";
 import "./segmented-control.css";
 
 /** options: [{ id, label }]. onValueChange receives the chosen id. */
-export default function SegmentedControl({ options, value, onValueChange, label, disabled }) {
+export default function SegmentedControl({ options, value, onValueChange, label, disabled, equalWidth = false }) {
     return (
         <SegmentGroup.Root
-            className="ui-segmented"
+            className={`ui-segmented${equalWidth ? " ui-segmented--equal" : ""}`}
             value={value}
             disabled={disabled}
             orientation="horizontal"

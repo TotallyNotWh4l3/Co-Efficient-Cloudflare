@@ -1,3 +1,4 @@
+import TextInput from "../../common/ui/TextInput";
 
 // ===================================================
 // ファイル名: Login.jsx
@@ -59,7 +60,7 @@ export default function Login() {
                 <form className="login__form" onSubmit={handleSubmit}>
                     <h1 className="login__title">Co:Efficient</h1>
 
-                    <input
+                    <TextInput
                         className="login__input"
                         type="text"
                         placeholder={t.username}
@@ -67,7 +68,7 @@ export default function Login() {
                         onChange={(event) => setUsername(event.target.value)}
                     />
 
-                    <input
+                    <TextInput
                         className="login__input"
                         type="password"
                         placeholder={t.password}

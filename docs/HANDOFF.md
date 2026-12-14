@@ -52,7 +52,7 @@ Last updated: December 14, 2026 (after commit `11315fa` of Co-Efficient-Cloudfla
 31. **Defaults are fixed, not editable.** (Recorded December 14, 2026; replaces the earlier plan of an Administrator-editable default.) The default theme (Aluminium) lives in `shared/constants/defaults/appDefaults.json`, and the default dashboard layout in `shared/constants/defaults/defaultDashboard.js`. "Default" means the fallback: anyone with no choice of their own (a new user, a guest, a display screen) gets them. Nothing is copied into an account at creation; a user's dashboard layout is saved the first time they change or open it (as before). Making defaults editable per network can come back later.
 32. **One component set (Ark UI).** (Recorded December 14, 2026.) Shared controls are built on Ark UI (`@ark-ui/react`, subpath imports) and styled with plain CSS from the theme tokens. They live in one place, `frontend/src/common/ui/`, and screens and modules import only from there, never from Ark directly. There is exactly one component per job: when a new control replaces an old one (the `Settings.*` controls, `common/Checkbox`, `common/Dialog`, `common/Pickers`, the date picker's own popover code, the Radix dropdown menu), every use is switched over and the old one is deleted in the same delivery. A new control is never added next to an old one with a different design, and a half-migrated state is not left behind. A control that cannot be fully migrated yet is listed in `docs/UI_Overhaul.md` under "Migration list".
 33. **Fancy components (React Bits).** (Recorded December 14, 2026.) Copied in (JS + CSS variant, official CLI or copy-paste; not the third-party npm package), adapted to tokens, and kept in `frontend/src/common/fx/`. Licence is MIT with Commons Clause: fine for this app, not for reselling it. Rules: shared screens and display sessions get only light effects (animated numbers and text on readouts, small state transitions); canvas, WebGL and background effects are for PC and the login page only; every effect respects `prefers-reduced-motion`, and display sessions can be set to "motion off" by an Administrator.
-34. **Ideas taken from CareerLink.** (Recorded December 14, 2026; project: github.com/ryuyafukuoka-cmyk/CareerLink, branch develop.) Ported and adapted to our tokens and `en.js` / `ja.js`: `Button`, `FormField` (context gives inputs their id, required mark and error), `Notice`, toasts (store plus `Toaster`), `useSubmitLock`, `useRetryAfter`, `AnimatedNumber`, the shared enter animation and `usePresence` pattern, and the component gallery page (`gallery.html`) so controls can be checked by eye without running the app. Overlay behaviour (stacking, "dirty" asks before discarding, "busy" blocks closing, Dialog for small content and Drawer for long content) is rebuilt on Ark's Dialog instead of porting the hand-written focus trap. CareerLink's own Select, Combobox, Calendar, DropdownMenu and anchored-position code are not ported; Ark covers them. Not ported: its browser-only theme store (ours is per network on the server).
+34. **Ideas taken from CareerLink.** (Recorded December 14, 2026; project: github.com/ryuyafukuoka-cmyk/CareerLink, branch develop.) Ported and adapted to our tokens and `en.js` / `ja.js`: `Button`, `FormField` (context gives inputs their id, required mark and error), `Notice`, toasts (store plus `Toaster`), `useSubmitLock`, `useRetryAfter`, `AnimatedNumber`, the shared enter animation and `usePresence` pattern, . Overlay behaviour (stacking, "dirty" asks before discarding, "busy" blocks closing, Dialog for small content and Drawer for long content) is rebuilt on Ark's Dialog instead of porting the hand-written focus trap. CareerLink's own Select, Combobox, Calendar, DropdownMenu and anchored-position code are not ported; Ark covers them. Not ported: its browser-only theme store (ours is per network on the server).
 35. **Weather Lab page set aside.** (Recorded December 14, 2026.) The Weather Lab page (class `wxp`, `frontend/src/modules/weather/page/`) is left as it is: it is not migrated to the new components, not restyled, and not removed for now. It is outside the migration list, so decision 32 does not apply to it until the page is picked up again. Decision 6 (in-dashboard editing replaces it) still stands for later. Bug fixes only.
 36. **Guest session layout and theme.** (Recorded December 14, 2026; not built yet.) Moderators and Administrators choose the layout of a guest session by picking one from a set of selectable layouts, or by making a new one, either from zero or based on an existing layout. Guests can change the theme themselves; the choice is read-only for the server (guests cannot write), so it is remembered on that device only (browser storage) and applied over the default. Both need the layout library from WS3 (shipped presets plus saved layouts); until then the existing "use my layout" option stays.
 37. **Step 2 delivery and tooling.** (Recorded December 14, 2026.) Step 2 (shared controls on Ark UI, `common/ui/`, per decisions 32 to 34) is delivered as one zip. Prettier and ESLint are added in that delivery, in the style the repo already uses (4 spaces, double quotes). The old global `*` font-family rule in `global.css` is removed in step 2.
@@ -269,3 +269,67 @@ The work happens in two stages: the Cloudflare port first, then the rest, which 
 - `common/ui/DatePicker.jsx` (Ark date picker; day, month and year views, Today and Clear buttons, typed input accepts full-width digits and `- . /`, `ja-JP` or `en-US` by the language setting, Sunday first) and `common/ui/TimePicker.jsx` (Ark popover, hour and minute columns). Values stay `YYYY-MM-DD` and `HH:MM`. Differences from the old picker: it closes after a pick (no \"Done\" button), and an out-of-range typed date is clamped by Ark instead of ignored. `parseDate` comes from `@ark-ui/react/date-picker`, so no new dependency.
 - Deleted: `common/DatePicker/` (all files, including `DateField`) and `common/Pickers/`. `ScheduleEventFormModal.jsx` now imports the new ones.
 
+
+## Status log: UI overhaul step 2 follow-up (untested)
+
+- Owner cancelled the component gallery. See UI_Overhaul.md for migration status.
+- Schedule event Drawer, shared text controls, selected FormField wrappers, native selects and checkbox migration, and original AnimatedNumber helper delivered. Remaining specialized controls and overlays are not yet fully migrated.
+
+## Status log: UI overhaul step 3.1 (untested)
+
+- Settings uses the shared Dialog as a large centered modal. Basic, Advanced and bottom navigation groups retain existing pages and role checks. General/Appearance consolidation follows in step 3.2.
+- Future per-user choice of centered modal or side panel is deferred; no preference or API added yet.
+
+## UI overhaul 3.2 — nested settings navigation (untested)
+
+Large modal retained. Basic: General (Language, Locations, Account), Appearance (Themes). Advanced: Dashboard (Grid and layout, Modules), Network (Networks, Users), Access and devices (Displays, Guest access), Data management (Transit). About stays at the bottom. Role filtering remains per leaf; empty branches are hidden. Expansion and selection are remembered in memory until reload. Theme subpages and layout presets are deferred; no placeholder pages. Existing page content is retained except Interface is split into three sections. No gallery.
+
+
+### Step 3.3 — General and Appearance (written, untested)
+
+- Shared Select: fixed-position popup inside dialogs, explicit disabled N/A item for empty lists, guarded selection callback. Outside dialogs it remains portalled.
+- Appearance: selectable theme preview cards grouped by preset/classic/custom; existing theme permissions retained. Language and Locations retain shared controls with distinct page icons; account form spacing refined.
+- No gallery. Runtime verification pending, including nested dialog dropdowns.
+
+
+## Settings compactness refinement (December 14, 2026, untested)
+
+Use available horizontal space for related settings, merge redundant sections, keep actions content-sized, and stack columns when the content area is narrow. Account combines profile and icon in one section, with separate save/upload actions; new and confirmation password fields share a row. Apply this principle to subsequent settings pages.
+
+
+## Settings navigation refinement (December 14, 2026, untested)
+
+General now contains Language and Theme, Locations, and Account. Language is shown first on the combined page, followed by the existing theme cards and management actions. The separate Appearance branch and Themes leaf are removed. This supersedes the earlier navigation proposal; permissions and theme behavior are unchanged.
+
+
+## Step 3.4 — Dashboard settings compact layout (written, untested)
+
+Grid and layout places its live grid preview beside the four sliders when space permits. Modules places the add-size fields beside the module choices, using shared Button controls, and keeps the interactive position preview full width. Both layouts wrap in narrow content areas. Existing navigation leaves and permissions remain unchanged. Add dimensions are bounded by the current grid. No in-dashboard editor or layout presets added.
+
+
+## Step 3.5 — Compact management settings (written, untested)
+
+Network creation, display pairing, guest creation and user management forms use responsive field columns and content-sized submit actions. Sub-network and batch-user choices wrap into columns. Guest QR results place the link, warning and actions alongside the code where width permits. Transit file selection and upload share a row. Existing navigation leaves, role checks, handlers and API behavior are retained. No gallery; no runtime verification performed.
+
+
+### Network setup and control sizing (December 14, 2026, untested)
+
+Shared single-line controls use `--control-height` (2.25rem). Network setup supports a new top-level network with up to ten children, or one child of an existing parent, with separate existing-user selections and one role per destination. `POST /api/networks/setup` writes the setup in one D1 batch; maximum 50 distinct users and 100 assignments. Parent roles still take precedence. Moderators may only create children of managed parents and attach existing parent members. Network list branches collapse. No schema migration.
+
+## Network setup refinement (December 14, 2026, untested)
+
+Equal-width creation mode segments, inline secondary add-sub-network action, single primary footer action, and per-user per-destination membership roles. The setup endpoint accepts memberships as `{ id, role }` entries and retains legacy bulk payload support. Parent membership precedence is unchanged.
+
+## Step 3.6 — Settings consistency and cleanup (written, untested)
+
+- Settings sidebar uses the shared control height, compact group spacing and wrapping labels; narrow content uses smaller padding. Shared section spacing and borders use tokens. Close button is square. About uses a compact technology grid, a content-sized reset action and the Cloudflare stack instead of legacy AWS/Express labels.
+- Step 3 implementation pass complete; runtime acceptance remains pending. Before deployment verify populated/empty/nested-dialog Select, both network setup modes, per-user memberships, parent inheritance, role restrictions, failed setup rollback, account and dashboard settings, and both languages. No gallery, phone overhaul or Weather Lab changes. Remaining Step 2 migrations and display motion preference are not claimed complete.
+- Deploy frontend and Worker together using `npm run deploy` from `workers/` (builds frontend then runs Wrangler). No new schema migration in these settings deliveries.
+
+
+### Settings visual hotfix (December 14, 2026, untested)
+Theme cards opt out of fixed shared button height. Solid accent controls use derived `--color-on-accent` foreground tokens for normal, hover and active states, including scoped theme previews. Weather Lab remains untouched.
+
+## Global theme preference (December 14, 2026, untested)
+
+Supersedes the per-network theme selection decision. `user_settings.data.preferences.appearance.preferredTheme` stores the global choice; `currentTheme` is the effective visible theme returned by GET. Built-ins use canonical IDs, custom themes retain their IDs. Missing or inaccessible themes temporarily fall back to Aluminium without replacing the preference. Explicit selection replaces it. Legacy accounts use the most recently updated surviving per-network theme row until their next settings save (row timestamps may also reflect location changes). Location and theme visibility remain network-scoped. No schema migration.

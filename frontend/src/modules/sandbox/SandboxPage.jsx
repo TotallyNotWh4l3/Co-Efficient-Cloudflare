@@ -1,3 +1,4 @@
+import TextInput from "../../common/ui/TextInput";
 // ===================================================
 // ファイル名: SandboxPage.jsx
 // 作成日: 2026/11/20
@@ -87,7 +88,7 @@ export default function SandboxPage() {
 
                     <label className="sandbox__search">
                         <Search size={14} />
-                        <input
+                        <TextInput
                             type="text"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}

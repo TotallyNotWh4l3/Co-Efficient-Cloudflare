@@ -31,3 +31,11 @@
         transition: none;
     }
 }
+
+input.ui-input {
+    box-sizing: border-box;
+    min-height: var(--control-height);
+    height: var(--control-height);
+    padding-block: 0;
+    font-size: var(--text-md);
+}

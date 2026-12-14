@@ -85,3 +85,11 @@
     background: var(--color-error-bg);
     border-color: var(--color-error);
 }
+
+.transit-settings__upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.transit-settings__upload-row > .transit-settings__file { flex: 1 1 14rem; min-width: 0; margin: 0; }
+.transit-settings__file-button { flex-shrink: 0; }
+.transit-settings__upload-row > .ui-button { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) {
+    .transit-settings__file-button, .transit-settings__delete-btn { transition: none; }
+}
