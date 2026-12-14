@@ -4,6 +4,7 @@
 // 作成者: ゴンザガ　ウェイン
 // 概要: デフォルトの設定値
 // ===================================================
+import APP_DEFAULTS from "./appDefaults.json";
 import { DARK_DEFAULT_THEME } from "../themes/darkDefault.js";
 import { LIGHT_DEFAULT_THEME } from "../themes/lightDefault.js";
 
@@ -15,7 +16,7 @@ export const DEFAULT_SETTINGS = {
         locationId: "default-location",
         weatherUnits: { system: "metric", wind: "ms" },
         appearance: {
-            currentTheme: "aluminium",
+            currentTheme: APP_DEFAULTS.themeId,
         },
     },
 

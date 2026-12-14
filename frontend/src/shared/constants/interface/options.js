@@ -1,4 +1,4 @@
-import { Monitor, Blocks, LayoutDashboard, CircleHelp, Users, TrainFront, QrCode, Tv, Network, UserRound, SlidersHorizontal } from "lucide-react";
+import { Monitor, Blocks, LayoutDashboard, CircleHelp, Users, TrainFront, QrCode, Tv, Network, UserRound } from "lucide-react";
 
 // Page titles live in en.js / ja.js under settings.sidebar[page.id].
 export const SETTINGS_PAGES = [
@@ -24,12 +24,6 @@ export const SETTINGS_PAGES = [
         id: "account",
         icon: UserRound,
         minRole: "user", // Guests have no account of their own
-    },
-
-    {
-        id: "defaults",
-        icon: SlidersHorizontal,
-        minRole: "admin", // Only an Administrator sets what new users start with
     },
 
     {

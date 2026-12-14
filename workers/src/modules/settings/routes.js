@@ -3,7 +3,6 @@ import { authenticate } from "../../middleware/authenticate.js";
 import { requireRole } from "../../middleware/requireRole.js";
 import { visibleWhere } from "../../lib/visibility.js";
 import { now } from "../../lib/sync.js";
-import { loadNetworkDefaults } from "../../lib/networkDefaults.js";
 import { DEFAULT_SETTINGS } from "../../../../shared/constants/defaults/defaultSettings.js";
 
 // The frontend still reads and writes one settings object. It is split on the way in:
@@ -58,11 +57,11 @@ settings.get("/", async (c) => {
         preferences.locationId = await builtInFor(c.env.DB, "locations", preferences.locationId, networkId);
     }
     if (!perNetwork?.theme_id) {
-        // Nobody chose a theme here yet: the Administrator's default for this network, else the built-in one.
-        const networkDefault = (await loadNetworkDefaults(c.env.DB, networkId))?.theme_id;
+        // Nobody chose a theme here yet (a new user, a guest, a display screen): fall back to the
+        // default in shared/constants/defaults/appDefaults.json, as this network's copy of it.
         const builtIn =
             preferences.appearance?.currentTheme ?? DEFAULT_SETTINGS.preferences.appearance.currentTheme;
-        const currentTheme = networkDefault ?? (await builtInFor(c.env.DB, "themes", builtIn, networkId));
+        const currentTheme = await builtInFor(c.env.DB, "themes", builtIn, networkId);
         preferences.appearance = { ...preferences.appearance, currentTheme };
     }
     return c.json({ ...data, preferences });

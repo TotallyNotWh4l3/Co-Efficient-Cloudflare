@@ -7,12 +7,12 @@ Dec 14, 2026 · @Whale
 Co:Efficient gets a "desk hardware" look that is memorable and useful without being grand. All devices share it, and each has its own layout. Mockup: docs/UI_Overhaul_Mockup.html
 
 - Flat physical panels with solid borders and no glow
-- Large monospaced readouts for time and countdowns
+- Large readouts for time and countdowns, with tabular figures
 - Black and white base with one accent, rust by default
 - Controls that read as switches and keys
 - Accent colour marks what is current or urgent
 
-Type is Space Grotesk for text and JetBrains Mono for readouts and labels. A Japanese face still needs choosing.
+Type is Noto Sans JP for everything for now (Japanese and Latin, text and readouts), until the modules are overhauled.
 
 ## Themes
 
@@ -107,14 +107,17 @@ Hooks and helpers that come along: `useSubmitLock`, `useRetryAfter`, and the sha
 
 ## Decisions (December 14, 2026)
 
-- Aluminium is the default theme, and an Administrator can change the default theme and default layout per network (Settings > Defaults, Administrator only).
-- Phone layout is on hold.
+- Aluminium is the default theme. Defaults are fixed in JSON (`shared/constants/defaults/appDefaults.json`, `defaultDashboard.js`), not editable for now. A new user, guest or display screen falls back to them.
+- Typeface: Noto Sans JP for everything for now. Each module is overhauled after the other UI is done.
+- PC and shared screens first, then phone. Phone navigation is decided after that.
 - Custom user themes stay, in their own section after the presets.
+- Guest sessions: Moderators and Administrators pick or build the layout (from a set, from zero, or based on a layout); guests can change the theme on their own device.
 - The overhaul pause (decision 26) is lifted, except for the phone.
 - The Weather Lab page is set aside (bug fixes only).
-- Components: Ark UI for controls and React Bits for effects, as one set with one design (see Components above).
+- Components: Ark UI for controls and React Bits for effects, as one set with one design (see Components above). Step 2 is one zip, with Prettier and ESLint added.
+- Email login and MFA are on hold. Moderators do not see users' private themes and locations.
 
 ## Open questions
 
-- [ ] Which Japanese typeface pairs with Space Grotesk? (Noto Sans JP is the placeholder.)
-- [ ] Phone navigation (on hold)
+- [ ] Phone navigation: stack or bottom bar (after the PC layouts)
+- [ ] The layout library for guest sessions (shipped presets plus saved layouts): its format belongs to the layout JSON spec (WS0)

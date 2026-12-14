@@ -1,4 +1,4 @@
--- Six preset themes (docs/UI_Overhaul.md) for every top-level network, plus per-network defaults.
+-- Six preset themes (docs/UI_Overhaul.md) for every top-level network. (The file name keeps "defaults" so it stays one migration; network defaults are fixed in shared/constants/defaults/appDefaults.json instead.)
 -- Network 1 keeps the plain ids; every other top-level network gets "<id>@<networkId>" copies,
 -- the same scheme POST /api/networks uses (it copies all built-ins of network 1, presets included).
 -- appearance.group is "light", "neutral" or "dark" and is only used to group the theme picker.
@@ -50,13 +50,3 @@ FROM networks n WHERE n.id = 1;
 INSERT OR IGNORE INTO themes (id, network_id, owner_id, scope, name, built_in, based_on, appearance, created_at)
 SELECT 'midnight@' || n.id, n.id, NULL, 'network', 'Midnight', 1, NULL, '{"group":"dark","colors":{"accent":"#FFC247","accentHover":"#ffd070","accentActive":"#ffb623","accentMuted":"rgba(255, 194, 71, 0.16)","accentBorder":"#977a40","bg":"#0B1220","bgElevated":"#172238","surface":"#172238","surfaceElevated":"#242e44","surfaceFloating":"#2d374b","element":"#172238","elementHover":"#242e44","elementActive":"#313b4f","elementSelected":"rgba(255, 194, 71, 0.2)","elementDisabled":"rgba(238, 242, 250, 0.05)","border":"#465063","borderHover":"#8b7240","borderActive":"#FFC247","borderFocus":"#ffd070","text":"#EEF2FA","textSecondary":"#b8beca","textMuted":"#8d94a3","textDisabled":"#697182","textAccent":"#ffd684","inputBg":"#0B1220","inputHover":"#242e44","inputFocus":"#172238","inputDisabled":"#0B1220","success":"#22c55e","successHover":"#1ca24d","warning":"#f59e0b","warningHover":"#cf8508","error":"#ef4444","errorHover":"#ec1e1e"},"shadows":{"sm":"0 1px 0 rgba(0,0,0,0.6)","md":"0 2px 0 rgba(0,0,0,0.6)","lg":"0 4px 0 rgba(0,0,0,0.6)"}}', strftime('%Y-%m-%dT%H:%M:%fZ','now')
 FROM networks n WHERE n.parent_id IS NULL AND n.id != 1;
-
--- Defaults an Administrator sets for each network. Applied to anyone who has not chosen yet
--- (a new user, a guest, a display screen). No row, or a NULL column, means the built-in default
--- (theme Aluminium, the shipped dashboard layout).
-CREATE TABLE network_defaults (
-    network_id  INTEGER PRIMARY KEY REFERENCES networks(id) ON DELETE CASCADE,
-    theme_id    TEXT REFERENCES themes(id) ON DELETE SET NULL,
-    layout      TEXT,                                   -- JSON, same shape as a saved desktop layout
-    updated_at  TEXT NOT NULL
-);

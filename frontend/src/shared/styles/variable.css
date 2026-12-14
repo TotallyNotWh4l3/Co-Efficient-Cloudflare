@@ -13,10 +13,11 @@
     --hairline: 1px;
     --radius-full: 9999px;
 
-    /* Type. Space Grotesk for text, JetBrains Mono for readouts and labels.
-       Noto Sans JP is a placeholder until the Japanese face is chosen. */
-    --font-sans: "Space Grotesk", "Noto Sans JP", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", "Noto Sans JP", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    /* Type. Noto Sans JP for everything (Japanese and Latin, text and readouts) until the
+       module overhaul. --font-mono is kept as its own token so readouts can change later;
+       readouts use tabular figures (font-variant-numeric) to stay aligned. */
+    --font-sans: "Noto Sans JP", system-ui, sans-serif;
+    --font-mono: "Noto Sans JP", system-ui, sans-serif;
     --text-xs: 0.75rem;
     --text-sm: 0.8125rem;
     --text-md: 1rem;
