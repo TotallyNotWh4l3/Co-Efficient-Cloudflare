@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS = {
         locationId: "default-location",
         weatherUnits: { system: "metric", wind: "ms" },
         appearance: {
-            currentTheme: "dark-default",
+            currentTheme: "aluminium",
         },
     },
 

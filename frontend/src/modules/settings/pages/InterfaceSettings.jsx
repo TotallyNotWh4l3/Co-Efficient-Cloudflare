@@ -13,6 +13,7 @@ import { useLocation } from "../../locations/useLocation";
 import { useDialog } from "../../../shared/dialog/useDialog";
 import { useAuth } from "../../auth/useAuth";
 import { useThemes } from "../../themes/useThemes";
+import { themeOptions as buildThemeOptions } from "../../themes/themeGroups";
 
 import Settings from "../components/SettingsComponents";
 import LocationList from "../../locations/LocationList";
@@ -45,10 +46,8 @@ export default function InterfaceSettings() {
     // this just keeps the buttons from showing to everyone.
     const canManageShared = atLeast(user, "manager");
 
-    const themeOptions = (themes ?? []).map((theme) => ({
-        id: theme.id,
-        label: theme.name,
-    }));
+    // Presets first (by group), then the classic built-ins, then custom themes in their own section.
+    const themeOptions = buildThemeOptions(themes ?? [], T.settings.interface.appearance.groups);
 
     const currentTheme = (themes ?? []).find(
         (theme) => theme.id === settings.preferences.appearance.currentTheme,

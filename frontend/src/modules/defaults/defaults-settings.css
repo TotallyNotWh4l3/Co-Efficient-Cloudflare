@@ -1,0 +1,30 @@
+.defaults-settings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.defaults-settings__current {
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    margin: var(--space-sm) 0;
+}
+
+.defaults-settings__notice {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    margin: var(--space-sm) 0 0;
+}
+
+.defaults-settings__ok {
+    color: var(--color-success);
+    font-size: 0.8125rem;
+    margin: var(--space-sm) 0 0;
+}
+
+.defaults-settings__error {
+    color: var(--color-error);
+    font-size: 0.8125rem;
+    margin: var(--space-sm) 0 0;
+}

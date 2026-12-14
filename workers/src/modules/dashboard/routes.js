@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { authenticate } from "../../middleware/authenticate.js";
 import { requireRole } from "../../middleware/requireRole.js";
 import { now, isUniqueError } from "../../lib/sync.js";
+import { loadNetworkDefaults } from "../../lib/networkDefaults.js";
 import { footprint, canPlaceAt, reflowModules } from "../../../../shared/utils/grid.js";
 import { DEFAULT_DASHBOARD } from "../../../../shared/constants/defaults/defaultDashboard.js";
 
@@ -75,6 +76,22 @@ function defaultItem() {
     };
 }
 
+/** The layout someone without a saved one starts with: the Administrator's default for the network (desktop only), else the shipped one. */
+async function startingItem(db, networkId, device) {
+    const row = device === "desktop" ? await loadNetworkDefaults(db, networkId) : null;
+    if (!row?.layout) return defaultItem();
+    const layout = JSON.parse(row.layout);
+    return {
+        name: layout.name ?? DEFAULT_DASHBOARD.name,
+        columns: layout.columns,
+        rows: layout.rows,
+        gap: layout.gap ?? DEFAULT_DASHBOARD.layout.gap,
+        padding: layout.padding ?? DEFAULT_DASHBOARD.layout.padding,
+        // Every user gets their own copy of the modules, so each needs a fresh id.
+        modules: layout.modules.map((m) => ({ ...m, id: crypto.randomUUID() })),
+    };
+}
+
 const toState = (item, device) => ({
     id: "main",
     name: item.name ?? "Main Dashboard",
@@ -130,7 +147,7 @@ async function mutate(c, change) {
 
     for (let attempt = 0; ; attempt += 1) {
         const stored = await load(c.env.DB, key);
-        const item = stored ? stored.item : defaultItem();
+        const item = stored ? stored.item : await startingItem(c.env.DB, key.networkId, key.device);
         const before = JSON.stringify(item);
         const result = change(item);
         if ((stored && JSON.stringify(item) === before) || !persist) return { result, item, key };

@@ -18,6 +18,7 @@ import AccountSettings from "../account/AccountSettings";
 import GuestAccessSettings from "../guest/GuestAccessSettings";
 import DisplaySettings from "../display/DisplaySettings";
 import TransitSettings from "../transit/TransitSettings";
+import DefaultsSettings from "../defaults/DefaultsSettings";
 import NetworkSettings from "../network/NetworkSettings";
 import UserManagementSettings from "../users/UserManagementSettings";
 import { useLanguage } from "./useLanguage";
@@ -27,6 +28,7 @@ const PAGE_COMPONENTS = {
     modules: ModuleSettings,
     dashboard: DashboardSettings,
     account: AccountSettings,
+    defaults: DefaultsSettings,
     transit: TransitSettings,
     guest: GuestAccessSettings,
     display: DisplaySettings,

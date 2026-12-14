@@ -58,7 +58,7 @@ The sidebar shows a few basic pages first, then an Advanced group. People see on
 
 This is a proposed order, so each step can be tested before the next.
 
-1. Colour, type and spacing tokens, plus the six themes
+1. Colour, type and spacing tokens, plus the six themes (written December 14, 2026, untested)
 2. Shared controls: buttons, inputs, switches, dialogs
 3. Settings sidebar and page regrouping
 4. Module restyle
@@ -66,10 +66,55 @@ This is a proposed order, so each step can be tested before the next.
 6. Phone layout
 7. In-dashboard layout editor
 
+## Components
+
+One component set, one design. Shared controls are built on Ark UI, styled with plain CSS and the theme tokens, and live in `frontend/src/common/ui/`. Screens and modules import from there only. React Bits effects live in `frontend/src/common/fx/`. (Decisions 32 to 34 in `HANDOFF.md`.)
+
+Rules:
+
+- One component per job. A new control replaces the old one everywhere in the same delivery, and the old one is deleted.
+- Every control has the same states: hover, focus, active, disabled, invalid, loading. Colours, radius, border and motion come from tokens only.
+- Every CSS file has a `prefers-reduced-motion` block. Actions animate quietly (120 to 320 ms, fade and a few pixels).
+- Shared screens and display sessions get only light effects (animated numbers and text, small transitions). Canvas, WebGL and background effects are for PC and the login page only. An Administrator can set a display session to "motion off".
+- A component gallery page (`frontend/gallery.html`) shows every control in all six themes, so the look can be checked by eye.
+
+### Migration list
+
+Each row is one job. The new control comes first, then every use of the old one is switched, then the old one is deleted. Status is updated as deliveries land.
+
+| Job | New (in `common/ui/`) | Old, to delete | Status |
+| --- | --- | --- | --- |
+| Button | Button (primary, secondary, danger, loading) | `Settings.Button`, ad hoc buttons | not started |
+| Text input, text area | TextInput, TextArea inside FormField | `Settings.TextInput`, plain inputs | not started |
+| Form field | FormField (label, required, error, hint) | per-page label markup | not started |
+| Select | Select (Ark) | `Settings.Select`, native selects | not started |
+| Switch | Switch (Ark) | `Settings.Switch` | not started |
+| Slider | Slider (Ark) | `Settings.Slider` | not started |
+| Segmented control | SegmentedControl (Ark) | `Settings.Segmented` | not started |
+| Checkbox | Checkbox (Ark) | `common/Checkbox` | not started |
+| Dialog and drawer | Dialog, Drawer (Ark) with dirty and busy states | `common/Dialog/*`, `shared/dialog` | not started |
+| Confirm dialog | ConfirmDialog on Dialog | `modules/settings/ConfirmDialog` | not started |
+| Menu | Menu (Ark) | Radix `react-dropdown-menu` | not started |
+| Date and time pickers | DatePicker, TimePicker (Ark) | `common/DatePicker/*`, `common/Pickers/*` | not started |
+| Tooltip, popover | Tooltip, Popover (Ark) | hand-written popovers | not started |
+| Toast | Toast store and Toaster | per-page messages | not started |
+| Notice | Notice | per-page result messages | not started |
+| Readout numbers | AnimatedNumber (`common/fx/`) | plain text readouts | not started |
+
+Set aside for now: the Weather Lab page (`wxp`). It keeps its own controls and styles until it is picked up again, so it is not part of this list (decision 35).
+
+Hooks and helpers that come along: `useSubmitLock`, `useRetryAfter`, and the shared enter animation.
+
+## Decisions (December 14, 2026)
+
+- Aluminium is the default theme, and an Administrator can change the default theme and default layout per network (Settings > Defaults, Administrator only).
+- Phone layout is on hold.
+- Custom user themes stay, in their own section after the presets.
+- The overhaul pause (decision 26) is lifted, except for the phone.
+- The Weather Lab page is set aside (bug fixes only).
+- Components: Ark UI for controls and React Bits for effects, as one set with one design (see Components above).
+
 ## Open questions
 
-- [ ] Is Aluminium the default theme?
-- [ ] Does the phone use a bottom bar with Today, Schedule and Settings?
-- [ ] Which Japanese typeface pairs with Space Grotesk?
-- [ ] Do custom user themes stay alongside the six presets?
-- [ ] Should the handoff doc's overhaul pause (decision 26) be lifted?
+- [ ] Which Japanese typeface pairs with Space Grotesk? (Noto Sans JP is the placeholder.)
+- [ ] Phone navigation (on hold)

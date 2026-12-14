@@ -158,6 +158,7 @@ export default {
             "network.create": "ネットワーク {target} を作成しました",
             "network.rename": "ネットワーク名を {from} から {target} に変更しました",
             "network.delete": "ネットワーク {target} を削除しました",
+            "network.defaults": "ネットワークの既定値を変更しました",
             "guest.create": "ゲストセッション {target} を作成しました",
             "guest.revoke": "ゲストセッションを取り消しました",
             "display.pair": "画面 {target} をペアリングしました",
@@ -555,6 +556,7 @@ export default {
             dashboard: "ダッシュボード",
             modules: "ウィジェット",
             account: "アカウント",
+            defaults: "既定値",
             transit: "交通",
             guest: "ゲストアクセス",
             display: "ディスプレイ",
@@ -578,6 +580,13 @@ export default {
                 description: "テーマや画面の表示方法を設定します。",
                 current: "現在のテーマ",
 
+                groups: {
+                    light: "プリセット: ライト",
+                    neutral: "プリセット: ニュートラル",
+                    dark: "プリセット: ダーク",
+                    classic: "クラシック",
+                    custom: "カスタム",
+                },
                 themes: {
                     title: "テーマ",
                     description: "テーマを管理します。",
@@ -981,6 +990,28 @@ export default {
                 confirm: "「{name}」を解除しますか？画面はすぐに見られなくなり、ペアリングコードが再び表示されます。",
                 genericError: "うまくいきませんでした。もう一度お試しください。",
             },
+        },
+        defaults: {
+            title: "既定値",
+            description: "自分で選ぶまでの間、このネットワークで最初に使われる設定です。すでに選んだ人の設定は変わりません。",
+            inherited: "このサブネットワークは、独自の既定値を設定するまで親ネットワークの既定値を使います。",
+            theme: {
+                title: "既定のテーマ",
+                description: "テーマを選んでいない新規ユーザー、ゲストセッション、表示端末に使われます。既定にできるのはネットワーク共通のテーマのみです。",
+                builtIn: "標準の既定値 (Aluminium)",
+                save: "既定のテーマを設定",
+            },
+            layout: {
+                title: "既定のレイアウト",
+                description: "保存したレイアウトがない人が最初に使うデスクトップのダッシュボードです。このネットワークで保存済みのあなたのレイアウトがコピーされます。",
+                none: "標準のレイアウト",
+                current: "{name}: {columns} 列, {rows} 行, モジュール {modules} 個",
+                useMine: "自分の現在のレイアウトを使う",
+                reset: "標準のレイアウトに戻す",
+                noLayout: "このネットワークに保存済みのレイアウトがありません。先にダッシュボードを配置してください。",
+            },
+            saved: "保存しました。",
+            genericError: "既定値を保存できませんでした。",
         },
         account: {
             title: "アカウント",

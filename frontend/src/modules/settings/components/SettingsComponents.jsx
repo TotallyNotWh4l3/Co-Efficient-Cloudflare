@@ -68,15 +68,38 @@ function Button({ children, variant = "primary", className = "", ...props }) {
     );
 }
 
+// Options may carry a `group` label; those with the same label share one <optgroup>,
+// in the order the labels first appear. Options without a group stay at the top level.
+const renderOption = (option) => (
+    <option key={option.id} value={option.id}>
+        {option.label}
+    </option>
+);
+
+function groupOptions(options) {
+    const groups = [];
+    for (const option of options) {
+        const label = option.group ?? null;
+        const found = label && groups.find((g) => g.group === label);
+        if (found) found.items.push(option);
+        else groups.push({ group: label, items: [option] });
+    }
+    return groups;
+}
+
 function Select({ options = [], value, className = "", ...props }) {
     return (
         <div className={`settings__select-wrapper ${className}`}>
             <select className="settings__select" value={value} {...props}>
-                {options.map((option) => (
-                    <option key={option.id} value={option.id}>
-                        {option.label}
-                    </option>
-                ))}
+                {groupOptions(options).map(({ group, items }) =>
+                    group ? (
+                        <optgroup key={group} label={group}>
+                            {items.map(renderOption)}
+                        </optgroup>
+                    ) : (
+                        items.map(renderOption)
+                    ),
+                )}
             </select>
 
             <ChevronDown className="settings__select-icon" size={16} />
