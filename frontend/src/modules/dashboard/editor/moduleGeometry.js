@@ -30,3 +30,19 @@ export function findFreeRect(modules, width, height, grid, canvas = CANVAS) {
     }
     return null;
 }
+
+export function validRect(rect, modules, id, canvas = CANVAS) {
+    const { x, y, width, height } = rect;
+    return [x,y,width,height].every(Number.isFinite) && x >= 0 && y >= 0 && width >= 8 && height >= 8 && x + width <= canvas.width && y + height <= canvas.height && modules.every(({id: other, rect:r}) => other === id || x+width <= r.x || r.x+r.width <= x || y+height <= r.y || r.y+r.height <= y);
+}
+
+export function gestureRect(r, direction, dx, dy, grid, snap) {
+    const q = n => snap ? Math.round(n/grid)*grid : Math.round(n);
+    if (direction === 'move') return {...r, x: dx === 0 ? r.x : q(r.x+dx), y: dy === 0 ? r.y : q(r.y+dy)};
+    let {x,y,width,height} = r;
+    if (direction.includes('w') && dx) { x = q(r.x+dx); width = r.x+r.width-x; }
+    if (direction.includes('e') && dx) width = q(r.x+r.width+dx)-r.x;
+    if (direction.includes('n') && dy) { y = q(r.y+dy); height = r.y+r.height-y; }
+    if (direction.includes('s') && dy) height = q(r.y+r.height+dy)-r.y;
+    return {x,y,width,height};
+}
