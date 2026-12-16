@@ -2,7 +2,7 @@ import { Slider as Ark } from "@ark-ui/react/slider";
 import "./slider.css";
 
 /** Single-value slider. onValueChange receives a number. */
-export default function Slider({ value, onValueChange, min = 0, max = 100, step = 1, disabled, label, className = "" }) {
+export default function Slider({ value, onValueChange, onValueChangeEnd, min = 0, max = 100, step = 1, disabled, label, className = "" }) {
     return (
         <Ark.Root
             className={`ui-slider ${className}`}
@@ -13,6 +13,7 @@ export default function Slider({ value, onValueChange, min = 0, max = 100, step 
             disabled={disabled}
             aria-label={[label]}
             onValueChange={(e) => onValueChange(e.value[0])}
+            onValueChangeEnd={onValueChangeEnd && ((e) => onValueChangeEnd(e.value[0]))}
         >
             <Ark.Control className="ui-slider__control">
                 <Ark.Track className="ui-slider__track">

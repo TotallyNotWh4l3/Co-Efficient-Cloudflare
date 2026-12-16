@@ -19,3 +19,10 @@
     min-width: 0;
     min-height: 0;
 }
+
+.module-renderer__placeholder {
+    height: 100%;
+    box-sizing: border-box;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+}

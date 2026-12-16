@@ -9,7 +9,7 @@ Source of truth: `workers/src/modules/dashboard/routes.js` and `shared/utils/gri
   "id": "main",
   "name": "Main Dashboard",
   "device": "desktop",
-  "layout": { "columns": 11, "rows": 20, "gap": 16, "padding": 16 },
+  "layout": { "columns": 11, "rows": 20, "gridSize": 1, "gap": 16, "padding": 16 },
   "modules": [
     {
       "id": "uuid",
@@ -22,7 +22,7 @@ Source of truth: `workers/src/modules/dashboard/routes.js` and `shared/utils/gri
 }
 ```
 
-In D1, `layouts.data` holds `{ columns, rows, gap, padding, modules }`; the name is its own column.
+In D1, `layouts.data` holds `{ columns, rows, gridSize, gap, padding, modules }`; the name is its own column.
 
 ## Fields
 
@@ -30,9 +30,10 @@ In D1, `layouts.data` holds `{ columns, rows, gap, padding, modules }`; the name
 |---|---|
 | `columns` | 1 to 12 |
 | `rows` | 1 to 50 through the API; placement adds rows when nothing fits |
+| `gridSize` | Integer 1–12; cell side = 8 px × multiplier; missing values use 1 |
 | `gap`, `padding` | 0 to 200 |
 | `modules` | At most 40; returned sorted by `cellIndex` |
-| `type` | String up to 40 characters. Defaults use `clock`, `weather`, `schedule`, `todaySchedule`, `announcement`, `transit` |
+| `type` | String up to 40 characters. Module types include `clock`, `weather`, `schedule`, `todaySchedule`, `announcement`, `transit`, `placeholder`; defaults are empty |
 | `cellIndex` | Top-left cell, row-major: `row * columns + column` |
 | `w`, `h` | Size in cells |
 | `hc`, `hr` | "Home" column and row. Set by add, move and resize; kept when the grid changes |
@@ -40,7 +41,9 @@ In D1, `layouts.data` holds `{ columns, rows, gap, padding, modules }`; the name
 
 ## Reflow
 
-When the grid size changes, modules whose home still fits stay there. The rest move to the free cell nearest their home. Enlarging the grid again restores them.
+When stored column or row bounds change, modules whose home still fits stay there. The rest move to the free cell nearest their home. Enlarging the grid again restores them.
+
+Changing `gridSize` alone preserves positions and spans. Visible tracks follow the viewport; stored bounds still govern placement. New dashboards start with 3 columns, 3 rows, gridSize 1, gap 16 and padding 16. Saved-layout library is not implemented.
 
 ## Devices and sessions
 

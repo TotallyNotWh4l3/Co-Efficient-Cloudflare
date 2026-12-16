@@ -56,6 +56,7 @@ export default {
     auth: {
         login: {
             guestInvalid: "このゲスト用リンクは無効か、期限切れです。",
+            failed: "ログインできませんでした。もう一度お試しください。",
             username: "ユーザー名",
             password: "パスワード",
             submit: "ログイン",
@@ -778,13 +779,19 @@ export default {
         },
 
         dashboard: {
+            pickLayout: "レイアウトを選ぶ",
+            noLayouts: "保存済みのレイアウトはありません",
+            editTab: "レイアウトを編集",
+            editDone: "完了",
             title: "ダッシュボード",
             description: "新しいダッシュボードの初期レイアウトを設定します。",
 
             layout: {
                 title: "レイアウト",
-                description: "列数や間隔などを設定します。",
+                description: "正方形のセルのサイズ、セル間の間隔、外側の余白を設定します。",
                 columns: "列の数",
+                gridSize: "セルサイズ",
+                gridSizeFailed: "グリッドサイズを変更できませんでした。もう一度お試しください。",
                 rows: "行の数",
                 gap: "間隔",
                 padding: "内側の余白",
@@ -814,6 +821,7 @@ export default {
                 title: "スケジュール",
             },
 
+            placeholder: { title: "プレースホルダー" },
             todaySchedule: {
                 title: "今日・明日の予定",
             },
@@ -1227,7 +1235,8 @@ export default {
             resetButton: "初期状態に戻す",
             resetTitle: "設定をリセットしますか？",
             resetMessage:
-                "設定、テーマ、ウィジェットの初期設定が元に戻ります。この操作は取り消せません。",
+                "設定、テーマ、モジュールの初期設定をリセットし、現在のダッシュボードからすべてのモジュールを削除します。この操作は取り消せません。",
+            resetFailed: "初期設定に戻せませんでした。もう一度お試しください。",
             resetConfirm: "リセット",
         },
     },

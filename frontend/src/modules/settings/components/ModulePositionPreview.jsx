@@ -5,41 +5,10 @@
 
 import "./module-position-preview.css";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Trash2, X } from "lucide-react";
 
 import { canPlaceAt } from "../../../../../shared/utils/grid";
-
-// Measures the real dashboard workspace (when it's mounted behind the
-// settings page) so the preview can share its proportions and report the
-// true cell size. Falls back to the window's own aspect ratio otherwise.
-function useWorkspaceSize() {
-    const [size, setSize] = useState({ w: 16, h: 9, measured: false });
-
-    useEffect(() => {
-        const el = document.querySelector(".dashboard__workspace");
-
-        if (!el) {
-            const update = () => {
-                setSize({ w: window.innerWidth, h: window.innerHeight, measured: false });
-            };
-            update();
-            window.addEventListener("resize", update);
-            return () => window.removeEventListener("resize", update);
-        }
-
-        const observer = new ResizeObserver(() => {
-            const rect = el.getBoundingClientRect();
-            if (rect.width > 0 && rect.height > 0) {
-                setSize({ w: rect.width, h: rect.height, measured: true });
-            }
-        });
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, []);
-
-    return size;
-}
 
 export default function ModulePositionPreview({
     layout,
@@ -51,7 +20,7 @@ export default function ModulePositionPreview({
     onOpenSettings,
     copy = {},
 }) {
-    const { columns, rows, gap = 0, padding = 0 } = layout;
+    const { columns, rows } = layout;
 
     const gridRef = useRef(null);
     const [selectedId, setSelectedId] = useState(null);
@@ -65,7 +34,7 @@ export default function ModulePositionPreview({
     const [confirmRemoveId, setConfirmRemoveId] = useState(null); // module awaiting "remove?" confirmation
     const resizingRef = useRef(false); // set synchronously so a native drag can't start mid-resize
 
-    const workspace = useWorkspaceSize();
+    const cellSize = (layout.gridSize ?? 1) * 8;
 
     const activeId = drag?.id ?? selectedId;
     const active = modules.find((m) => m.id === activeId) ?? null;
@@ -324,8 +293,8 @@ export default function ModulePositionPreview({
               }
             : null;
 
-    const cellWidth = Math.round((workspace.w - padding * 2 - gap * (columns - 1)) / columns);
-    const cellHeight = Math.round((workspace.h - padding * 2 - gap * (rows - 1)) / rows);
+    const previewWidth = columns * cellSize;
+    const previewHeight = rows * cellSize;
 
     return (
         <div className="mpp">
@@ -347,7 +316,7 @@ export default function ModulePositionPreview({
                 style={{
                     "--mpp-cols": columns,
                     "--mpp-rows": rows,
-                    aspectRatio: `${workspace.w} / ${workspace.h}`,
+                    aspectRatio: `${previewWidth} / ${previewHeight}`,
                 }}
                 onClick={handleGridClick}
                 onMouseMove={handleGridMouseMove}
@@ -494,10 +463,10 @@ export default function ModulePositionPreview({
             <div className="mpp__footer">
                 <span className="mpp__caption">
                     {copy.gridLabel} {columns}×{rows}
-                    {workspace.measured && cellWidth > 0 && cellHeight > 0 && (
+                    {copy.cellApprox && (
                         <>
                             {" · "}
-                            {copy.cellApprox} {cellWidth} × {cellHeight} px
+                            {copy.cellApprox} {cellSize} × {cellSize} px
                         </>
                     )}
                 </span>

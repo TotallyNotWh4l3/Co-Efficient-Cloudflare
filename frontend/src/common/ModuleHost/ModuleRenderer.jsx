@@ -19,6 +19,7 @@ const MODULE_COMPONENTS = {
     todaySchedule: TodayScheduleModule,
     clock: ClockModule,
     transit: TransitModule,
+    placeholder: () => <div className="module-renderer__placeholder" />,
 };
 
 export default function ModuleRenderer({ module, onSelect }) {

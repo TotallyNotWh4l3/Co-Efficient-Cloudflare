@@ -21,6 +21,7 @@ export default function Login() {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
 
     // A screen opens straight on the pairing code: after it was paired once (and then revoked),
     // or when its start page is <origin>/#display.
@@ -32,13 +33,17 @@ export default function Login() {
 
     async function handleSubmit(event) {
         event.preventDefault();
+        if (submitting) return;
 
         setError("");
+        setSubmitting(true);
 
         try {
             await login(username, password);
         } catch (error) {
-            setError(error.response?.data?.message || error.message);
+            setError(error.response?.data?.message || t.failed);
+        } finally {
+            setSubmitting(false);
         }
     }
 
@@ -76,9 +81,9 @@ export default function Login() {
                         onChange={(event) => setPassword(event.target.value)}
                     />
 
-                    {(error || linkMessage) && <div className="login__error">{error || linkMessage}</div>}
+                    {(error || linkMessage) && <div className="login__error" role="alert">{error || linkMessage}</div>}
 
-                    <button className="login__button" type="submit">
+                    <button className="login__button" type="submit" disabled={submitting}>
                         {t.submit}
                     </button>
 

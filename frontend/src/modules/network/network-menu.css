@@ -6,7 +6,7 @@
     font-size: 0.75rem;
 }
 
-.network-menu__item--sub {
+.network-menu__item.network-menu__item--sub {
     padding-left: 1.5rem;
 }
 

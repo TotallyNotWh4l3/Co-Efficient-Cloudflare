@@ -7,19 +7,21 @@
 
 import { useDashboard } from "./useDashboard";
 import ModuleRenderer from "../../common/ModuleHost/ModuleRenderer";
+import ModuleSettings from "../settings/pages/ModuleSettings";
 import "./dashboard-workspace.css";
 
-export default function DashboardWorkspace() {
+export default function DashboardWorkspace({ editing = false }) {
     const { dashboard, selectModule } = useDashboard();
     const columnCount = dashboard.layout.columns;
-    const rowCount = dashboard.layout.rows ?? 4;
+
+    if (editing) return <ModuleSettings />;
 
     return (
+        <div className="dashboard__workspace-frame">
         <div
             className="dashboard__workspace"
             style={{
-                "--workspace-columns": columnCount,
-                "--workspace-rows": rowCount,
+                "--cell-size": `${(dashboard.layout.gridSize ?? 1) * 8}px`,
                 "--workspace-gap": `${dashboard.layout.gap}px`,
                 "--workspace-padding": `${dashboard.layout.padding}px`,
             }}
@@ -51,6 +53,7 @@ export default function DashboardWorkspace() {
                     </div>
                 );
             })}
+        </div>
         </div>
     );
 }

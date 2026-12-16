@@ -238,8 +238,8 @@ export function useAuthState() {
         linkError,
 
         login,
-        refreshUser,
         replaceToken,
+        refreshUser,
         startDisplay,
         logout,
         switchNetwork,

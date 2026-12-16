@@ -30,7 +30,7 @@ erDiagram
 | `networks` | Name is unique. `parent_id` is set for sub-networks. Id 1 is `Default`. |
 | `users` | `is_admin` is global. `token_version` signs a user out everywhere when raised. `icon_key` is an R2 key. |
 | `user_networks` | Role per network: `moderator`, `manager`, `user`, `guest`. Moderators need `moderator_since`. |
-| `user_settings` / `user_network_settings` | Language and preferences per user / theme and location per user per network. |
+| `user_settings` / `user_network_settings` | Language and global preferred theme per user / location per user per network. Legacy per-network theme values are used only for migration fallback. See HANDOFF decision 38. |
 | `layouts` | One active row per user, network and device. `version` guards concurrent saves. See `LAYOUT_SPEC.md`. |
 | `themes`, `locations` | `scope` is `network` or `private`. Private rows are deleted with their owner. |
 | `weather_cache`, `network_weather_settings` | Cached forecast per location; weather options per network. |

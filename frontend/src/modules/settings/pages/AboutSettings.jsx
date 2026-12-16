@@ -9,8 +9,10 @@
 import "./about-settings.css";
 
 import { Info, RotateCcw } from "lucide-react";
+import { useState } from "react";
 
 import { useSettings } from "../useSettings";
+import { useDashboard } from "../../dashboard/useDashboard";
 import { useDialog } from "../../../shared/dialog/useDialog";
 import { useLanguage } from "../useLanguage";
 
@@ -29,7 +31,10 @@ const TECH_STACK = [
 
 export default function AboutSettings() {
     const { resetToDefaults } = useSettings();
+    const { resetDashboard } = useDashboard();
     const { openDialog } = useDialog();
+    const [resetting, setResetting] = useState(false);
+    const [resetFailed, setResetFailed] = useState(false);
 
     const T = useLanguage();
     const copy = T?.settings?.about ?? {};
@@ -44,7 +49,18 @@ export default function AboutSettings() {
                     copy.resetMessage,
                 confirmText: copy.resetConfirm,
                 danger: true,
-                onConfirm: () => resetToDefaults(),
+                onConfirm: async () => {
+                    setResetting(true);
+                    setResetFailed(false);
+                    try {
+                        await resetDashboard();
+                        resetToDefaults();
+                    } catch {
+                        setResetFailed(true);
+                    } finally {
+                        setResetting(false);
+                    }
+                },
             },
         });
     };
@@ -101,10 +117,11 @@ export default function AboutSettings() {
                     {copy.resetSectionDescription}
                 </Settings.Description>
 
-                <Button className="about-settings__reset" variant="secondary" onClick={handleReset}>
+                <Button className="about-settings__reset" variant="secondary" onClick={handleReset} disabled={resetting}>
                     <RotateCcw size={16} />
                     {copy.resetButton}
                 </Button>
+                {resetFailed && <p role="alert">{copy.resetFailed}</p>}
             </Settings.Section>
         </div>
     );

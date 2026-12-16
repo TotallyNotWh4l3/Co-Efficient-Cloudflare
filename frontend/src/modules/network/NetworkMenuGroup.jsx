@@ -35,6 +35,12 @@ export default function NetworkMenuGroup() {
 
     if (!networks || networks.length < 2) return null;
 
+    // Keep a subnetwork selectable even when its parent isn't available.
+    const visibleIds = new Set(networks.map(n => n.id));
+    const ordered = networks
+        .filter(n => !visibleIds.has(n.parentId))
+        .flatMap(parent => [parent, ...networks.filter(n => n.parentId === parent.id)]);
+
     // Items keep the menu open; a successful switch remounts the app.
     const handleSelect = (value) => {
         const id = networks.find((n) => String(n.id) === value).id;
@@ -52,12 +58,12 @@ export default function NetworkMenuGroup() {
                 value={String(user.networkId)}
                 onValueChange={(e) => handleSelect(e.value)}
             >
-                {networks.map((network) => (
+                {ordered.map((network) => (
                     <MenuRadioItem
                         key={network.id}
                         value={String(network.id)}
                         className={`sidebar__identity-menu-item network-menu__item${
-                            network.parentId ? " network-menu__item--sub" : ""
+                            visibleIds.has(network.parentId) ? " network-menu__item--sub" : ""
                         }`}
                         closeOnSelect={false}
                     >

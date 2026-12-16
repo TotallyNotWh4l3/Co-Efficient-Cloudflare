@@ -88,6 +88,13 @@ export function useDashboardState(user) {
     // Layout
     // =====================================================
     const layoutRequestRef = useRef(0);
+    const resetDashboard = useCallback(async () => {
+        const state = await dashboardService.reset();
+        layoutRequestRef.current += 1;
+        setDashboard(state);
+        setSelectedModuleId(null);
+    }, []);
+
     const updateLayout = useCallback(async (key, value) => {
         setDashboard((prev) => {
             const layout = { ...prev.layout, [key]: value };
@@ -121,6 +128,7 @@ export function useDashboardState(user) {
             }
         } catch (e) {
             console.error("[useDashboard] Failed to update layout:", e);
+            if (key === "gridSize") throw e;
         }
     }, []);
 
@@ -249,6 +257,7 @@ export function useDashboardState(user) {
         dashboard,
         loading,
         updateLayout,
+        resetDashboard,
         updateDashboard,
         addModule,
         removeModule,

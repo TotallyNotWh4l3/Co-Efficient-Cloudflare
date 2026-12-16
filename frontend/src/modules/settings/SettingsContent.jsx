@@ -10,10 +10,10 @@
 import "./settings-content.css";
 
 import InterfaceSettings from "./pages/InterfaceSettings";
-import ModuleSettings from "./pages/ModuleSettings";
 import DashboardSettings from "./pages/DashboardSettings";
 import AboutSettings from "./pages/AboutSettings";
 import AccountSettings from "../account/AccountSettings";
+import ProfileSettings from "../profile/ProfileSettings";
 import GuestAccessSettings from "../guest/GuestAccessSettings";
 import DisplaySettings from "../display/DisplaySettings";
 import TransitSettings from "../transit/TransitSettings";
@@ -26,7 +26,6 @@ import { SETTINGS_PAGES } from "../../shared/constants/interface/options";
 const PAGE_COMPONENTS = {
     language: InterfaceSettings,
     locations: InterfaceSettings,
-    modules: ModuleSettings,
     dashboard: DashboardSettings,
     account: AccountSettings,
     transit: TransitSettings,
@@ -38,7 +37,7 @@ const PAGE_COMPONENTS = {
     about: AboutSettings,
 };
 
-export default function SettingsContent({ currentPage }) {
+export default function SettingsContent({ currentPage, onEditLayout }) {
     const lang = useLanguage();
     const parent = SETTINGS_PAGES.find((page) => page.id === currentPage)?.parent;
     const CurrentPage = PAGE_COMPONENTS[currentPage];
@@ -48,7 +47,11 @@ export default function SettingsContent({ currentPage }) {
             {CurrentPage ? (
                 <>
                     {parent && parent !== "about" && <div className="settings-content__breadcrumb">{lang.settings.categories[parent]} / {lang.settings.sidebar[currentPage]}</div>}
-                    <CurrentPage section={currentPage} />
+                    {currentPage === "dashboard" ? (
+                        <DashboardSettings onEditLayout={onEditLayout} />
+                    ) : (
+                        <CurrentPage section={currentPage} />
+                    )}
                 </>
             ) : (
                 <div className="settings-content__empty">
