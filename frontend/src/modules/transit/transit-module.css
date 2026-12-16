@@ -6,7 +6,7 @@
 
 .trn-daytype {
     margin: 0;
-    font-size: calc(0.5625 * var(--u));
+    font-size: var(--ui-text-xs);
     font-weight: 700;
     color: var(--color-text-accent);
 }
@@ -14,11 +14,11 @@
 .trn-picker-btn {
     display: grid;
     place-items: center;
-    padding: calc(0.375 * var(--u));
+    padding: var(--ui-space-sm);
     color: var(--color-text-muted);
     background: transparent;
     border: 0;
-    border-radius: calc(0.5 * var(--u));
+    border-radius: var(--ui-radius-md);
     cursor: pointer;
     z-index: 2;
 }
@@ -35,27 +35,27 @@
     right: calc(1.25 * var(--u));
     max-height: 60%;
     margin: 0;
-    padding: calc(0.375 * var(--u));
+    padding: var(--ui-space-sm);
     list-style: none;
     overflow-y: auto;
     background: var(--color-bg-elevated);
     border: var(--hairline) solid var(--color-border);
-    border-radius: calc(0.75 * var(--u));
+    border-radius: var(--ui-radius-xl);
     box-shadow: var(--shadow-lg);
     z-index: 3;
 }
 .trn-picker-item {
     display: flex;
     align-items: center;
-    gap: calc(0.5 * var(--u));
+    gap: var(--ui-space-md);
     width: 100%;
-    padding: calc(0.5 * var(--u)) calc(0.625 * var(--u));
-    font-size: calc(0.75 * var(--u));
+    padding: var(--ui-space-md) var(--ui-space-lg);
+    font-size: var(--ui-text-lg);
     font-weight: 600;
     color: var(--color-text);
     background: transparent;
     border: 0;
-    border-radius: calc(0.5 * var(--u));
+    border-radius: var(--ui-radius-md);
     cursor: pointer;
     text-align: left;
 }
@@ -73,23 +73,23 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: calc(0.625 * var(--u));
+    gap: var(--ui-space-lg);
 }
 
 .trn-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: calc(0.375 * var(--u));
+    gap: var(--ui-space-sm);
     flex-shrink: 0;
 }
 .trn-tab {
-    padding: calc(0.25 * var(--u)) calc(0.75 * var(--u));
-    font-size: calc(0.625 * var(--u));
+    padding: var(--ui-space-xs) var(--ui-space-xl);
+    font-size: var(--ui-text-sm);
     font-weight: 700;
     color: var(--color-text-secondary);
     background: var(--color-surface);
     border: var(--hairline) solid var(--color-border);
-    border-radius: calc(1 * var(--u));
+    border-radius: var(--ui-radius-2xl);
     cursor: pointer;
 }
 .trn-tab--on {
@@ -99,7 +99,7 @@
 }
 .trn-direction {
     margin: 0;
-    font-size: calc(0.6875 * var(--u));
+    font-size: var(--ui-text-md);
     font-weight: 700;
     color: var(--color-text-secondary);
     flex-shrink: 0;
@@ -115,14 +115,14 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: calc(0.25 * var(--u));
+    gap: var(--ui-space-xs);
 }
 .trn-row {
     display: flex;
     align-items: center;
-    gap: calc(0.75 * var(--u));
-    padding: calc(0.375 * var(--u)) calc(0.625 * var(--u));
-    border-radius: calc(0.5 * var(--u));
+    gap: var(--ui-space-xl);
+    padding: var(--ui-space-sm) var(--ui-space-lg);
+    border-radius: var(--ui-radius-md);
     min-width: 0;
 }
 .trn-row--next {
@@ -144,7 +144,7 @@
     flex-direction: column;
 }
 .trn-dest {
-    font-size: calc(0.75 * var(--u));
+    font-size: var(--ui-text-lg);
     font-weight: 700;
     color: var(--color-text);
     overflow: hidden;
@@ -154,8 +154,8 @@
 .trn-meta {
     display: flex;
     align-items: center;
-    gap: calc(0.375 * var(--u));
-    font-size: calc(0.5625 * var(--u));
+    gap: var(--ui-space-sm);
+    font-size: var(--ui-text-xs);
     color: var(--color-text-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -165,7 +165,7 @@
     font-weight: 700;
     color: var(--color-warning);
     background: var(--color-warning-bg);
-    border-radius: calc(0.25 * var(--u));
+    border-radius: var(--ui-radius-xs);
 }
 .trn-access {
     width: calc(0.75 * var(--u));
@@ -175,13 +175,13 @@
 
 .trn-type {
     flex-shrink: 0;
-    padding: calc(0.125 * var(--u)) calc(0.5 * var(--u));
-    font-size: calc(0.5625 * var(--u));
+    padding: var(--ui-space-2xs) var(--ui-space-md);
+    font-size: var(--ui-text-xs);
     font-weight: 800;
     color: var(--color-text-secondary);
     background: var(--color-surface);
     border: var(--hairline) solid var(--color-border);
-    border-radius: calc(1 * var(--u));
+    border-radius: var(--ui-radius-2xl);
 }
 .trn-type--express {
     color: var(--color-warning);
@@ -198,7 +198,7 @@
     flex-shrink: 0;
     min-width: calc(3.5 * var(--u));
     text-align: right;
-    font-size: calc(0.625 * var(--u));
+    font-size: var(--ui-text-sm);
     font-weight: 700;
     color: var(--color-text-secondary);
     white-space: nowrap;
@@ -210,20 +210,20 @@
 /* ---------- Compact departure list (board view) ----------
    Less card padding, header gap, row padding and row gaps so more departures fit. */
 .trn-card--board {
-    padding: calc(0.75 * var(--u));
+    padding: var(--ui-space-xl);
 }
 .trn-card--board .sch-header {
-    padding-bottom: calc(0.5 * var(--u));
-    margin-bottom: calc(0.375 * var(--u));
+    padding-bottom: var(--ui-space-md);
+    margin-bottom: var(--ui-space-sm);
 }
 .trn-card--board .trn-content {
-    gap: calc(0.375 * var(--u));
+    gap: var(--ui-space-sm);
 }
 .trn-card--board .trn-list {
-    gap: calc(0.125 * var(--u));
+    gap: var(--ui-space-2xs);
 }
 .trn-card--board .trn-row {
-    gap: calc(0.5 * var(--u));
+    gap: var(--ui-space-md);
     padding: calc(0.1875 * var(--u)) calc(0.4375 * var(--u));
 }
 .trn-card--board .trn-picker {

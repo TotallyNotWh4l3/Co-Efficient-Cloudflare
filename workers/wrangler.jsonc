@@ -64,6 +64,15 @@
                 "limit": 20,
                 "period": 60
             }
+        },
+        // Requests per guest session and address.
+        {
+            "name": "GUEST_LIMITER",
+            "namespace_id": "1004",
+            "simple": {
+                "limit": 600,
+                "period": 60
+            }
         }
     ],
     // Same port the frontend's .env.development already points at.

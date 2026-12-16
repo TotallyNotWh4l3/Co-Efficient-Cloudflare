@@ -5,7 +5,7 @@ import { RANK, ROLES, NETWORK_ROLES, atLeast } from "../../lib/permissions.js";
 import { resolveNetwork } from "../../lib/access.js";
 import { hashPassword, verifyPassword } from "../../lib/password.js";
 import { issueToken } from "../../lib/token.js";
-import { TARGET_SQL, checkAuthority as check, upsertMembership } from "../../lib/authority.js";
+import { TARGET_SQL, checkAuthority as check, upsertMembership, membershipScope } from "../../lib/authority.js";
 import { audit } from "../../lib/audit.js";
 import { MAX_ICON_BYTES, iconVersion, sniffImage } from "../../lib/icon.js";
 import { bumpSync, now, isUniqueError } from "../../lib/sync.js";
@@ -309,6 +309,11 @@ users.patch("/:id/password", async (c) => {
     if (!target) return c.json({ message: "User not found." }, 404);
     const denied = await checkAuthority(c, target, null);
     if (denied) return c.json({ message: denied }, 403);
+
+    // A password opens every network the account is in, so all of them must be the caller's.
+    if (c.get("access").role !== "admin" && (await membershipScope(c.env.DB, c.get("user").id, target.id)).outside > 0) {
+        return c.json({ message: "This account also belongs to another network. Ask the Administrator." }, 403);
+    }
 
     const hash = await hashPassword(password, c.env.PASSWORD_PEPPER);
     await c.env.DB.batch([

@@ -192,6 +192,16 @@ Step 1 is mostly in place under `workers/`:
 - December 14, 2026 (untested): Settings > Networks (`modules/network/NetworkSettings.jsx`, Moderator and above: create, rename, delete; Administrators create top-level networks, Moderators sub-networks); Settings > Users gained batch creation and bulk network attachment (`BatchUserSettings.jsx`); Settings > Account (`modules/account/`, User and above: display name, icon upload resized to 256x256 in the browser, password change that stores the new token); `UserAvatar` shows the icon in the header user button; `DevQuickLogin`, its CSS and `devLogin`/`getDevUsers` are removed (the Worker never had those routes); guest request limit (decision 29). Icons still need the R2 bucket (see `wrangler.jsonc`); until then the Account page says icon storage is not set up.
 - Repo clean-up (December 13, 2026): `backend/`, `infra/`, `start.bat`, the old `LOCAL.md` and the AWS root scripts are removed; `LOCAL.md`, `README.md`, `.gitignore` and the root `package.json` are rewritten for Cloudflare. The transit format doc and sample timetables moved to `docs/transit/`. Left for later: the frontend's dev quick-login code (`DevQuickLogin.jsx`, the Worker has no such route) and old comments that mention `backend/`.
 
+**Update (December 13, 2026, untested)**
+
+- Settings > Networks (`modules/network/NetworkSettings.jsx`, Moderator and above): create, rename and delete networks and sub-networks, manage members.
+- Settings > Profile (`modules/profile/`, User and above): display name, icon (shrunk to 256x256 JPEG) and password change; the sidebar shows the icon.
+- Dev quick login removed.
+- Guest requests are limited to 600 per minute per session and IP (`GUEST_LIMITER` in `wrangler.jsonc`).
+- These replace the earlier "not done" notes for the icon upload screen, storing the new token, `DevQuickLogin.jsx` and guest rate limits.
+- WS0 documents written: `DATA_MODEL.md`, `API.md`, `LAYOUT_SPEC.md`.
+- Still open: enable R2 (`coefficient-icons`).
+
 ### WS9 – Admin dashboard
 
 - Depends on: WS1, WS2

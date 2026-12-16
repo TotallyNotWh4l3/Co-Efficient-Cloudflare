@@ -19,7 +19,7 @@
     color: var(--color-text);
     background: linear-gradient(135deg, var(--color-bg-elevated) 0%, var(--color-surface) 100%);
     border: var(--hairline) solid var(--color-border);
-    border-radius: calc(1 * var(--u));
+    border-radius: var(--ui-radius-2xl);
     box-shadow: var(--shadow-md);
     overflow: hidden;
     box-sizing: border-box;
@@ -29,7 +29,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: calc(0.5 * var(--u));
+    gap: var(--ui-space-md);
     max-width: 100%;
     min-width: 0;
 }
@@ -65,7 +65,7 @@
 }
 
 .clk-date {
-    font-size: calc(0.75 * var(--u));
+    font-size: var(--ui-text-lg);
     color: var(--color-text-secondary);
     text-align: center;
     max-width: 100%;
@@ -80,11 +80,11 @@
     right: calc(0.5 * var(--u));
     display: grid;
     place-items: center;
-    padding: calc(0.375 * var(--u));
+    padding: var(--ui-space-sm);
     color: var(--color-text-muted);
     background: transparent;
     border: 0;
-    border-radius: calc(0.5 * var(--u));
+    border-radius: var(--ui-radius-md);
     cursor: pointer;
     opacity: 0.6;
     transition:
@@ -105,20 +105,20 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: calc(0.375 * var(--u));
-    padding: calc(0.625 * var(--u));
+    gap: var(--ui-space-sm);
+    padding: var(--ui-space-lg);
     background: var(--color-bg-elevated);
     border-top: var(--hairline) solid var(--color-border);
     z-index: 1;
 }
 .clk-chip {
-    padding: calc(0.25 * var(--u)) calc(0.625 * var(--u));
-    font-size: calc(0.625 * var(--u));
+    padding: var(--ui-space-xs) var(--ui-space-lg);
+    font-size: var(--ui-text-sm);
     font-weight: 700;
     color: var(--color-text-secondary);
     background: var(--color-surface);
     border: var(--hairline) solid var(--color-border);
-    border-radius: calc(1 * var(--u));
+    border-radius: var(--ui-radius-2xl);
     cursor: pointer;
 }
 .clk-chip--on {

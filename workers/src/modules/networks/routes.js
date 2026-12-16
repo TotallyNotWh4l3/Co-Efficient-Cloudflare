@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { authenticate } from "../../middleware/authenticate.js";
 import { RANK, NETWORK_ROLES, atLeast } from "../../lib/permissions.js";
 import { resolveNetwork } from "../../lib/access.js";
-import { TARGET_SQL, checkAuthority, upsertMembership } from "../../lib/authority.js";
+import { TARGET_SQL, checkAuthority, upsertMembership, membershipScope } from "../../lib/authority.js";
 import { audit } from "../../lib/audit.js";
 import { bumpSync, now, isUniqueError } from "../../lib/sync.js";
 
@@ -289,6 +289,11 @@ networks.put("/:id/members/:userId", async (c) => {
         .bind(network.id, Number(c.req.param("userId")))
         .first();
     if (!member) return c.json({ message: "User not found." }, 404);
+    // Only an Administrator can bring in an outsider (including a user with no network yet).
+    // The answer is "not found", so outsiders can't be discovered by trying ids.
+    if (!actor.is_admin && (await membershipScope(c.env.DB, actor.id, member.id)).inside === 0) {
+        return c.json({ message: "User not found." }, 404);
+    }
     if (member.is_admin) return c.json({ message: "Administrators already have access to every network." }, 400);
 
     if (member.role === null) {
