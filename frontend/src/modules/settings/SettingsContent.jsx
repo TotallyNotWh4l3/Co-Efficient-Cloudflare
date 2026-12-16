@@ -17,10 +17,6 @@ import AccountSettings from "../account/AccountSettings";
 import GuestAccessSettings from "../guest/GuestAccessSettings";
 import DisplaySettings from "../display/DisplaySettings";
 import TransitSettings from "../transit/TransitSettings";
-<<<<<<< HEAD
-import ProfileSettings from "../profile/ProfileSettings";
-=======
->>>>>>> 8617622f52573930d5d24700986b6f5debb17612
 import NetworkSettings from "../network/NetworkSettings";
 import UserManagementSettings from "../users/UserManagementSettings";
 import { useLanguage } from "./useLanguage";
