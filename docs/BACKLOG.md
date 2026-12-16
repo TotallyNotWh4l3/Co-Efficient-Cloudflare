@@ -1,17 +1,17 @@
 # Backlog
 
-Added December 13, 2026. Nothing here has been started.
+Remaining work and acceptance checks from the December 14 snapshot.
 
 ## Bugs and UI fixes
 
-- [ ] Guest session: "Use current dashboard layout" doesn't work.
+- [ ] Verify the written guest dashboard fix (virtual user id 0).
 - [ ] Calendar: replace the two separate start and end inputs with one range picker.
 - [ ] Tags section: remove the unnecessary line break.
 
 ## Administrator features
 
-- [ ] Change the defaults that new users get.
-- [ ] Change the guest layout.
+- Administrator-editable defaults are deferred (decision 31).
+- [ ] Guest layout selection/building via the saved-layout library.
 
 ## Accounts and networks
 
@@ -27,8 +27,15 @@ Added December 13, 2026. Nothing here has been started.
 - [x] Isolation (user and network management, untested): users and Managers of one network can't be seen or managed by another network's staff.
       Only an Administrator can add an outside account to a network or reset the password of an account shared with another network.
       Content endpoints (announcements, schedule and so on) haven't been audited.
-- [ ] Create users in batches.
-- [ ] Select several users at once to add to a network.
+- [ ] Verify implemented batch user creation and network attachment.
+
+## Dashboard and deployment
+
+- [ ] Saved-layout library and editor acceptance (see DASHBOARD_EDITOR_PROGRESS.md).
+- [ ] Remaining shared-control migrations and module restyle.
+- [ ] Resolve duplicate GUEST_LIMITER entries in Wrangler configuration.
+- [ ] Confirm R2 bucket exists and verify icon upload.
+- [ ] Verify guest write rejection and content isolation.
 
 ## How guest sessions pick a network
 

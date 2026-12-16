@@ -1,15 +1,11 @@
-> **注意 (Cloudflare版):** 時刻表は `backend/data/transit/` のファイルではなく、D1 に保存されます。manager 以上が `PUT /api/transit/stops` に下記の JSON を送って登録・更新し、`DELETE /api/transit/stops/:id` で削除します。ファイルの自動再読み込みと `GET /api/transit/errors` はありません (不正な JSON はアップロード時に 400 で拒否されます)。書式の説明は引き続き有効です。
-
 # 交通モジュール — 時刻表JSONの書き方
 
-駅・バス停の時刻表は `backend/data/transit/` に置いた JSON ファイルから読み込まれます。
-新しい駅を追加するときは、`_template.json` をコピーして書き換えてください。
+駅・バス停の時刻表は Cloudflare D1 にネットワーク単位で保存されます。`_template.json` をコピーして編集し、Manager 以上が Settings → Transit からアップロードします。
 
-- ファイル名は自由です (例: `tsu.json`)。`_` で始まるファイルは読み込まれません。
-- 1ファイルに複数の駅/バス停を入れても、1駅1ファイルでも構いません。
-- ファイルを保存すると、次のアクセス時に自動で再読み込みされます (サーバー再起動は不要)。
-- 書式に誤りがあるファイルは**丸ごとスキップ**されます。原因は `GET /api/transit/errors` (manager 以上)
-  とサーバーのログに、場所つきで表示されます。
+- 登録・更新: `PUT /api/transit/stops`（version 2 の JSON）
+- 削除: `DELETE /api/transit/stops/:id`
+- 不正な JSON は 400 で拒否されます。ファイルの自動再読み込みはありません。
+- サブネットワークは親の停留所を継承し、同じ ID の独自データが優先されます。
 
 ## 構造
 
@@ -27,7 +23,7 @@
 | 場所 | 項目 | 必須 | 説明 |
 | --- | --- | --- | --- |
 | ファイル | `version` | ○ | `2` 固定 |
-| stop | `id` | ○ | 英小文字・数字・ハイフン。全ファイルで重複不可 (例: `hisai`) |
+| stop | `id` | ○ | 英小文字・数字・ハイフン。同一ネットワーク内で一意 (例: `hisai`) |
 | stop | `type` | ○ | `"station"` または `"busStop"` |
 | stop | `name` | ○ | 表示名 |
 | direction | `id` / `label` | ○ | `id` は駅内で重複不可。`label` は表示名 (例: `名古屋方面`) |
@@ -55,6 +51,6 @@
 
 ## 確認のしかた
 
-1. ファイルを保存する
-2. `GET /api/transit/stops` に駅が表示されるか確認する
-3. 表示されなければ `GET /api/transit/errors` (またはサーバーのログ) を見る
+1. JSON を保存し、Settings → Transit からアップロードする。
+2. `GET /api/transit/stops` に駅が表示されるか確認する。
+3. エラーがある場合はアップロード時の応答を確認する。

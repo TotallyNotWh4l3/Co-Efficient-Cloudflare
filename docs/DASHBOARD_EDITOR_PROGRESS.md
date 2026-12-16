@@ -25,7 +25,7 @@ The editor renders static placeholders with module names and spans. Live modules
 - New dashboards start empty. Add **Placeholder** from the editor to try placement without running a live module.
 - Confirming **Reset to Defaults** clears the current dashboard’s modules, restores the default grid settings, and resets the existing user preferences and module defaults.
 - The dashboard API stores the cell-size multiplier as `layout.gridSize`. Older layouts without a value use 1. Stored `columns`, `rows`, and row-major `cellIndex` still govern placement.
-- The Settings-only entry point supersedes the older proposal for an edit button on the dashboard. Weather Lab remains separate and served as a reference for the editing interactions.
+- The Settings-only entry point is the current design. Weather Lab remains separate and served as a reference for the editing interactions.
 
 ## Remaining work
 
