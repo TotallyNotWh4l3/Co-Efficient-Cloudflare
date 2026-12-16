@@ -19,3 +19,19 @@
 .le-panel,.le-inspector { padding:16px; flex:1; overflow:auto; min-height:0; }
 .le-inspector { border-top:1px solid var(--color-border); }
 .le-status { border-bottom:0; border-top:1px solid var(--color-border); font-size:12px; color:var(--color-text-muted); }
+
+.le-canvas { overflow: hidden; }
+.layout-editor .le-static-module { position:absolute; box-sizing:border-box; display:flex; flex-direction:column; gap:6px; overflow:hidden; padding:4px; white-space:normal; border-radius:4px; background:var(--color-element); font-size:20px; }
+.le-static-module > * { flex-shrink:0; max-width:100%; }
+.le-static-module strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.le-static-module span { font-size:14px; color:var(--color-text-muted); }
+.layout-editor .le-static-module[aria-pressed=true] { outline:2px solid var(--color-accent); outline-offset:-2px; }
+.le-search { width:100%; box-sizing:border-box; font:inherit; color:inherit; background:var(--color-element); border:1px solid var(--color-border); padding:9px; border-radius:5px; margin-bottom:12px; }
+.le-library { display:flex; flex-direction:column; gap:6px; }
+.layout-editor .le-library button { justify-content:flex-start; text-align:left; min-width:0; }
+.le-library button span { flex:1; overflow:hidden; text-overflow:ellipsis; }
+.le-library svg { flex-shrink:0; color:var(--color-accent); }
+.le-properties { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.le-properties div { border:1px solid var(--color-border); padding:8px; border-radius:4px; }
+.le-properties dt { text-transform:capitalize; color:var(--color-text-muted); }
+.le-properties dd { margin:4px 0 0; font-variant-numeric:tabular-nums; }
