@@ -1,6 +1,6 @@
 {
     "$schema": "node_modules/wrangler/config-schema.json",
-    "name": "co-efficient",
+    "name": "app",
     "main": "src/index.js",
     "compatibility_date": "2026-09-01",
     // The built frontend. /api/* goes to the Worker, everything else is a static file.
