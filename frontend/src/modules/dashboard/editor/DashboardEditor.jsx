@@ -3,6 +3,8 @@ import { Grid3X3, Magnet, MousePointer2, Minus, Plus, Maximize, Layers, LayoutGr
 import { CANVAS, GRID_SIZES, fitScale } from "./geometry";
 import "./dashboard-editor.css";
 import { translateGroup, duplicateGroup, intersects } from "./groupGeometry";
+import { draftKey, sourceVersion, readDraft, writeDraft } from "./draftStorage";
+import { useAuth } from "../../auth/useAuth";
 import { useDashboard } from "../useDashboard";
 import { useSettings } from "../../settings/useSettings";
 import { previewModules, findFreeRect, validRect, gestureRect } from "./moduleGeometry";
@@ -10,19 +12,23 @@ import { MODULE_LIBRARY, moduleInfo, moduleLabel, StaticModule } from "./moduleL
 
 export default function DashboardEditor({ onClose }) {
     const { dashboard, loading } = useDashboard();
+    const { user } = useAuth();
     const { settings } = useSettings();
     if (loading) return <section className="layout-editor"><p>Loading dashboard…</p><button onClick={onClose}>Cancel</button></section>;
-    return <EditorSession dashboard={dashboard} settings={settings} onClose={onClose} />;
+    return <EditorSession key={draftKey(user,dashboard)} storageKey={draftKey(user,dashboard)} dashboard={dashboard} settings={settings} onClose={onClose} />;
 }
 
-function EditorSession({ dashboard, settings, onClose }) {
-    const [modules, setModules] = useState(() => previewModules(dashboard));
+function EditorSession({ dashboard, settings, onClose, storageKey }) {
+    const [source] = useState(() => sourceVersion(dashboard));
+    const [initial] = useState(() => readDraft({getItem: key => window.localStorage.getItem(key)}, storageKey, source, previewModules(dashboard)));
+    const [modules, setModules] = useState(initial.modules);
     const [ids, setIds] = useState([]);
     const selectedId = ids.length === 1 ? ids[0] : null;
     const select = (id, shift) => setIds(old => shift ? old.includes(id) ? old.filter(x=>x!==id) : [...old,id] : [id]);
     const [past,setPast] = useState([]), [future,setFuture] = useState([]);
     const current = useRef(modules); current.current = modules;
-    const baseline = useRef(JSON.stringify(modules));
+    const [baseline, setBaseline] = useState(() => JSON.stringify(modules));
+    const [saved, setSaved] = useState(initial.saved);
     const clipboard = useRef([]);
     const [marquee,setMarquee] = useState(null);
     const [pan,setPan] = useState(false);
@@ -32,10 +38,25 @@ function EditorSession({ dashboard, settings, onClose }) {
     const undo = () => {if(!past.length || gesture.current)return;const next=past.at(-1);setFuture(f=>[current.current,...f]);setPast(p=>p.slice(0,-1));current.current=next;setModules(next);setIds([]);};
     const redo = () => {if(!future.length || gesture.current)return;const next=future[0];const before=current.current;setPast(p=>[...p,before]);setFuture(f=>f.slice(1));current.current=next;setModules(next);setIds([]);};
     const [query, setQuery] = useState("");
-    const [notice, setNotice] = useState("");
-    const dirty = JSON.stringify(modules) !== baseline.current;
+    const [notice, setNotice] = useState(initial.notice);
+    const dirty = JSON.stringify(modules) !== baseline;
     const selected = modules.find(module => module.id === selectedId);
-    const close = () => { if (!dirty || window.confirm("Discard unsaved preview changes?")) onClose(); };
+    const stale = sourceVersion(dashboard) !== source;
+    const close = () => { if (!gesture.current && (!dirty || window.confirm("Discard changes since the last local checkpoint?"))) onClose(); };
+    const save = (exit = false) => {
+        if (gesture.current || stale || !storageKey) return;
+        try {
+            writeDraft(window.localStorage, storageKey, source, current.current);
+            setBaseline(JSON.stringify(current.current)); setSaved(true); setNotice("Local checkpoint saved. Live dashboard unchanged.");
+            if (exit) onClose();
+        } catch { setNotice("Local checkpoint failed. Your changes are still in the editor."); }
+    };
+    useEffect(() => {
+        if (!dirty) return;
+        const warn = e => { e.preventDefault(); e.returnValue = ''; };
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [dirty]);
     const viewport = useRef(null);
     const [size, setSize] = useState({ width: 0, height: 0 });
     const [grid, setGrid] = useState(24);
@@ -116,7 +137,7 @@ function EditorSession({ dashboard, settings, onClose }) {
     useEffect(()=>{const key=e=>{if(e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;if(k==='alt'&&gesture.current?.kind==='module'){e.preventDefault();if(!e.repeat)refreshModifier(true);return;}if(k===' '){space.current=true;e.preventDefault();return;}if(k==='escape'){if(gesture.current)finish({pointerId:gesture.current.pointerId},true);else setIds([]);return;}if(gesture.current)return;let handled=true;if(ctrl&&k==='z')e.shiftKey?redo():undo();else if(ctrl&&k==='y')redo();else if(ctrl&&k==='a')setIds(modules.map(m=>m.id));else if(ctrl&&k==='d')duplicate();else if(ctrl&&(k==='c'||k==='x')){clipboard.current=structuredClone(modules.filter(m=>ids.includes(m.id)));if(k==='x')remove();}else if(ctrl&&k==='v')duplicate(clipboard.current);else if(k==='delete')remove();else if(k==='f')setZoom(null);else if(k==='v')setPan(false);else if(k.startsWith('arrow')&&ids.length){const step=(snap?grid:1)*(e.shiftKey?5:1);const next=translateGroup(modules,ids,k==='arrowleft'?-step:k==='arrowright'?step:0,k==='arrowup'?-step:k==='arrowdown'?step:0);if(next)apply(next);}else handled=false;if(handled)e.preventDefault();};const up=e=>{if(e.key===' ')space.current=false;if(e.key==='Alt'&&gesture.current?.kind==='module'){e.preventDefault();refreshModifier(false);}};const blur=()=>{space.current=false;};window.addEventListener('keydown',key);window.addEventListener('keyup',up);window.addEventListener('blur',blur);return()=>{window.removeEventListener('keydown',key);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);};});
     return (
         <section className="layout-editor" aria-label="Dashboard layout editor">
-            <header className="le-header"><strong>Layout Editor</strong><span className="le-muted">{dirty ? "Unsaved preview changes" : "Module preview · Not saved"}</span><div className="le-spacer"/><button onClick={close}><X size={16}/> Cancel</button><button disabled title="Persistence is not implemented">Save</button><button disabled>Save &amp; exit</button></header>
+            <header className="le-header"><strong>Layout Editor</strong><span className="le-muted">{stale ? "Server dashboard changed · Save blocked" : dirty ? "Unsaved preview changes" : saved ? "Local checkpoint saved" : "Module preview · Not saved"}</span><div className="le-spacer"/><button disabled={activeGesture} onClick={close}><X size={16}/> Cancel</button><button disabled={!dirty || activeGesture || stale || !storageKey} onClick={()=>save()} title="Save local checkpoint only">Save</button><button disabled={!dirty || activeGesture || stale || !storageKey} onClick={()=>save(true)} title="Save local checkpoint and close">Save &amp; exit</button></header>
             <nav className="le-toolbar" aria-label="Editor tools">
                 <button aria-pressed={!pan} onClick={()=>setPan(false)} title="Select"><MousePointer2 size={17}/></button>
                 <button aria-pressed={pan} onClick={()=>setPan(!pan)} title="Pan"><Hand size={17}/></button><button disabled={!past.length||activeGesture} onClick={undo} title="Undo"><Undo2 size={17}/></button><button disabled={!future.length||activeGesture} onClick={redo} title="Redo"><Redo2 size={17}/></button><button disabled={!ids.length||activeGesture} onClick={()=>duplicate()} title="Duplicate"><Copy size={17}/></button><button aria-pressed={visible} onClick={() => setVisible(!visible)} title="Show grid"><Grid3X3 size={17}/> Grid</button>
