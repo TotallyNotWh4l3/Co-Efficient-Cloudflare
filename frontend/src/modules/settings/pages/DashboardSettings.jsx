@@ -1,131 +1,118 @@
-// ===================================================
-// ファイル名: DashboardSettings.jsx
-// 作成日: 2026/08/27
-// 作成者: ゴンザガ　ウェイン
-// 概要: ダッシュボード設定ページ コンポーネント
-// ===================================================
-
+import { layoutErrorText } from "../../dashboard/editor/layoutLocalization";
 import "./dashboard-settings.css";
-
-import { LayoutGrid } from "lucide-react";
-import { useState } from "react";
-
+import { LayoutGrid, Pencil, Trash2, Check, Plus, Lock, Network, Layers } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useDashboard } from "../../dashboard/useDashboard";
 import { useLanguage } from "../useLanguage";
-
+import { useAuth } from "../../auth/useAuth";
+import { layoutService, renderRect } from "../../dashboard/layoutService";
 import Settings from "../components/SettingsComponents";
+import Switch from "../../../common/ui/Switch";
+import Select from "../../../common/ui/Select";
+import TextInput from "../../../common/ui/TextInput";
 import Slider from "../../../common/ui/Slider";
 import Button from "../../../common/ui/Button";
-import Select from "../../../common/ui/Select";
 
-const FIELDS = [
-    { key: "gap", min: 0, max: 48, unit: "px" },
-    { key: "padding", min: 0, max: 48, unit: "px" },
-];
-
-export default function DashboardSettings({ onEditLayout }) {
-    const copy = useLanguage().settings.dashboard;
-
-    return (
-        <div className="dashboard-settings">
-            <Settings.Title Icon={LayoutGrid}>{copy.title}</Settings.Title>
-            <Settings.Section>
-                <Settings.SectionTitle>{copy.pickLayout}</Settings.SectionTitle>
-                <Select label={copy.pickLayout} emptyLabel={copy.noLayouts} disabled />
-            </Settings.Section>
-            <Settings.Section>
-                <Button onClick={onEditLayout}>{copy.editTab}</Button>
-            </Settings.Section>
-            <LayoutSettings />
-        </div>
-    );
+function LayoutPreview({ data, gap = data?.gap ?? 16, padding = data?.padding ?? 16, className = "", label }) {
+    if (!data?.canvas) return null;
+    return <svg viewBox={`0 0 ${data.canvas.width} ${data.canvas.height}`} className={className} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+        {data.modules.map(module => <rect key={module.id} {...renderRect(module.rect, data.canvas, gap, padding)} />)}
+    </svg>;
 }
 
-function LayoutSettings() {
-    const { dashboard, updateLayout } = useDashboard();
-    const [saving, setSaving] = useState(false);
-    const [sizeError, setSizeError] = useState(false);
-    const [draftSize, setDraftSize] = useState(null);
-
-    const T = useLanguage();
-    const copy = T?.settings?.dashboard ?? {};
-
-    const layout = dashboard?.layout ?? { columns: 3, rows: 4, gap: 16, padding: 16 };
-    const savedSize = layout.gridSize ?? 1;
-    const size = draftSize ?? savedSize;
-
-    async function changeSize(value) {
-        if (value === savedSize) {
-            setDraftSize(null);
-            return;
-        }
-        setSaving(true);
-        setSizeError(false);
-        try {
-            await updateLayout("gridSize", value);
-        } catch {
-            setSizeError(true);
-        } finally {
-            setDraftSize(null);
-            setSaving(false);
-        }
-    }
-
+export default function DashboardSettings({ onEditLayout, selectedLayoutId }) {
+    const language = useLanguage();
+    const t = language.settings.layoutResources;
+    const editor = language.layoutEditor;
+    const { user } = useAuth();
+    const { reload } = useDashboard();
+    const [library,setLibrary] = useState(null);
+    const [selected,setSelected] = useState(null);
+    const [name,setName] = useState("");
+    const [blank,setBlank] = useState(false);
+    const [scope,setScope] = useState("private");
+    const [creating,setCreating] = useState(false);
+    const [renaming,setRenaming] = useState(false);
+    const [renameValue,setRenameValue] = useState("");
+    const [busy,setBusy] = useState(false);
+    const [error,setError] = useState("");
+    const [appearance,setAppearance] = useState(null);
+    const shared = ["manager","moderator","admin"].includes(user?.role);
+    useEffect(() => { let live = true; layoutService.list().then(data => { if(live) { setLibrary(data); setSelected(data.layouts.some(item=>item.id===selectedLayoutId) ? selectedLayoutId : data.activeId); } }).catch(e => {if(live)setError(layoutErrorText(e,"loadFailed"));}); return () => { live=false; }; }, [selectedLayoutId]);
+    const resource = library?.layouts.find(item => item.id === selected);
+    const data = resource?.data;
+    const displayName = item => item?.scope === "preset" && item.id === `default-${item.device}` ? editor.presetNames[item.device] ?? item.name : item?.name;
+    const style = appearance ?? {gap:resource?.presentation?.gap ?? data?.gap ?? 16,padding:resource?.presentation?.padding ?? data?.padding ?? 16};
+    const run = async fn => { setBusy(true);setError("");try { await fn(); } catch(e) {setError(layoutErrorText(e,"operationFailed"));} finally {setBusy(false);} };
+    const apply = () => run(async () => {
+        await layoutService.apply(resource.id, style);
+        await reload?.({silent:true});
+        const next = await layoutService.list();setLibrary(next);setAppearance(null);
+    });
+    const rename = () => run(async () => {
+        await layoutService.save(resource.id,{name:renameValue.trim(),version:resource.version,data:resource.data});
+        setLibrary(await layoutService.list());setRenaming(false);await reload?.({silent:true});
+    });
+    const remove = () => {
+        if (!window.confirm(t.deleteConfirm.replace("{name}",resource.name))) return;
+        return run(async()=>{await layoutService.remove(resource.id);const next=await layoutService.list();setLibrary(next);setSelected(next.activeId);setAppearance(null);setRenaming(false);await reload?.({silent:true});});
+    };
     return (
-        <div className="dashboard-settings">
-            <Settings.Description>{copy.description}</Settings.Description>
-
-            <Settings.Section>
-                <Settings.SectionTitle>{copy.layout?.title}</Settings.SectionTitle>
-
-                <Settings.Description>{copy.layout?.description}</Settings.Description>
-
-                <div className="dashboard-settings__layout">
-                <div
-                    className="dashboard-settings__preview"
-                    aria-hidden="true"
-                    style={{
-                        "--preview-cell": `${size * 8}px`,
-                        "--preview-pitch": `${size * 8 + layout.gap}px`,
-                        "--preview-padding": `${layout.padding}px`,
-                    }}
-                />
-
-                <div className="dashboard-settings__controls">
-                <Settings.Row>
-                    <span className="dashboard-settings__name">{copy.layout?.gridSize}</span>
-                    <Slider
-                        label={copy.layout?.gridSize}
-                        min={1}
-                        max={12}
-                        value={size}
-                        onValueChange={setDraftSize}
-                        onValueChangeEnd={changeSize}
-                        disabled={saving || !dashboard}
-                    />
-                    <output className="dashboard-settings__value">{size * 8} px</output>
-                </Settings.Row>
-                {sizeError && <p role="alert">{copy.layout?.gridSizeFailed}</p>}
-                {FIELDS.map(({ key, min, max, unit }) => (
-                    <Settings.Row key={key}>
-                        <span className="dashboard-settings__name">{copy.layout?.[key]}</span>
-                        <Slider
-                            min={min}
-                            max={max}
-                            value={layout[key]}
-                            disabled={saving}
-                            label={copy.layout?.[key]}
-                            onValueChange={(next) => updateLayout(key, next)}
-                        />
-                        <output className="dashboard-settings__value">
-                            {layout[key]}
-                            {unit}
-                        </output>
-                    </Settings.Row>
-                ))}
-                </div>
-                </div>
-            </Settings.Section>
+        <div className="dashboard-settings phase7-layout-settings">
+            <Settings.Title Icon={LayoutGrid}>{t.title}</Settings.Title>
+            <Settings.Divider mod="thick" />
+            {error && <p className="phase7-layout-error" role="alert">{editor[error] ?? editor.operationFailed}</p>}
+            {!library && !error && <p>{t.loading}</p>}
+            {library && <>
+                <Settings.Section className="phase7-layout-section">
+                    {[["preset", t.presets, Layers], ["network", t.networkLayouts, Network], ["private", t.privateLayouts, Lock]].map(([key, label, Icon]) => {
+                        const items = library.layouts.filter(item => item.scope === key);
+                        if (!items.length) return null;
+                        return <div className="phase7-layout-group" key={key}>
+                            <h3><Icon size={16} aria-hidden="true" />{label}</h3>
+                            <div className="phase7-layout-list">
+                                {items.map(item => <Button key={item.id} type="button" variant="secondary" className="phase7-layout-card" aria-pressed={selected === item.id} disabled={busy} onClick={() => { setSelected(item.id); setAppearance(null); setRenaming(false); }}>
+                                    <LayoutPreview data={item.data} gap={item.presentation?.gap ?? item.data.gap} padding={item.presentation?.padding ?? item.data.padding} className="phase7-layout-thumbnail" />
+                                    <span className="phase7-layout-card-name">{displayName(item)}</span>
+                                    <span className="phase7-layout-card-state">{library.activeId === item.id && <><Check size={14} aria-hidden="true" />{t.active}</>}{selected === item.id && library.activeId !== item.id && t.selected}</span>
+                                </Button>)}
+                            </div>
+                        </div>;
+                    })}
+                    <div className="phase7-layout-actionbar">
+                        <div className="phase7-layout-actions">
+                            <Button variant="secondary" disabled={!resource?.editable || busy} onClick={() => onEditLayout(resource)}><Pencil size={16} />{t.edit}</Button>
+                            <Button disabled={busy} onClick={() => { setCreating(!creating); setRenaming(false); setName(""); setBlank(false); setScope("private"); }}><Plus size={16} />{t.create}</Button>
+                        </div>
+                        {resource?.editable && <div className="phase7-layout-actions">
+                            <Button variant="secondary" disabled={busy} onClick={() => { setRenameValue(resource.name); setRenaming(!renaming); setCreating(false); }}><Pencil size={16} />{t.rename}</Button>
+                            <Button variant="danger" disabled={busy} onClick={remove}><Trash2 size={16} />{t.delete}</Button>
+                        </div>}
+                    </div>
+                    {renaming && <div className="phase7-layout-create">
+                        <Settings.SectionTitle>{t.rename}</Settings.SectionTitle>
+                        <TextInput value={renameValue} aria-label={t.name} maxLength={100} onChange={e => setRenameValue(e.target.value)} />
+                        <div className="phase7-layout-actions phase7-layout-end"><Button variant="secondary" onClick={() => setRenaming(false)}>{t.cancel}</Button><Button disabled={busy || !renameValue.trim()} onClick={rename}>{t.rename}</Button></div>
+                    </div>}
+                    {creating && <div className="phase7-layout-create">
+                        <Settings.SectionTitle>{t.create}</Settings.SectionTitle>
+                        <TextInput aria-label={t.name} placeholder={t.name} value={name} onChange={e => setName(e.target.value)} maxLength={100} />
+                        <div className="phase7-layout-base"><span className={blank ? "phase7-layout-base-disabled" : ""}>{t.basedOn}: <strong>{displayName(resource) ?? t.none}</strong></span><Switch label={t.blank} checked={blank} onCheckedChange={setBlank} /></div>
+                        {shared && <Select label={t.visibility} value={scope} onValueChange={setScope} options={[{ id: "private", label: t.private }, { id: "network", label: t.network }]} />}
+                        <div className="phase7-layout-actions phase7-layout-end"><Button variant="secondary" onClick={() => setCreating(false)}>{t.cancel}</Button><Button disabled={busy || !name.trim() || (!blank && !resource)} onClick={() => onEditLayout({ baseId: resource?.id, name: name.trim(), scope, device: "desktop", data: blank ? { schemaVersion: 2, canvas: { width: 1920, height: 1080 }, gridSize: 24, gap: 16, padding: 16, modules: [] } : { ...data, ...style, schemaVersion: 2, modules: structuredClone(data.modules) } })}>{t.createEdit}</Button></div>
+                    </div>}
+                </Settings.Section>
+                {data && <Settings.Section className="phase7-layout-section">
+                    <Settings.SectionTitle>{t.preview}</Settings.SectionTitle>
+                    <div className="phase7-preview-layout">
+                        <div className="phase7-preview-frame"><LayoutPreview data={data} gap={style.gap} padding={style.padding} className="phase7-preview" label={editor.previewLabel} /></div>
+                        <div className="phase7-preview-controls">
+                            {[["gap", t.spacing], ["padding", t.padding]].map(([key, label]) => <div className="phase7-preview-control" key={key}><div><span>{label}</span><output>{style[key]} px</output></div><Slider label={label} min={0} max={200} value={style[key]} disabled={busy} onValueChange={value => setAppearance({ ...style, [key]: value })} /></div>)}
+                        </div>
+                    </div>
+                </Settings.Section>}
+                <div className="phase7-layout-actions phase7-layout-apply"><span>{selected !== library.activeId || appearance ? t.pendingApply : t.applied}</span><Button disabled={!resource || busy || (selected === library.activeId && !appearance)} onClick={apply}>{t.apply}</Button></div>
+            </>}
         </div>
     );
 }

@@ -13,7 +13,7 @@ import "./settings.css";
 // In-memory navigation only; permissions are checked again on every open.
 let lastPage;
 
-export default function Settings({ onClose, onEditLayout }) {
+export default function Settings({ onClose, onEditLayout, selectedLayoutId }) {
     const { user } = useAuth();
     const lang = useLanguage();
     const visiblePages = SETTINGS_PAGES.filter((page) => !page.minRole || atLeast(user?.role, page.minRole));
@@ -29,7 +29,7 @@ export default function Settings({ onClose, onEditLayout }) {
             </Button>
             <div className="settings">
                 <SettingsSidebar currentPage={currentPage} onPageChange={(id) => { lastPage = id; setSelectedPage(id); }} pages={visiblePages} />
-                <SettingsContent key={currentPage} currentPage={currentPage} onEditLayout={onEditLayout} />
+                <SettingsContent key={currentPage} currentPage={currentPage} onEditLayout={onEditLayout} selectedLayoutId={selectedLayoutId} />
             </div>
         </Dialog>
     );

@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { authenticate } from "../../middleware/authenticate.js";
 import { requireRole } from "../../middleware/requireRole.js";
 import { atLeast } from "../../lib/permissions.js";
-import { visibleWhere } from "../../lib/visibility.js";
+import { visibleThemeWhere } from "../../lib/visibility.js";
 import { bumpSync, now, isUniqueError } from "../../lib/sync.js";
 
 const MAX_PRIVATE_PER_USER = 20;
@@ -28,7 +28,7 @@ const validAppearance = (a) =>
     a && typeof a === "object" && !Array.isArray(a) && JSON.stringify(a).length <= MAX_APPEARANCE_BYTES;
 
 themes.get("/", async (c) => {
-    const where = await visibleWhere(c.env.DB, c.get("user"), c.get("access"));
+    const where = await visibleThemeWhere(c.env.DB, c.get("user"), c.get("access"));
     const { results } = await c.env.DB.prepare(
         `SELECT * FROM themes WHERE ${where.sql} ORDER BY built_in DESC, name`,
     )
@@ -74,7 +74,7 @@ themes.post("/", requireRole("user"), async (c) => {
              VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)`,
         ).bind(
             id,
-            networkId,
+            scope === "private" ? 1 : networkId,
             user.id,
             scope,
             name.trim(),

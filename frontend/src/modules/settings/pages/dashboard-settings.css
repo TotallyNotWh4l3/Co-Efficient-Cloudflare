@@ -88,3 +88,40 @@
 @media (prefers-reduced-motion: reduce) {
     .dashboard-settings__preview { transition: none; }
 }
+
+
+.phase7-layout-settings { display: flex; flex-direction: column; gap: var(--space-md); }
+.phase7-layout-section { display: grid; gap: var(--space-lg); min-width: 0; }
+.phase7-layout-group { display: grid; gap: var(--space-sm); }
+.phase7-layout-group h3 { display: flex; align-items: center; gap: var(--space-xs); margin: 0; font-size: var(--text-sm); color: var(--color-text-secondary); }
+.phase7-layout-group h3 svg { color: var(--color-accent); flex-shrink: 0; }
+.phase7-layout-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: var(--space-sm); }
+.ui-button.phase7-layout-card { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; min-width: 0; height: auto; padding: var(--space-sm); gap: var(--space-xs); text-align: left; white-space: normal; }
+.ui-button.phase7-layout-card[aria-pressed="true"] { border-color: var(--color-accent); outline: var(--border-width) solid var(--color-accent); background: var(--color-element-selected); }
+.phase7-layout-thumbnail, .phase7-preview { display: block; width: 100%; background: var(--color-bg); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); box-sizing: border-box; }
+.phase7-layout-thumbnail { aspect-ratio: 16 / 9; }
+.phase7-layout-thumbnail rect, .phase7-preview rect { fill: var(--color-accent-muted); stroke: var(--color-accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.phase7-layout-card-name { overflow-wrap: anywhere; font-size: var(--text-sm); }
+.phase7-layout-card-state { display: flex; align-items: center; gap: var(--space-xs); min-height: 1.25rem; color: var(--color-accent); font-size: 0.75rem; margin-top: auto; }
+.phase7-layout-actions, .phase7-layout-actionbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); }
+.phase7-layout-actionbar { justify-content: space-between; border-top: 1px solid var(--color-border); padding-top: var(--space-md); }
+.phase7-layout-actions .ui-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: var(--control-height); }
+.phase7-layout-actions .ui-button svg { flex-shrink: 0; }
+.phase7-layout-create { display: grid; gap: var(--space-md); padding: var(--space-md); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.phase7-layout-base { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); font-size: var(--text-sm); }
+.phase7-layout-base > span { overflow-wrap: anywhere; min-width: 0; }
+.phase7-layout-base-disabled { opacity: .5; text-decoration: line-through; }
+.phase7-layout-end { justify-content: flex-end; }
+.phase7-preview-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: var(--space-lg); }
+.phase7-preview-frame { min-width: 0; display: grid; place-items: center; }
+.phase7-preview { max-height: 260px; }
+.phase7-preview-controls { display: grid; gap: var(--space-lg); min-width: 0; }
+.phase7-preview-control { display: grid; gap: var(--space-sm); }
+.phase7-preview-control > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); font-size: var(--text-sm); }
+.phase7-preview-control output { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.phase7-layout-apply { justify-content: space-between; border-top: 1px solid var(--color-border); padding-top: var(--space-md); }
+.phase7-layout-apply > span { color: var(--color-text-secondary); font-size: var(--text-sm); }
+.phase7-layout-apply > button { margin-inline-start: auto; }
+.phase7-layout-error { color: var(--color-error); }
+@media (max-width: 55rem) { .phase7-preview-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .phase7-layout-card { transition: none; } }

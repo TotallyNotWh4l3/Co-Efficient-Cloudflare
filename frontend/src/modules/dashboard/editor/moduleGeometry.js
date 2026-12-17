@@ -1,6 +1,7 @@
 import { CANVAS } from './geometry.js';
 
 export function previewModules(dashboard) {
+    if (dashboard.canvas) return structuredClone(dashboard.modules ?? []);
     const layout = dashboard.layout ?? {};
     const columns = Math.max(1, layout.columns ?? 3);
     const cell = (layout.gridSize ?? 1) * 8;

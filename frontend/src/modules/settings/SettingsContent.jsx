@@ -37,7 +37,7 @@ const PAGE_COMPONENTS = {
     about: AboutSettings,
 };
 
-export default function SettingsContent({ currentPage, onEditLayout }) {
+export default function SettingsContent({ currentPage, onEditLayout, selectedLayoutId }) {
     const lang = useLanguage();
     const parent = SETTINGS_PAGES.find((page) => page.id === currentPage)?.parent;
     const CurrentPage = PAGE_COMPONENTS[currentPage];
@@ -48,7 +48,7 @@ export default function SettingsContent({ currentPage, onEditLayout }) {
                 <>
                     {parent && parent !== "about" && <div className="settings-content__breadcrumb">{lang.settings.categories[parent]} / {lang.settings.sidebar[currentPage]}</div>}
                     {currentPage === "dashboard" ? (
-                        <DashboardSettings onEditLayout={onEditLayout} />
+                        <DashboardSettings onEditLayout={onEditLayout} selectedLayoutId={selectedLayoutId} />
                     ) : (
                         <CurrentPage section={currentPage} />
                     )}

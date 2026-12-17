@@ -172,6 +172,7 @@ dashboard.get("/", async (c) => {
     // A guest or display session may have a fixed layout chosen by whoever created it.
     const access = c.get("access");
     const fixed = access.display?.layout ?? access.session?.layout;
+    if (fixed?.schemaVersion === 2) return c.json({ id:"fixed", name:fixed.name ?? "Display", canvas:fixed.canvas, layout:{gap:fixed.gap ?? 16,padding:fixed.padding ?? 16}, modules:fixed.modules });
     if (fixed) return c.json(toState(fixed, DEVICES.includes(c.req.query("device")) ? c.req.query("device") : "desktop"));
 
     const { item, key } = await mutate(c, (it) => void applyReflow(it, it.columns, it.rows));

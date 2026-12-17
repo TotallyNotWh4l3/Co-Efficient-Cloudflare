@@ -5,6 +5,8 @@
 // 概要: ダッシュボードワークスペースコンポーネント
 // ===================================================
 
+import { useEffect, useRef, useState } from "react";
+import { renderRect } from "./layoutService";
 import { useDashboard } from "./useDashboard";
 import ModuleRenderer from "../../common/ModuleHost/ModuleRenderer";
 import ModuleSettings from "../settings/pages/ModuleSettings";
@@ -15,6 +17,7 @@ export default function DashboardWorkspace({ editing = false }) {
     const columnCount = dashboard.layout.columns;
 
     if (editing) return <ModuleSettings />;
+    if (dashboard.canvas) return <LogicalWorkspace dashboard={dashboard} selectModule={selectModule} />;
 
     return (
         <div className="dashboard__workspace-frame">
@@ -56,4 +59,23 @@ export default function DashboardWorkspace({ editing = false }) {
         </div>
         </div>
     );
+}
+
+function LogicalWorkspace({dashboard, selectModule}) {
+    const frame = useRef(null);
+    const [size, setSize] = useState({width:0,height:0});
+    const {canvas, modules, layout} = dashboard;
+    useEffect(() => {
+        const observer = new ResizeObserver(([entry]) => setSize({width:entry.contentRect.width,height:entry.contentRect.height}));
+        observer.observe(frame.current);
+        return () => observer.disconnect();
+    }, []);
+    const scale = Math.min(size.width/canvas.width,size.height/canvas.height);
+    return <div ref={frame} className="dashboard__workspace-frame dashboard__logical-frame">
+        <div className="dashboard__logical-stage" style={{width:canvas.width*scale,height:canvas.height*scale}}>
+            <div className="dashboard__logical-canvas" style={{width:canvas.width,height:canvas.height,transform:`scale(${scale})`}}>
+                {modules.map(module => {const r=renderRect(module.rect,canvas,layout.gap,layout.padding);return <div key={module.id} className="dashboard__cell dashboard__logical-cell" style={{left:r.x,top:r.y,width:r.width,height:r.height}}><ModuleRenderer module={module} onSelect={selectModule}/></div>;})}
+            </div>
+        </div>
+    </div>;
 }

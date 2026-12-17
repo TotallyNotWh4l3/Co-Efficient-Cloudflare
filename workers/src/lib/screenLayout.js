@@ -1,3 +1,5 @@
+import { normalizeLayout, validData } from "../modules/layouts/geometry.js";
+
 // A fixed layout for a guest or display session (stored in its config as `layout`).
 // Same shape as a user's layout: { name?, columns, rows, gap?, padding?, modules[] }.
 const MAX_BYTES = 64 * 1024;
@@ -11,6 +13,10 @@ const plain = (v) => v && typeof v === "object" && !Array.isArray(v);
 /** Returns { layout } (cleaned) or { error }. */
 export function cleanLayout(input) {
     if (!plain(input) || JSON.stringify(input).length > MAX_BYTES) return { error: "Invalid layout." };
+    if (input.schemaVersion === 2) {
+        if (!validData(input)) return { error: "Invalid logical layout." };
+        return { layout: { schemaVersion:2, name: typeof input.name === "string" ? input.name.slice(0,100) : "Display", canvas:input.canvas, gap:input.gap ?? 16, padding:input.padding ?? 16, modules:input.modules.map(m=>({id:m.id,type:m.type,settings:m.settings,rect:m.rect})) } };
+    }
     const { columns, rows, gap, padding, modules } = input;
     if (!int(columns, 1, MAX_COLUMNS) || !int(rows, 1, MAX_ROWS)) return { error: "Invalid layout size." };
     if (!Array.isArray(modules) || modules.length > MAX_MODULES) return { error: "Invalid layout modules." };
@@ -55,15 +61,16 @@ export function cleanLayout(input) {
 export async function readLayout(db, user, networkId, input) {
     if (input === undefined || input === null) return { layout: undefined };
     if (input === "mine") {
-        const row = await db
-            .prepare(
-                `SELECT name, data FROM layouts
-                 WHERE user_id = ? AND network_id = ? AND device = 'desktop' AND is_active = 1`,
-            )
-            .bind(user.id, networkId)
-            .first();
-        if (!row) return { error: "You have no saved layout in this network to copy." };
-        return cleanLayout({ name: row.name, ...JSON.parse(row.data) });
+        const row = await db.prepare(`SELECT r.* FROM layout_resources r
+            WHERE r.device='desktop' AND (r.id=(SELECT layout_id FROM user_layout_preferences WHERE user_id=?1 AND device='desktop') OR r.id='default-desktop')
+            AND (r.scope='preset' OR (r.scope='private' AND r.owner_id=?1) OR (r.scope='network' AND r.network_id=?2))
+            ORDER BY CASE WHEN r.id='default-desktop' THEN 1 ELSE 0 END LIMIT 1`).bind(user.id,networkId).first();
+        if (!row) return { error: "No available layout to copy." };
+        const data=normalizeLayout(JSON.parse(row.data),row.device);
+        const presentation=await db.prepare('SELECT gap,padding FROM user_layout_presentation WHERE user_id=? AND layout_id=?').bind(user.id,row.id).first();
+        const overrides=(await db.prepare('SELECT module_id,setting_key,value FROM user_layout_module_settings WHERE user_id=? AND network_id=? AND layout_id=?').bind(user.id,networkId,row.id).all()).results;
+        const modules=data.modules.map(m=>({...m,settings:{...m.settings,...Object.fromEntries(overrides.filter(o=>o.module_id===m.id).map(o=>[o.setting_key,JSON.parse(o.value)]))}}));
+        return cleanLayout({ ...data, ...(presentation??{}), name:row.name, modules });
     }
     return cleanLayout(input);
 }

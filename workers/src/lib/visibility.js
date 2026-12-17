@@ -25,3 +25,9 @@ export async function visibleWhere(db, user, access) {
         parent,
     };
 }
+
+/** Private themes follow their owner, not the current network. Locations keep their existing rules. */
+export async function visibleThemeWhere(db, user, access) {
+    const network = await db.prepare("SELECT parent_id FROM networks WHERE id = ?").bind(access.networkId).first();
+    return { sql: "(scope = 'network' AND network_id IN (?, ?) OR scope = 'private' AND owner_id = ?)", binds: [access.networkId, network?.parent_id ?? -1, user.id] };
+}

@@ -106,9 +106,9 @@ export default function InterfaceSettings({ section = "language" }) {
                 </Settings.Description>
 
                 {groupedThemes.map(({ group, themes: items }) => (
-                    (items.length > 0 || group === "custom") && (
+                    (items.length > 0 || group === "private") && (
                         <div className="interface-settings__theme-group" key={group}>
-                            <h3>{T.settings.interface.appearance.groups[group]}</h3>
+                            <h3>{T.settings.interface.appearance.groups[group] ?? group}</h3>
                             <div className="interface-settings__theme-grid">
                                 {items.map((theme) => {
                                     const active = theme.id === currentTheme?.id;
@@ -130,11 +130,11 @@ export default function InterfaceSettings({ section = "language" }) {
                     )
                 ))}
 
-                {canManageShared && (
+                {atLeast(user, "user") && (
                     <Settings.Row className="interface-settings__theme-actions">
                         <Button
                             variant="secondary"
-                            disabled={!currentTheme || (currentTheme.builtIn && !atLeast(user, "admin"))}
+                            disabled={!currentTheme || currentTheme.builtIn || (currentTheme.scope === "network" ? (!canManageShared || currentTheme.networkId !== user.networkId) : currentTheme.userId !== user.id)}
                             onClick={() =>
                                 openDialog({
                                     type: "theme",

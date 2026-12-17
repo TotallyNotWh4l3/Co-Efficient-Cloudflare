@@ -26,11 +26,12 @@ export default function Dashboard() {
     const { user } = useAuth();
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [editingLayout, setEditingLayout] = useState(false);
+    const [selectedLayoutId, setSelectedLayoutId] = useState(null);
     const [activeSection, setActiveSection] = useState("dashboard");
 
     const sidebar = useSidebar(user);
 
-    const closeSettings = () => setIsSettingsOpen(false);
+    const closeSettings = () => { setIsSettingsOpen(false); setSelectedLayoutId(null); };
 
     const { requestCurrentLocation } = useLocation();
 
@@ -59,7 +60,7 @@ export default function Dashboard() {
         if (!sidebar.isLocked) sidebar.closeSidebar();
     };
 
-    if (editingLayout) return <DashboardEditor onClose={() => setEditingLayout(false)} />;
+    if (editingLayout) return <DashboardEditor resource={editingLayout} onClose={(id) => { setSelectedLayoutId(id ?? selectedLayoutId); setEditingLayout(false); setIsSettingsOpen(true); }} />;
 
     return (
         <div className="dashboard" style={{ "--sidebar-locked": sidebar.isLocked ? 1 : 0 }}>
@@ -84,11 +85,12 @@ export default function Dashboard() {
                 )}
             </div>
 
-            {isSettingsOpen && <Settings onClose={closeSettings} onEditLayout={() => {
-                closeSettings();
+            {isSettingsOpen && <Settings onClose={closeSettings} selectedLayoutId={selectedLayoutId} onEditLayout={(resource) => {
+                setSelectedLayoutId(resource.id ?? resource.baseId ?? null);
+                setIsSettingsOpen(false);
                 if (!sidebar.isLocked) sidebar.closeSidebar();
                 setActiveSection("dashboard");
-                setEditingLayout(true);
+                setEditingLayout(resource);
             }} />}
         </div>
     );

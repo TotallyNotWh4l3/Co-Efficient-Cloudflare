@@ -32,6 +32,7 @@ import {
     paletteFromColors,
 } from "./utils/themeGenerator";
 import Button from "../../common/ui/Button";
+import Select from "../../common/ui/Select";
 import TextInput from "../../common/ui/TextInput";
 
 const COLOR_GROUPS = [
@@ -74,9 +75,12 @@ export default function ThemeDialog({
     onSave,
     onDelete,
 }) {
-    const t = useLanguage().settings.interface.appearance;
+    const language = useLanguage();
+    const t = language.settings.interface.appearance;
+    const labels = language.settings.layoutResources;
     const { user } = useAuth();
-    const isAdmin = user?.role?.toLowerCase() === "admin";
+    const canShare = ["manager", "moderator", "admin"].includes(user?.role);
+    const [scope, setScope] = useState("private");
 
     const seed = initialTheme ?? baseTheme;
 
@@ -102,7 +106,7 @@ export default function ThemeDialog({
     const isBuiltIn = Boolean(initialTheme?.builtIn);
     // Built-in themes are locked for everyone except admins, who can edit
     // (but never delete) them.
-    const isLocked = isBuiltIn && !isAdmin;
+    const isLocked = isBuiltIn;
 
     const trimmedName = name.trim();
     const isValid = trimmedName.length > 0;
@@ -213,6 +217,7 @@ export default function ThemeDialog({
             const themePayload = {
                 id: initialTheme?.id ?? uuidv4(),
                 name: trimmedName,
+                scope: isEditing ? initialTheme.scope : scope,
                 // Preserve builtIn when an admin edits a built-in theme in
                 // place — this must stay true, not be reset to false.
                 builtIn: isBuiltIn,
@@ -261,11 +266,6 @@ export default function ThemeDialog({
                     </Settings.Description>
                 )}
 
-                {isBuiltIn && isAdmin && (
-                    <Settings.Description className="theme-dialog__builtin-note">
-                        {t.dialog.builtInAdminNote}
-                    </Settings.Description>
-                )}
 
                 <div className="theme-dialog__mode-bar">
                     <div
@@ -305,6 +305,7 @@ export default function ThemeDialog({
                             onChange={(e) => setName(e.target.value)}
                             disabled={isLocked}
                         />
+                        {!isEditing && canShare && <Select label={labels.visibility} value={scope} onValueChange={setScope} options={[{id:"private",label:labels.private},{id:"network",label:labels.network}]}/>}
                     </Settings.Section>
 
                     <Settings.Divider />

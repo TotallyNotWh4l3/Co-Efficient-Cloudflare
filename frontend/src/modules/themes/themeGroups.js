@@ -5,11 +5,11 @@
 //       プリセットのグループは appearance.group に入っている。
 // ===================================================
 
-export const THEME_GROUP_ORDER = ["light", "neutral", "dark", "classic", "custom"];
+export const THEME_GROUP_ORDER = ["light", "neutral", "dark", "classic", "network", "private"];
 
 /** Which section a theme belongs to. */
 export function themeGroupOf(theme) {
-    if (!theme.builtIn) return "custom";
+    if (!theme.builtIn) return theme.scope === "network" ? "network" : "private";
     const group = theme.appearance?.group;
     return THEME_GROUP_ORDER.includes(group) ? group : "classic";
 }

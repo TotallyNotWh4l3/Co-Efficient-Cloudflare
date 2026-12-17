@@ -14,11 +14,10 @@
 //         headerCollapsed ヘッダーの折りたたみ
 // ===================================================
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import useWeather from "./useWeather";
 import { useLocation } from "../locations/useLocation";
-import { useDashboard } from "../dashboard/useDashboard";
 import { useSettings } from "../settings/useSettings";
 import { useLanguage } from "../settings/useLanguage";
 import WeatherHeader from "./components/WeatherHeader";
@@ -41,7 +40,6 @@ export default function WeatherModule({ module }) {
     const lang = useLanguage();
     const t = lang.modules.weather.current;
     const { locationOptions } = useLocation();
-    const { updateModuleSettings } = useDashboard();
     const { settings } = useSettings();
     const header = useHeaderCollapse(module);
 
@@ -55,25 +53,10 @@ export default function WeatherModule({ module }) {
     const schoolEnd = module.settings?.schoolEnd ?? DEFAULT_SCHOOL_END;
 
     // ---- Location ----
-    const [selectedLocationId, setSelectedLocationId] = useState(module.settings?.location);
-
-    useEffect(() => {
-        if (module.settings?.location && module.settings.location !== selectedLocationId) {
-            setSelectedLocationId(module.settings.location);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [module.settings?.location]);
-
-    useEffect(() => {
-        if (selectedLocationId) return;
-        if (locationOptions.length === 0) return;
-
-        const fallbackId = settings?.preferences?.locationId ?? locationOptions[0].id;
-
-        setSelectedLocationId(fallbackId);
-        updateModuleSettings(module.id, "location", fallbackId);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedLocationId, locationOptions, settings?.preferences?.locationId]);
+    const savedLocation = module.settings?.location;
+    const preferredLocation = settings?.preferences?.locationId;
+    const available = id => locationOptions.some(option => option.id === id);
+    const selectedLocationId = available(savedLocation) ? savedLocation : available(preferredLocation) ? preferredLocation : locationOptions[0]?.id;
 
     // ---- Data ----
     const { weather, loading, error, refresh } = useWeather(selectedLocationId);

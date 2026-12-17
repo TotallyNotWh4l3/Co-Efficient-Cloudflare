@@ -1,0 +1,28 @@
+import apiClient from "../../shared/api/apiClient";
+
+const base = "/layouts";
+export const layoutService = {
+    list: () => apiClient.get(base).then(r => r.data),
+    create: payload => apiClient.post(base, payload).then(r => r.data),
+    save: (id, payload) => apiClient.put(`${base}/${encodeURIComponent(id)}`, payload).then(r => r.data),
+    apply: (id, presentation) => apiClient.post(`${base}/${encodeURIComponent(id)}/apply`, { presentation }).then(r => r.data),
+    updateModuleSetting: (id,moduleId,key,value) => apiClient.patch(`${base}/${encodeURIComponent(id)}/modules/${encodeURIComponent(moduleId)}/settings`,{key,value}).then(r=>r.data),
+    remove: id => apiClient.delete(`${base}/${encodeURIComponent(id)}`).then(r => r.data),
+};
+export function resourceDashboard(resource, overrides = []) {
+    const {data, presentation} = resource;
+    const modules = data.modules.map(m => ({...m,settings:{...m.settings,...Object.fromEntries(overrides.filter(o=>o.moduleId===m.id).map(o=>[o.key,o.value]))}}));
+    return { ...resource, layout: { gap: presentation?.gap ?? data.gap ?? 16, padding: presentation?.padding ?? data.padding ?? 16 }, canvas: data.canvas, modules };
+}
+
+// Render-only inset: never changes saved rectangles or editor snap geometry.
+export function renderRect(rect, canvas, gap = 0, padding = 0) {
+    const px = Math.min(padding, Math.max(0,(canvas.width - 1) / 2));
+    const py = Math.min(padding, Math.max(0,(canvas.height - 1) / 2));
+    const sx = (canvas.width - 2 * px) / canvas.width;
+    const sy = (canvas.height - 2 * py) / canvas.height;
+    const width = rect.width * sx, height = rect.height * sy;
+    const gx = Math.min(gap / 2, Math.max(0, (width - 1) / 2));
+    const gy = Math.min(gap / 2, Math.max(0, (height - 1) / 2));
+    return { x: px + rect.x * sx + gx, y: py + rect.y * sy + gy, width: width - 2 * gx, height: height - 2 * gy };
+}

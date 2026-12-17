@@ -10,6 +10,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useDashboardContext } from "./DashboardContext";
 import dashboardService from "./dashboardService";
+import { useSync } from "../../shared/sse/RealtimeContext";
+import { layoutService, resourceDashboard } from "./layoutService";
 import { getMinSize, growToMinSize } from "../../common/ModuleHost/moduleSizes";
 import { reflowModules } from "../../../../shared/utils/grid";
 
@@ -29,6 +31,14 @@ const EMPTY_DASHBOARD = {
  */
 export function useDashboardState(user) {
     const userId = user?.id ?? user?._id ?? null;
+    const resourceMode = userId !== null && userId !== 0;
+    const loadState = useCallback(async () => {
+        if (!resourceMode) return dashboardService.getState();
+        const library = await layoutService.list();
+        const active = library.layouts.find(item => item.id === library.activeId);
+        if (!active) throw new Error("Default layout is missing.");
+        return resourceDashboard(active, library.moduleSettings);
+    }, [resourceMode]);
     const [dashboard, setDashboard] = useState(EMPTY_DASHBOARD);
     const [loading, setLoading] = useState(true);
     const [selectedModuleId, setSelectedModuleId] = useState(null);
@@ -36,14 +46,14 @@ export function useDashboardState(user) {
     const load = useCallback(async ({ silent = false } = {}) => {
         if (!silent) setLoading(true);
         try {
-            const state = await dashboardService.getState();
+            const state = await loadState();
             setDashboard(state);
         } catch (e) {
             console.error("[useDashboard] Failed to load dashboard:", e);
         } finally {
             if (!silent) setLoading(false);
         }
-    }, []);
+    }, [loadState]);
 
     // =====================================================
     // Load (and reload whenever the logged-in user changes)
@@ -56,8 +66,7 @@ export function useDashboardState(user) {
         }
         let cancelled = false;
         setLoading(true);
-        dashboardService
-            .getState()
+        loadState()
             .then((state) => {
                 if (!cancelled) setDashboard(state);
             })
@@ -71,7 +80,9 @@ export function useDashboardState(user) {
         return () => {
             cancelled = true;
         };
-    }, [userId]);
+    }, [userId, user?.networkId, loadState]);
+
+    useSync("layouts", () => load({ silent: true }), resourceMode);
 
     // Layouts are per user and not part of /sync: catch up with the user's
     // other devices when this screen comes back.
@@ -89,13 +100,15 @@ export function useDashboardState(user) {
     // =====================================================
     const layoutRequestRef = useRef(0);
     const resetDashboard = useCallback(async () => {
+        if (resourceMode) { await layoutService.apply("default-desktop"); await load(); return; }
         const state = await dashboardService.reset();
         layoutRequestRef.current += 1;
         setDashboard(state);
         setSelectedModuleId(null);
-    }, []);
+    }, [resourceMode, load]);
 
     const updateLayout = useCallback(async (key, value) => {
+        if (resourceMode) return;
         setDashboard((prev) => {
             const layout = { ...prev.layout, [key]: value };
             if (key !== "columns" && key !== "rows") return { ...prev, layout };
@@ -130,7 +143,7 @@ export function useDashboardState(user) {
             console.error("[useDashboard] Failed to update layout:", e);
             if (key === "gridSize") throw e;
         }
-    }, []);
+    }, [resourceMode]);
 
     // =====================================================
     // Local-only override — does NOT persist to the server.
@@ -144,6 +157,7 @@ export function useDashboardState(user) {
     // Modules
     // =====================================================
     const addModule = useCallback(async (type, settings = {}, layout) => {
+        if (resourceMode) throw new Error("Add modules in the Layout Editor.");
         try {
             const module = await dashboardService.addModule(type, settings, layout);
             setDashboard((prev) => {
@@ -155,9 +169,10 @@ export function useDashboardState(user) {
             console.error("[useDashboard] Failed to add module:", e);
             throw e;
         }
-    }, []);
+    }, [resourceMode]);
 
     const removeModule = useCallback(async (moduleId) => {
+        if (resourceMode) return;
         setDashboard((prev) => ({
             ...prev,
             modules: prev.modules.filter((module) => module.id !== moduleId),
@@ -167,7 +182,7 @@ export function useDashboardState(user) {
         } catch (e) {
             console.error("[useDashboard] Failed to remove module:", e);
         }
-    }, []);
+    }, [resourceMode]);
 
     const updateModuleSettings = useCallback(async (moduleId, key, value) => {
         setDashboard((prev) => ({
@@ -178,12 +193,19 @@ export function useDashboardState(user) {
                     : module,
             ),
         }));
+        if (resourceMode) {
+            if (user?.role === "guest") return;
+            try { await layoutService.updateModuleSetting(dashboardRef.current.id,moduleId,key,value); }
+            catch (e) { console.error("[useDashboard] Failed to save module setting:",e); await load({silent:true}); }
+            return;
+        }
+        if (userId === 0 || user?.role === "guest") return;
         try {
             await dashboardService.updateModuleSettings(moduleId, key, value);
         } catch (e) {
             console.error("[useDashboard] Failed to update module settings:", e);
         }
-    }, []);
+    }, [resourceMode, user?.role, userId, load]);
 
     const selectModule = useCallback((moduleId) => {
         setSelectedModuleId(moduleId);
@@ -193,6 +215,7 @@ export function useDashboardState(user) {
     // Module size (cell-span)
     // =====================================================
     const updateModuleLayout = useCallback(async (moduleId, layout) => {
+        if (resourceMode) return;
         try {
             const module = await dashboardService.updateModuleLayout(moduleId, layout);
             setDashboard((prev) => ({
@@ -204,12 +227,13 @@ export function useDashboardState(user) {
             console.error("[useDashboard] Failed to update module size:", e);
             throw e;
         }
-    }, []);
+    }, [resourceMode]);
 
     // =====================================================
     // Module position (top-left cell)
     // =====================================================
     const moveModule = useCallback(async (moduleId, cellIndex) => {
+        if (resourceMode) return;
         try {
             const module = await dashboardService.moveModule(moduleId, cellIndex);
             setDashboard((prev) => ({
@@ -221,7 +245,7 @@ export function useDashboardState(user) {
             console.error("[useDashboard] Failed to move module:", e);
             throw e;
         }
-    }, []);
+    }, [resourceMode]);
 
     // A view-mode change calls this so the module is never left too small
     // for the view it just switched to. It only ever GROWS a module that's
@@ -232,6 +256,7 @@ export function useDashboardState(user) {
 
     const ensureModuleMinSize = useCallback(
         async (moduleId, view) => {
+            if (resourceMode) return;
             const { modules, layout } = dashboardRef.current;
             const module = modules.find((m) => m.id === moduleId);
             if (!module) return;
@@ -250,12 +275,13 @@ export function useDashboardState(user) {
                 // updateModuleLayout already logged it; the view change itself still applies.
             }
         },
-        [updateModuleLayout],
+        [updateModuleLayout, resourceMode],
     );
 
     return {
         dashboard,
         loading,
+        reload: load,
         updateLayout,
         resetDashboard,
         updateDashboard,

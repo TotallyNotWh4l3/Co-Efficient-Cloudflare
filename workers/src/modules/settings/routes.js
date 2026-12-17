@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { authenticate } from "../../middleware/authenticate.js";
 import { requireRole } from "../../middleware/requireRole.js";
-import { visibleWhere } from "../../lib/visibility.js";
+import { visibleWhere, visibleThemeWhere } from "../../lib/visibility.js";
 import { now } from "../../lib/sync.js";
 import { DEFAULT_SETTINGS } from "../../../../shared/constants/defaults/defaultSettings.js";
 
@@ -47,7 +47,7 @@ async function preferredTheme(db, userId, data) {
 }
 
 async function visibleTheme(db, user, access, id) {
-    const where = await visibleWhere(db, user, access);
+    const where = await visibleThemeWhere(db, user, access);
     return db.prepare(`SELECT id, built_in FROM themes WHERE
         (id = ? OR (built_in = 1 AND id = ? || '@' || network_id)) AND ${where.sql}
         ORDER BY network_id = ? DESC LIMIT 1`)
