@@ -66,3 +66,11 @@
 .le-toolbar button svg,.le-tabs button svg { flex-shrink:0; color:var(--color-accent); }
 .le-toolbar button { min-height:34px; }
 .le-selection-count { color:var(--color-accent); font-weight:600; }
+
+/* Compact toolbar based on actual editor width. */
+.layout-editor { container-type: inline-size; }
+.le-toolbar > button { flex-shrink: 0; }
+@container (max-width: 1100px) {
+    .le-toolbar .le-compact-label { display: none; }
+}
+.le-toolbar .le-sidebar-toggle { position: sticky; right: 0; z-index: 2; margin-left: auto; }
