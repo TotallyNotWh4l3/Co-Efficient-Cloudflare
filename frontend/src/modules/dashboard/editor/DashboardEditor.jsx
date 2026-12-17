@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Grid3X3, Magnet, MousePointer2, Minus, Plus, Maximize, Layers, LayoutGrid, X, Trash2 } from "lucide-react";
+import { Grid3X3, Magnet, MousePointer2, Minus, Plus, Maximize, Layers, LayoutGrid, X, Trash2, Undo2, Redo2, Copy, Hand } from "lucide-react";
 import { CANVAS, GRID_SIZES, fitScale } from "./geometry";
 import "./dashboard-editor.css";
+import { translateGroup, duplicateGroup, intersects } from "./groupGeometry";
 import { useDashboard } from "../useDashboard";
 import { useSettings } from "../../settings/useSettings";
 import { previewModules, findFreeRect, validRect, gestureRect } from "./moduleGeometry";
@@ -16,10 +17,23 @@ export default function DashboardEditor({ onClose }) {
 
 function EditorSession({ dashboard, settings, onClose }) {
     const [modules, setModules] = useState(() => previewModules(dashboard));
-    const [selectedId, setSelectedId] = useState(null);
+    const [ids, setIds] = useState([]);
+    const selectedId = ids.length === 1 ? ids[0] : null;
+    const select = (id, shift) => setIds(old => shift ? old.includes(id) ? old.filter(x=>x!==id) : [...old,id] : [id]);
+    const [past,setPast] = useState([]), [future,setFuture] = useState([]);
+    const current = useRef(modules); current.current = modules;
+    const baseline = useRef(JSON.stringify(modules));
+    const clipboard = useRef([]);
+    const [marquee,setMarquee] = useState(null);
+    const [pan,setPan] = useState(false);
+    const space = useRef(false);
+    const record = before => {setPast(p=>[...p.slice(-99),before]);setFuture([]);};
+    const apply = (next, selection=ids) => {record(current.current);current.current=next;setModules(next);setIds(selection);};
+    const undo = () => {if(!past.length || gesture.current)return;const next=past.at(-1);setFuture(f=>[current.current,...f]);setPast(p=>p.slice(0,-1));current.current=next;setModules(next);setIds([]);};
+    const redo = () => {if(!future.length || gesture.current)return;const next=future[0];const before=current.current;setPast(p=>[...p,before]);setFuture(f=>f.slice(1));current.current=next;setModules(next);setIds([]);};
     const [query, setQuery] = useState("");
     const [notice, setNotice] = useState("");
-    const [dirty, setDirty] = useState(false);
+    const dirty = JSON.stringify(modules) !== baseline.current;
     const selected = modules.find(module => module.id === selectedId);
     const close = () => { if (!dirty || window.confirm("Discard unsaved preview changes?")) onClose(); };
     const viewport = useRef(null);
@@ -35,9 +49,7 @@ function EditorSession({ dashboard, settings, onClose }) {
         const rect = findFreeRect(modules, width, height, grid);
         if (!rect) { setNotice("No free space for this module."); return; }
         const id = crypto.randomUUID();
-        setModules(previous => [...previous, { id, type: item.type, settings: structuredClone(settings?.moduleDefaults?.[item.type] ?? {}), rect }]);
-        setSelectedId(id);
-        setDirty(true);
+        apply([...modules, { id, type: item.type, settings: structuredClone(settings?.moduleDefaults?.[item.type] ?? {}), rect }], [id]);
         setNotice("");
     };
     useEffect(() => {
@@ -48,62 +60,84 @@ function EditorSession({ dashboard, settings, onClose }) {
     const fit = Math.max(0, fitScale(size.width - 48, size.height - 48));
     const scale = zoom ?? fit;
     const changeZoom = (factor) => setZoom(Math.max(0.05, Math.min(4, (scale || 1) * factor)));
+    useEffect(()=>{const node=viewport.current;const wheel=e=>{if(e.ctrlKey){e.preventDefault();changeZoom(e.deltaY<0?1.1:1/1.1);}};node.addEventListener('wheel',wheel,{passive:false});return()=>node.removeEventListener('wheel',wheel);},[scale]);
     const gesture = useRef(null);
     const [activeGesture, setActiveGesture] = useState(false);
     const commitRect = (id, rect) => {
         if (!validRect(rect, modules, id)) { setNotice("Invalid placement: overlap, bounds or minimum size."); return false; }
-        setModules(previous => previous.map(m => m.id === id ? {...m, rect} : m));
-        setDirty(true); setNotice(""); return true;
+        apply(modules.map(m=>m.id===id?{...m,rect}:m));setNotice("");return true;
     };
-    const start = (event, module, direction) => {
-        if (event.button !== 0 || !scale || gesture.current) return;
-        event.stopPropagation(); event.preventDefault();
-        event.currentTarget.setPointerCapture(event.pointerId);
-        setSelectedId(module.id);
-        gesture.current = {id:module.id, rect:module.rect, direction, x:event.clientX, y:event.clientY, scale, pointerId:event.pointerId, dirty};
+    const start = (event,module,direction) => {
+        if (event.button!==0 || !scale || gesture.current) return;
+        event.stopPropagation();event.preventDefault();
+        if(event.shiftKey && !event.altKey && direction==='move'){select(module.id,true);return;}
+        const group=ids.includes(module.id)?ids:[module.id];setIds(group);
+        event.currentTarget.closest(".le-canvas").setPointerCapture(event.pointerId);
+        gesture.current={kind:'module',before:current.current,ids:group,id:module.id,rect:module.rect,direction,x:event.clientX,y:event.clientY,scale,pointerId:event.pointerId,alt:event.altKey&&direction==='move',lockedAxis:null,lastX:event.clientX,lastY:event.clientY};
         setActiveGesture(true);
     };
     const move = event => {
-        const g = gesture.current;
-        if (!g || g.pointerId !== event.pointerId) return;
-        const rect = gestureRect(g.rect,g.direction,(event.clientX-g.x)/g.scale,(event.clientY-g.y)/g.scale,grid,snap);
-        if (Object.keys(rect).every(k => rect[k] === modules.find(m=>m.id===g.id)?.rect[k])) return;
-        commitRect(g.id,rect);
+        event.stopPropagation();
+        const g=gesture.current;if(!g||g.pointerId!==event.pointerId)return;
+        let dx=(event.clientX-g.x)/g.scale,dy=(event.clientY-g.y)/g.scale;
+        if(g.kind==='pan'){viewport.current.scrollLeft=g.left-(event.clientX-g.x);viewport.current.scrollTop=g.top-(event.clientY-g.y);return;}
+        if(g.kind==='marquee'){setMarquee({x:Math.min(g.origin.x,g.origin.x+dx),y:Math.min(g.origin.y,g.origin.y+dy),width:Math.abs(dx),height:Math.abs(dy)});return;}
+        g.lastX=event.clientX;g.lastY=event.clientY;
+        if(g.direction==='move' && !g.alt){
+            if(!event.altKey) g.lockedAxis=null;
+            else if(!g.lockedAxis && (dx || dy)) g.lockedAxis=Math.abs(dx)>=Math.abs(dy)?"x":"y";
+            if(g.lockedAxis==="x")dy=0;
+            if(g.lockedAxis==="y")dx=0;
+        }
+        let next;
+        if(g.direction==='move'){
+            const r=gestureRect(g.rect,'move',dx,dy,grid,snap);dx=r.x-g.rect.x;dy=r.y-g.rect.y;
+            if(g.alt){if(!dx&&!dy){current.current=g.before;setModules(g.before);setIds(g.ids);return;}g.copies??=g.before.filter(m=>g.ids.includes(m.id)).map(m=>({...structuredClone(m),id:crypto.randomUUID()}));const copies=g.copies.map(m=>({...m,rect:{...m.rect,x:m.rect.x+dx,y:m.rect.y+dy}}));next=[...g.before,...copies];if(!copies.every(m=>validRect(m.rect,next,m.id)))next=null;else setIds(copies.map(m=>m.id));}
+            else next=translateGroup(g.before,g.ids,dx,dy);
+        }else{const rect=gestureRect(g.rect,g.direction,dx,dy,grid,snap);next=validRect(rect,g.before,g.id)?g.before.map(m=>m.id===g.id?{...m,rect}:m):null;}
+        if(next){current.current=next;setModules(next);setNotice("");}else setNotice("Invalid placement");
     };
-    const finish = (event, cancel = false) => {
-        const g = gesture.current;
-        if (!g || g.pointerId !== event.pointerId) return;
-        if (cancel) { setModules(previous=>previous.map(m=>m.id===g.id?{...m,rect:g.rect}:m)); setDirty(g.dirty); }
-        gesture.current=null; setActiveGesture(false); setNotice("");
+    const refreshModifier = altKey => {
+        const g=gesture.current;
+        if(!g || g.kind!=='module' || g.direction!=='move' || g.alt)return;
+        move({pointerId:g.pointerId,clientX:g.lastX,clientY:g.lastY,altKey,stopPropagation(){}});
     };
-    const remove = () => {
-        if (!selected || activeGesture) return;
-        setModules(previous=>previous.filter(m=>m.id!==selectedId)); setSelectedId(null); setDirty(true); setNotice("");
+    const finish = (event,cancel=false) => {
+        event.stopPropagation?.();
+        const g=gesture.current;if(!g||g.pointerId!==event.pointerId)return;
+        gesture.current=null;setActiveGesture(false);setNotice("");
+        if(g.kind==='marquee'){if(!cancel&&marquee)setIds([...new Set([...(g.shift?g.ids:[]),...modules.filter(m=>intersects(m.rect,marquee)).map(m=>m.id)])]);setMarquee(null);return;}
+        if(g.kind==='pan')return;
+        if(cancel){current.current=g.before;setModules(g.before);setIds(g.ids);}else if(JSON.stringify(current.current)!==JSON.stringify(g.before))record(g.before);
     };
+    const remove = () => {if(ids.length&&!gesture.current)apply(modules.filter(m=>!ids.includes(m.id)),[]);};
+    const duplicate = (source=modules.filter(m=>ids.includes(m.id))) => {if(gesture.current)return;const result=duplicateGroup(modules,source,grid);if(result)apply(result.modules,result.ids);else setNotice("No free space for copies.");};
+    const backgroundStart = e => {if(e.button!==0||gesture.current||!scale)return;if(e.target!==e.currentTarget)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);const bounds=e.currentTarget.getBoundingClientRect();gesture.current={kind:pan||space.current?'pan':'marquee',x:e.clientX,y:e.clientY,scale,pointerId:e.pointerId,left:viewport.current.scrollLeft,top:viewport.current.scrollTop,origin:{x:(e.clientX-bounds.left)/scale,y:(e.clientY-bounds.top)/scale},shift:e.shiftKey,ids};if(!pan&&!space.current&&!e.shiftKey)setIds([]);setActiveGesture(true);};
+    useEffect(()=>{const key=e=>{if(e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;if(k==='alt'&&gesture.current?.kind==='module'){e.preventDefault();if(!e.repeat)refreshModifier(true);return;}if(k===' '){space.current=true;e.preventDefault();return;}if(k==='escape'){if(gesture.current)finish({pointerId:gesture.current.pointerId},true);else setIds([]);return;}if(gesture.current)return;let handled=true;if(ctrl&&k==='z')e.shiftKey?redo():undo();else if(ctrl&&k==='y')redo();else if(ctrl&&k==='a')setIds(modules.map(m=>m.id));else if(ctrl&&k==='d')duplicate();else if(ctrl&&(k==='c'||k==='x')){clipboard.current=structuredClone(modules.filter(m=>ids.includes(m.id)));if(k==='x')remove();}else if(ctrl&&k==='v')duplicate(clipboard.current);else if(k==='delete')remove();else if(k==='f')setZoom(null);else if(k==='v')setPan(false);else if(k.startsWith('arrow')&&ids.length){const step=(snap?grid:1)*(e.shiftKey?5:1);const next=translateGroup(modules,ids,k==='arrowleft'?-step:k==='arrowright'?step:0,k==='arrowup'?-step:k==='arrowdown'?step:0);if(next)apply(next);}else handled=false;if(handled)e.preventDefault();};const up=e=>{if(e.key===' ')space.current=false;if(e.key==='Alt'&&gesture.current?.kind==='module'){e.preventDefault();refreshModifier(false);}};const blur=()=>{space.current=false;};window.addEventListener('keydown',key);window.addEventListener('keyup',up);window.addEventListener('blur',blur);return()=>{window.removeEventListener('keydown',key);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);};});
     return (
         <section className="layout-editor" aria-label="Dashboard layout editor">
             <header className="le-header"><strong>Layout Editor</strong><span className="le-muted">{dirty ? "Unsaved preview changes" : "Module preview · Not saved"}</span><div className="le-spacer"/><button onClick={close}><X size={16}/> Cancel</button><button disabled title="Persistence is not implemented">Save</button><button disabled>Save &amp; exit</button></header>
             <nav className="le-toolbar" aria-label="Editor tools">
-                <button aria-pressed="true" title="Select"><MousePointer2 size={17}/></button>
-                <button aria-pressed={visible} onClick={() => setVisible(!visible)} title="Show grid"><Grid3X3 size={17}/> Grid</button>
+                <button aria-pressed={!pan} onClick={()=>setPan(false)} title="Select"><MousePointer2 size={17}/></button>
+                <button aria-pressed={pan} onClick={()=>setPan(!pan)} title="Pan"><Hand size={17}/></button><button disabled={!past.length||activeGesture} onClick={undo} title="Undo"><Undo2 size={17}/></button><button disabled={!future.length||activeGesture} onClick={redo} title="Redo"><Redo2 size={17}/></button><button disabled={!ids.length||activeGesture} onClick={()=>duplicate()} title="Duplicate"><Copy size={17}/></button><button aria-pressed={visible} onClick={() => setVisible(!visible)} title="Show grid"><Grid3X3 size={17}/> Grid</button>
                 <label>Size <select value={grid} onChange={e => setGrid(Number(e.target.value))}>{GRID_SIZES.map(n => <option key={n} value={n}>{n} px</option>)}</select></label>
                 <button aria-pressed={snap} onClick={() => setSnap(!snap)} title="Snap to grid"><Magnet size={17}/> Snap</button>
-                <button disabled={!selected || activeGesture} onClick={remove}><Trash2 size={16}/> Delete</button><div className="le-spacer"/><span>1920 × 1080</span>
+                <button disabled={!ids.length || activeGesture} onClick={remove}><Trash2 size={16}/> Delete</button><div className="le-spacer"/><span>1920 × 1080</span>
                 <button onClick={() => changeZoom(1/1.25)} aria-label="Zoom out"><Minus size={16}/></button><span>{Math.round(scale*100)}%</span><button onClick={() => changeZoom(1.25)} aria-label="Zoom in"><Plus size={16}/></button><button onClick={() => setZoom(null)}><Maximize size={16}/> Fit</button><button onClick={() => setZoom(1)}>100%</button>
             </nav>
             <div className="le-body">
-                <div className="le-viewport" ref={viewport}><div className="le-stage" style={{width: CANVAS.width*scale, height: CANVAS.height*scale}}><div className={`le-canvas ${visible ? "le-grid" : ""}`} style={{width: CANVAS.width,height: CANVAS.height,transform:`scale(${scale})`, "--le-grid":`${grid}px`}} onPointerDown={e => { if(e.target===e.currentTarget) setSelectedId(null); }}>
-                    {modules.map(module => <StaticModule key={module.id} module={module} selected={selectedId === module.id} onSelect={setSelectedId} onStart={start} onMove={move} onFinish={finish} scale={scale} />)}
-                </div></div></div>
+                <div className="le-viewport" ref={viewport}><div className="le-stage" style={{width: CANVAS.width*scale, height: CANVAS.height*scale}}><div className={`le-canvas ${visible ? "le-grid" : ""}`} style={{width: CANVAS.width,height: CANVAS.height,transform:`scale(${scale})`, "--le-grid":`${grid}px`}} onPointerDown={backgroundStart} onPointerMove={move} onPointerUp={e=>finish(e)} onPointerCancel={e=>finish(e,true)} onLostPointerCapture={e=>finish(e,true)}>
+                    {modules.map(module => <StaticModule key={module.id} module={module} selected={ids.includes(module.id)} handles={ids.length===1} onSelect={select} onStart={start} onMove={move} onFinish={finish} scale={scale} />)}
+                {marquee && <div className="le-marquee" style={{left:marquee.x,top:marquee.y,width:marquee.width,height:marquee.height}}/>}</div></div></div>
                 <aside className="le-sidebar"><div className="le-tabs"><button aria-pressed={panel === "modules"} onClick={() => setPanel("modules")}><LayoutGrid size={16}/> Modules</button><button aria-pressed={panel === "layers"} onClick={() => setPanel("layers")}><Layers size={16}/> Layers</button></div><div className="le-panel">
                     {panel === "modules" ? <>
                         <input className="le-search" type="search" placeholder="Search modules" aria-label="Search modules" value={query} onChange={event => setQuery(event.target.value)} />
                         <div className="le-library">{MODULE_LIBRARY.filter(item => item.name.toLowerCase().includes(query.trim().toLowerCase())).map(item => <button key={item.type} onClick={() => add(item)}><item.Icon size={19}/><span>{item.name}</span><Plus size={15}/></button>)}</div>
-                    </> : <div className="le-library">{modules.length === 0 && <p className="le-muted">No modules yet.</p>}{modules.map(module => { const { Icon } = moduleInfo(module.type); return <button key={module.id} aria-pressed={selectedId === module.id} onClick={() => setSelectedId(module.id)}><Icon size={18}/><span>{moduleLabel(module)}</span></button>; })}</div>}
+                    </> : <div className="le-library">{modules.length === 0 && <p className="le-muted">No modules yet.</p>}{modules.map(module => { const { Icon } = moduleInfo(module.type); return <button key={module.id} aria-pressed={ids.includes(module.id)} onClick={e => select(module.id,e.shiftKey)}><Icon size={18}/><span>{moduleLabel(module)}</span></button>; })}</div>}
                     
-                </div><div className="le-inspector"><strong>Properties</strong>{selected ? <><p>{moduleLabel(selected)}</p><dl className="le-properties">{Object.entries(selected.rect).map(([key,value]) => <div key={key}><dt>{key}</dt><dd><GeometryField key={`${selected.id}-${key}`} value={value} label={key} disabled={activeGesture} onCommit={next=>commitRect(selected.id,{...selected.rect,[key]:next})}/></dd></div>)}</dl><p className="le-muted">{Number((selected.rect.width/grid).toFixed(2))} × {Number((selected.rect.height/grid).toFixed(2))} cells</p></> : <><p>Canvas: 1920 × 1080 px</p><p>Grid: {grid} px</p><p>Snap: {snap ? "On" : "Off"}</p></>}</div></aside>
+                </div><div className="le-inspector"><strong>Properties</strong>{ids.length>1 ? <p>{ids.length} modules selected</p> : selected ? <><p>{moduleLabel(selected)}</p><dl className="le-properties">{Object.entries(selected.rect).map(([key,value]) => <div key={key}><dt>{key}</dt><dd><GeometryField key={`${selected.id}-${key}`} value={value} label={key} disabled={activeGesture} onCommit={next=>commitRect(selected.id,{...selected.rect,[key]:next})}/></dd></div>)}</dl><p className="le-muted">{Number((selected.rect.width/grid).toFixed(2))} × {Number((selected.rect.height/grid).toFixed(2))} cells</p></> : <><p>Canvas: 1920 × 1080 px</p><p>Grid: {grid} px</p><p>Snap: {snap ? "On" : "Off"}</p></>}</div></aside>
             </div>
-            <footer className="le-status">{notice && <span role="status">{notice} · </span>}1920 × 1080 logical px · {Math.floor(1920/grid)} × {Math.floor(1080/grid)} cells · {modules.length} modules · {selected ? moduleLabel(selected) : "No selection"} · Preview only</footer>
+            <footer className="le-status">{notice && <span role="status">{notice} · </span>}1920 × 1080 logical px · {Math.floor(1920/grid)} × {Math.floor(1080/grid)} cells · {modules.length} modules · {ids.length>1 ? `${ids.length} selected` : selected ? moduleLabel(selected) : "No selection"} · Preview only</footer>
         </section>
     );
 }

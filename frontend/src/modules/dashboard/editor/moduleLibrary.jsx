@@ -12,14 +12,14 @@ export const MODULE_LIBRARY = [
 export const moduleInfo = type => MODULE_LIBRARY.find(item => item.type === type) ?? { name: type, Icon: Square };
 export const moduleLabel = module => module.settings?.title || moduleInfo(module.type).name;
 
-export function StaticModule({ module, selected, onSelect, onStart, onMove, onFinish, scale }) {
+export function StaticModule({ module, selected, handles, onSelect, onStart, onMove, onFinish, scale }) {
     const { Icon } = moduleInfo(module.type);
     const { x, y, width, height } = module.rect;
     const handlers = direction => ({onPointerDown:e=>onStart(e,module,direction),onPointerMove:onMove,onPointerUp:e=>onFinish(e),onPointerCancel:e=>onFinish(e,true),onLostPointerCapture:e=>onFinish(e,true)});
     return <div className="le-module-wrap" style={{left:x,top:y,width,height,zIndex:selected?2:1}}>
-        <button type="button" className="le-static-module" aria-pressed={selected} aria-label={moduleLabel(module)} title={`${moduleLabel(module)} · ${width} × ${height} px`} {...handlers('move')} onClick={()=>onSelect(module.id)}>
+        <button type="button" className="le-static-module" aria-pressed={selected} aria-label={moduleLabel(module)} title={`${moduleLabel(module)} · ${width} × ${height} px`} {...handlers('move')} onClick={e=>{if(e.detail===0)onSelect(module.id,e.shiftKey);}}>
             <Icon size={32} aria-hidden="true"/><strong>{moduleLabel(module)}</strong><span>{width} × {height} px</span>
         </button>
-        {selected && ['n','ne','e','se','s','sw','w','nw'].map(direction=><div key={direction} className={`le-handle le-handle-${direction}`} style={{width:10/Math.max(scale,.01),height:10/Math.max(scale,.01)}} {...handlers(direction)} />)}
+        {selected && handles && ['n','ne','e','se','s','sw','w','nw'].map(direction=><div key={direction} className={`le-handle le-handle-${direction}`} style={{width:10/Math.max(scale,.01),height:10/Math.max(scale,.01)}} {...handlers(direction)} />)}
     </div>;
 }

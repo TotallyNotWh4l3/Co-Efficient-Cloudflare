@@ -40,3 +40,5 @@
 .le-handle { position:absolute; background:var(--color-accent); border:1px solid var(--color-surface); box-sizing:border-box; transform:translate(-50%,-50%); touch-action:none; }
 .le-handle-n {left:50%;top:0;cursor:n-resize} .le-handle-ne {left:100%;top:0;cursor:ne-resize} .le-handle-e {left:100%;top:50%;cursor:e-resize} .le-handle-se {left:100%;top:100%;cursor:se-resize} .le-handle-s {left:50%;top:100%;cursor:s-resize} .le-handle-sw {left:0;top:100%;cursor:sw-resize} .le-handle-w {left:0;top:50%;cursor:w-resize} .le-handle-nw {left:0;top:0;cursor:nw-resize}
 .le-geometry-input {width:100%;box-sizing:border-box;background:var(--color-element);color:inherit;border:1px solid var(--color-border);padding:4px;font:inherit;}
+.le-marquee { position:absolute; pointer-events:none; border:1px solid var(--color-accent); background:color-mix(in srgb,var(--color-accent) 15%,transparent); z-index:5; }
+.le-canvas { touch-action:none; user-select:none; }
