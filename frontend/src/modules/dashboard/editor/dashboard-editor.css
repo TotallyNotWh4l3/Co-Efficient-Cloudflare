@@ -42,3 +42,27 @@
 .le-geometry-input {width:100%;box-sizing:border-box;background:var(--color-element);color:inherit;border:1px solid var(--color-border);padding:4px;font:inherit;}
 .le-marquee { position:absolute; pointer-events:none; border:1px solid var(--color-accent); background:color-mix(in srgb,var(--color-accent) 15%,transparent); z-index:5; }
 .le-canvas { touch-action:none; user-select:none; }
+
+/* Gesture overlays never receive pointer input or enter draft history. */
+.le-ghost { position:absolute; box-sizing:border-box; pointer-events:none; z-index:8; display:grid; place-items:center; overflow:hidden; border:2px dashed currentColor; border-radius:4px; font-size:20px; background:color-mix(in srgb,currentColor 14%,transparent); }
+.le-ghost-valid { color:var(--color-accent); }
+.le-ghost-invalid { color:#ef4444; }
+.le-axis { position:absolute; pointer-events:none; z-index:7; border-color:var(--color-accent); border-style:dashed; border-width:0; }
+.le-axis-x { left:0; width:100%; border-top-width:2px; }
+.le-axis-y { top:0; height:100%; border-left-width:2px; }
+@media (prefers-reduced-motion:no-preference) {
+    .le-canvas:not(.le-gesturing) .le-module-wrap { transition:left 120ms ease-out,top 120ms ease-out,width 120ms ease-out,height 120ms ease-out; }
+    .le-canvas .le-module-wrap { animation:le-module-enter 140ms ease-out; }
+    @keyframes le-module-enter { from { opacity:0; } to { opacity:1; } }
+}
+
+/* Workspace chrome: sidebar sizing is independent of draft geometry. */
+.le-sidebar[hidden] { display:none; }
+.le-sidebar { max-width:55%; border-left:0; }
+.le-sidebar-resizer { flex:0 0 9px; display:grid; place-items:center; cursor:col-resize; touch-action:none; user-select:none; color:var(--color-text-muted); background:var(--color-surface); border-left:1px solid var(--color-border); border-right:1px solid var(--color-border); }
+.le-sidebar-resizer svg { pointer-events:none; }
+.le-sidebar-resizer:hover,.le-sidebar-resizer:focus-visible { color:var(--color-accent); background:var(--color-element-hover); }
+.layout-editor button:focus-visible,.layout-editor select:focus-visible,.le-sidebar-resizer:focus-visible { outline:2px solid var(--color-accent); outline-offset:-2px; }
+.le-toolbar button svg,.le-tabs button svg { flex-shrink:0; color:var(--color-accent); }
+.le-toolbar button { min-height:34px; }
+.le-selection-count { color:var(--color-accent); font-weight:600; }
