@@ -47,8 +47,8 @@ themes.post("/", requireRole("user"), async (c) => {
         return c.json({ message: "Name and appearance are required." }, 400);
     }
 
-    // Managers and above create network-wide themes by default; users can only make private ones.
-    const scope = body.scope ?? (atLeast(role, "manager") ? "network" : "private");
+    // All roles default to private.
+    const scope = body.scope ?? "private";
     if (scope !== "network" && scope !== "private") {
         return c.json({ message: "Invalid scope." }, 400);
     }
@@ -58,9 +58,9 @@ themes.post("/", requireRole("user"), async (c) => {
 
     if (scope === "private") {
         const { n } = await c.env.DB.prepare(
-            "SELECT COUNT(*) AS n FROM themes WHERE network_id = ? AND owner_id = ? AND scope = 'private'",
+            "SELECT COUNT(*) AS n FROM themes WHERE owner_id = ? AND scope = 'private'",
         )
-            .bind(networkId, user.id)
+            .bind(user.id)
             .first();
         if (n >= MAX_PRIVATE_PER_USER) {
             return c.json({ message: `Private theme limit reached (${MAX_PRIVATE_PER_USER}).` }, 409);
@@ -101,21 +101,11 @@ async function loadEditable(c) {
     const { networkId, role } = c.get("access");
     const row = await c.env.DB.prepare("SELECT * FROM themes WHERE id = ?").bind(c.req.param("id")).first();
 
-    // Another network's theme, or someone else's private theme, does not exist for this caller.
-    const seen =
-        row &&
-        (row.scope === "network" ||
-            (row.network_id === networkId && (row.owner_id === user.id || role === "admin")));
-    if (!seen) return { error: c.json({ message: "Theme not found." }, 404) };
-
-    if (row.network_id !== networkId) {
-        return { error: c.json({ message: "Themes of a parent network can't be changed here." }, 403) };
+    if (!row || (row.scope === "private" && row.owner_id !== user.id) ||
+        (row.scope === "network" && row.network_id !== networkId)) {
+        return { error: c.json({ message: "Theme not found." }, 404) };
     }
-    if (row.scope === "private") {
-        if (row.owner_id !== user.id && role !== "admin") {
-            return { error: c.json({ message: "Theme not found." }, 404) };
-        }
-    } else if (!atLeast(role, "manager")) {
+    if (row.scope === "network" && !atLeast(role, "manager")) {
         return { error: c.json({ message: "Only managers or above can change network themes." }, 403) };
     }
     return { row };
@@ -124,8 +114,8 @@ async function loadEditable(c) {
 themes.patch("/:id", requireRole("user"), async (c) => {
     const { row, error } = await loadEditable(c);
     if (error) return error;
-    if (row.built_in && c.get("access").role !== "admin") {
-        return c.json({ message: "Built-in themes can only be edited by an admin." }, 403);
+    if (row.built_in) {
+        return c.json({ message: "Built-in themes are read-only." }, 403);
     }
 
     const body = await c.req.json().catch(() => null);
