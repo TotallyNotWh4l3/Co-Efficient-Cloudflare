@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Co:Efficient — Module Design Gallery</title>
+<style>
+:root {
+    color-scheme: light;
+    --bg:#d9d7d0; --surface:#f4f3ee; --panel:#e7e5df; --line:#c3c3be; --text:#171715; --secondary:#4e4e4b; --muted:#666663; --accent:#a83a08; --on-accent:#fff; --accent-soft:#a83a0814;
+    font-family:Comfortaa,"Zen Maru Gothic",system-ui,sans-serif;
+}
+[data-theme="dark"] {
+    color-scheme:dark;
+    --bg:#171a20; --surface:#252a33; --panel:#1e222a; --line:#414854; --text:#f4f5f7; --secondary:#c1c8d1; --muted:#a3adba; --accent:#a6bcff; --on-accent:#1a2341; --accent-soft:#a6bcff18;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select {font:inherit;color:inherit}
+button,select,input[type=number] {background:var(--surface);border:1px solid var(--line);border-radius:6px}
+button,select {min-height:34px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover {border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true] {background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+[hidden] {display:none!important}
+.module-nav {display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.module-nav button {min-width:104px;font-weight:650}
+.top {border-bottom:1px solid var(--line);background:var(--surface)}
+.top-inner {max-width:1520px;margin:auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand {font-weight:750;letter-spacing:-.6px;font-size:19px}
+.brand span {color:var(--accent)}
+.top .sub {color:var(--muted);font-size:12px;margin-top:3px}
+main {max-width:1520px;margin:auto;padding:26px 24px 40px}
+.heading {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+h1,h2,p {margin:0}
+h1 {font-size:29px;letter-spacing:-1.2px}
+.heading p {color:var(--secondary);margin-top:5px;font-size:13px}
+.module-label {display:inline-flex;gap:8px;align-items:center;color:var(--accent);font-weight:700;font-size:12px;margin-bottom:7px}
+.module-label svg {width:16px;height:16px}
+.toolbar {display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.group {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.group-label {font-size:12px;color:var(--secondary);font-weight:600}
+.toolbar label {display:flex;gap:6px;align-items:center;cursor:pointer}
+input[type=checkbox] {accent-color:var(--accent);width:15px;height:15px}
+.gallery {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.design {min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.design-title {padding:15px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.design-title h2 {font-size:17px;letter-spacing:-.4px}
+.design-title p {font-size:12px;color:var(--secondary);margin-top:4px}
+.size-readout {font-variant-numeric:tabular-nums;font-size:12px;color:var(--secondary);white-space:nowrap}
+.controls {padding:12px 16px;display:grid;gap:12px;border-bottom:1px solid var(--line)}
+.dimensions {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dimension {display:grid;grid-template-columns:1fr 65px;align-items:center;gap:6px 8px}
+.dimension label {font-size:12px;color:var(--secondary)}
+.dimension input[type=number] {width:65px;min-width:0;padding:5px 6px;font-variant-numeric:tabular-nums}
+.dimension input[type=range] {grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent)}
+.presets {display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.presets button {min-height:29px;font-size:12px;padding:4px 9px}
+.presets .reset {margin-left:auto;color:var(--accent)}
+.stage {min-height:440px;max-height:700px;overflow:auto;padding:26px;background-color:var(--panel);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:12px 12px}
+.preview-box {position:relative;width:480px;height:240px;outline:1px dashed var(--accent);outline-offset:4px;min-width:160px;min-height:96px}
+.clock {width:100%;height:100%;container-type:size;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;color:var(--text)}
+.resize-handle {position:absolute;z-index:2;right:-10px;bottom:-10px;width:22px;height:22px;min-height:22px;padding:0;display:grid;place-items:center;touch-action:none;cursor:nwse-resize;background:var(--accent);color:var(--on-accent);border:1px solid var(--surface);border-radius:5px}
+.resize-handle svg {width:13px;height:13px}
+.stage-caption {padding:10px 16px;font-size:12px;color:var(--secondary);border-top:1px solid var(--line)}
+.face {width:100%;height:100%;padding:clamp(8px,4cqmin,24px);display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.centered {flex-direction:column;gap:clamp(5px,4cqmin,20px)}
+.time {display:flex;align-items:baseline;justify-content:center;white-space:nowrap;font-weight:700;line-height:.95;letter-spacing:-.065em;font-size:min(20cqw,48cqh);font-variant-numeric:tabular-nums}
+.time.has-seconds {font-size:min(14.2cqw,42cqh)}
+.time .seconds {font-size:.55em;letter-spacing:-.04em;color:var(--secondary);padding-left:.08em}
+.time .period {font-size:.24em;letter-spacing:0;margin-left:.3em;color:var(--accent);font-weight:750}
+.date {font-size:clamp(9px, min(4.2cqw, 10cqh),28px);color:var(--secondary);font-weight:500;text-align:center;line-height:1.3}
+.centered.no-date .time {font-size:min(21cqw,66cqh)}
+.centered.no-date .time.has-seconds {font-size:min(15cqw,60cqh)}
+.split {display:grid;grid-template-columns:1.58fr 1fr;gap:clamp(8px,4cqmin,24px);align-items:stretch}
+.readout {display:flex;align-items:center;justify-content:center;min-width:0}
+.split .time {font-size:min(12.6cqw,52cqh)}
+.split .time.has-seconds {font-size:min(9.1cqw,46cqh)}
+.date-panel {min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:clamp(4px,4cqmin,12px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,2cqmin,10px);padding:clamp(4px,2cqmin,12px)}
+.day {color:var(--accent);font-weight:750;font-size:clamp(9px,min(3.8cqw,10cqh),24px);line-height:1.1;text-transform:uppercase;text-align:center;overflow-wrap:anywhere}
+.day-number {font-size:min(16cqw,40cqh);font-weight:750;line-height:.95;letter-spacing:-.06em}
+.month {font-size:clamp(9px,min(3.4cqw,9cqh),22px);color:var(--secondary);text-align:center;line-height:1.2}
+.split.no-date {display:flex}
+.split.no-date .time {font-size:min(21cqw,66cqh)}
+.split.no-date .time.has-seconds {font-size:min(15cqw,60cqh)}
+@container (max-aspect-ratio: 1.25/1) {
+    .split {grid-template-columns:1fr;grid-template-rows:1fr .9fr;gap:clamp(5px,3cqmin,16px)}
+    .split .time {font-size:min(21cqw,28cqh)}
+    .split .time.has-seconds {font-size:min(15cqw,25cqh)}
+    .date-panel {gap:clamp(2px,1.5cqmin,8px)}
+    .day-number {font-size:min(22cqw,18cqh)}
+    .day {font-size:clamp(9px,min(5cqw,5.5cqh),24px)}
+    .month {font-size:clamp(9px,min(4.5cqw,5cqh),22px)}
+}
+@container (max-height: 135px) and (min-aspect-ratio: 1.25/1) {
+    .date-panel {gap:2px}
+    .day-number {font-size:min(13cqw,36cqh)}
+}
+@media(max-width:980px) {.gallery {grid-template-columns:1fr}.stage {min-height:360px}}
+@media(max-width:520px) {main {padding:18px 12px}.top-inner{padding:14px 12px}.stage{padding:18px}.design-title{align-items:start;flex-direction:column}.dimensions{grid-template-columns:1fr}.toolbar{gap:10px}.top .sub{display:none}}
+
+.weather-view {width:100%;height:100%;overflow:auto;display:flex;flex-direction:column;gap:clamp(5px,2.3cqmin,13px);padding:clamp(6px,2.8cqmin,16px);font-size:clamp(10px,3.5cqmin,15px);--wx-tile:var(--panel);--wx-line:var(--line);--wx-ink:var(--text);--wx-second:var(--secondary);--wx-accent:var(--accent);font-variant-numeric:tabular-nums}
+.weather-view button {font-size:inherit;min-height:25px;padding:3px 7px;color:inherit;background:transparent;border:1px solid var(--wx-line);border-radius:5px}
+.weather-view button[aria-pressed=true] {border-color:var(--wx-accent);background:color-mix(in srgb,var(--wx-accent) 13%,transparent);color:var(--wx-accent)}
+.wx-current,.wx-forecast {min-width:0;display:flex;flex-direction:column;gap:clamp(5px,2cqmin,11px)}
+.wx-current {flex:1 0 auto}.wx-forecast {flex:1 0 auto}
+.wx-hero {display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:clamp(7px,2.7cqmin,16px);border:1px solid var(--wx-line);border-radius:7px}
+.wx-place {font-size:.91em;font-weight:650;line-height:1.25}
+.wx-condition {font-size:.89em;color:var(--wx-second);line-height:1.25}
+.wx-temp {font-size:clamp(28px,13cqmin,72px);font-weight:750;line-height:1.05;letter-spacing:-.065em;white-space:nowrap}
+.wx-temp small {font-size:.43em;font-weight:600;letter-spacing:-.02em;color:var(--wx-second)}
+.wx-range {font-size:.9em;line-height:1.35;color:var(--wx-second);white-space:nowrap}
+.wx-icon {display:block;flex-shrink:0;width:clamp(30px,19cqmin,100px);height:auto;color:var(--wx-accent)}
+.wx-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(3px,1.5cqmin,9px)}
+.wx-metric {display:flex;flex-direction:column;gap:3px;padding:clamp(5px,2cqmin,12px);min-width:0;border:1px solid var(--wx-line);border-radius:6px;background:var(--wx-tile)}
+.wx-metric span {font-size:.80em;color:var(--wx-second);overflow-wrap:anywhere}
+.wx-metric b {font-size:clamp(11px,5cqmin,23px);letter-spacing:-.035em;white-space:nowrap}
+.wx-metric b small {font-size:.63em;font-weight:600;letter-spacing:-.025em}
+.wx-days {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);gap:4px;overflow-x:auto;padding-bottom:2px}
+.wx-day {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;background:var(--wx-tile)!important}
+.wx-day[aria-pressed=true] {background:color-mix(in srgb,var(--wx-accent) 16%,var(--wx-tile))!important}
+.wx-day .wx-icon {width:clamp(17px,5cqmin,25px)}
+.wx-day span {font-size:.8em}.wx-day b {font-size:.88em}.wx-day em {font-style:normal;color:var(--wx-second);font-size:.82em}
+.wx-chart {flex:1;min-height:112px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--wx-line);border-radius:7px;padding:clamp(5px,2cqmin,12px);background:var(--wx-tile);color:var(--wx-ink)}
+.wx-chart-head {display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.wx-chart-head select {min-height:25px;padding:2px 5px;font-size:.92em;max-width:100%;background:var(--wx-tile);color:var(--wx-ink);border-color:var(--wx-line)}
+.wx-chart-tabs {display:flex;gap:3px}
+.wx-chart-plot {flex:1;display:flex;flex-direction:column;min-height:70px}
+.wx-plot {display:block;width:100%;height:100%;min-height:56px;flex:1;color:var(--wx-accent)}
+.wx-axis {display:flex;justify-content:space-between;font-size:.74em;color:var(--wx-second);gap:3px;white-space:nowrap}
+.wx-chart-value {font-size:.78em;font-weight:650;color:var(--wx-second)}
+/* Atmosphere: the weather sky forms the visual identity, with a unified metric strip. */
+.weather-atmosphere {--sky-top:#457cad;--sky-bottom:#a5c7d6;--wx-tile:rgba(247,251,255,.83);--wx-line:rgba(27,68,96,.24);--wx-ink:#142f48;--wx-second:#34516a;--wx-accent:#285b88;background:linear-gradient(150deg,var(--sky-top),var(--sky-bottom));color:var(--wx-ink)}
+.weather-atmosphere[data-condition=cloudy] {--sky-top:#697e91;--sky-bottom:#b9c6cf}
+.weather-atmosphere[data-condition=rain] {--sky-top:#4f607d;--sky-bottom:#9badc8}
+[data-theme=dark] .weather-atmosphere {--sky-top:#243a53;--sky-bottom:#385c71;--wx-tile:rgba(26,44,62,.83);--wx-line:rgba(211,232,255,.25);--wx-ink:#edf5fc;--wx-second:#c0d2e0;--wx-accent:#bddeff}
+[data-theme=dark] .weather-atmosphere[data-condition=cloudy] {--sky-top:#303c4c;--sky-bottom:#59687a}
+[data-theme=dark] .weather-atmosphere[data-condition=rain] {--sky-top:#242e42;--sky-bottom:#3e536c}
+.weather-atmosphere .wx-hero {background:var(--wx-tile);flex:1}
+.weather-atmosphere .wx-metrics {gap:0;border:1px solid var(--wx-line);border-radius:6px;background:var(--wx-tile)}
+.weather-atmosphere .wx-metric {border:0;border-radius:0;background:none}
+.weather-atmosphere .wx-metric+.wx-metric {border-left:1px solid var(--wx-line)}
+/* Instrument: theme-native panels with a prominent reading and individually boxed metrics. */
+.weather-instrument .wx-hero {background:var(--panel);position:relative}
+.weather-instrument .wx-hero::before {content:"";display:block;position:absolute;inset:9px auto 9px 0;width:3px;background:var(--accent);border-radius:0 3px 3px 0}
+.weather-instrument .wx-hero .wx-temp {color:var(--accent)}
+.weather-instrument .wx-metric {background:var(--surface);border-color:var(--line)}
+.weather-instrument .wx-chart {background:var(--surface)}
+.weather-instrument .wx-day {background:var(--surface)!important}
+.wx-current-only .wx-current {flex:1}
+.wx-current-only .wx-hero {flex:1}
+.wx-current-only .wx-temp {font-size:clamp(36px,19cqmin,105px)}
+.wx-current-only .wx-icon {width:clamp(40px,29cqmin,150px)}
+.wx-forecast-only .wx-forecast {flex:1}
+.wx-forecast-only .wx-location {font-size:.95em;font-weight:650}
+@container (min-width:480px) and (min-aspect-ratio:1.4/1) {
+    .weather-view.wx-combined {display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);align-items:stretch}
+    .wx-combined .wx-current,.wx-combined .wx-forecast {min-height:0}
+    .wx-combined .wx-hero {flex:1}
+    .wx-combined .wx-metrics {grid-template-columns:1fr}
+    .wx-combined .wx-metric {flex-direction:row;align-items:center;justify-content:space-between}
+    .weather-atmosphere.wx-combined .wx-metric+.wx-metric {border-left:0;border-top:1px solid var(--wx-line)}
+}
+@container (min-width:400px) and (min-height:210px) {
+    .weather-instrument.wx-current-only .wx-current {display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+    .weather-instrument.wx-current-only .wx-metrics {grid-template-columns:1fr}
+    .weather-instrument.wx-current-only .wx-metric {justify-content:center}
+}
+@container (max-width:260px) {
+    .wx-metrics {grid-template-columns:1fr}
+    .wx-metric {flex-direction:row;align-items:center;justify-content:space-between}
+    .weather-atmosphere .wx-metric+.wx-metric {border-left:0;border-top:1px solid var(--wx-line)}
+    .wx-day {padding:3px}
+}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><div><div class="brand">Co<span>:</span>Efficient</div><div class="sub">Module design gallery</div></div><label class="group"><span class="group-label">Theme</span><select id="theme"><option value="light">Aluminium</option><option value="dark">Dark preview</option></select></label></div></header>
+<main>
+<nav class="module-nav" aria-label="Modules"><button id="tab-clock" aria-pressed="true">Clock</button><button id="tab-weather" aria-pressed="false">Weather</button></nav>
+<div class="heading">
+    <div><div class="module-label" id="module-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Clock module</div><h1>Compare designs</h1><p>Two headerless concepts. Drag a corner or enter dimensions to compare their layouts.</p></div>
+</div>
+<div class="toolbar" aria-label="Shared preview settings">
+    <div class="group clock-controls"><span class="group-label">Clock</span><button id="format24" aria-pressed="true">24-hour</button><button id="format12" aria-pressed="false">12-hour</button></div>
+    <div class="group clock-controls"><label><input id="seconds" type="checkbox" checked> Seconds</label><label><input id="date" type="checkbox" checked> Date</label></div>
+    <div class="group weather-controls" hidden><label class="group-label" for="weather-mode">View</label><select id="weather-mode"><option value="combined">Combined</option><option value="current">Current conditions</option><option value="forecast">Forecast only</option></select></div>
+    <div class="group weather-controls" hidden><label class="group-label" for="weather-condition">Sample condition</label><select id="weather-condition"><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option></select></div>
+    <div class="group"><label class="group-label" for="locale">Language</label><select id="locale"><option value="en-GB">English</option><option value="ja-JP">日本語</option></select></div>
+    <div class="group"><label><input id="sync" type="checkbox"> Link dimensions</label></div>
+</div>
+<section class="gallery" id="gallery" aria-label="Clock design concepts"></section>
+<p id="weather-note" hidden style="font-size:12px;color:var(--secondary);margin-top:12px">Illustrative weather data only. Small or shallow modules intentionally scroll to retain the selected mode.</p>
+</main>
+<template id="design-template">
+    <article class="design">
+        <div class="design-title"><div><h2></h2><p></p></div><output class="size-readout"></output></div>
+        <div class="controls">
+            <div class="dimensions">
+                <div class="dimension"><label>Width (px)</label><input type="number" min="160" max="960" step="1" aria-label="Width in pixels"><input type="range" min="160" max="960" step="1" aria-label="Width"></div>
+                <div class="dimension"><label>Height (px)</label><input type="number" min="96" max="640" step="1" aria-label="Height in pixels"><input type="range" min="96" max="640" step="1" aria-label="Height"></div>
+            </div>
+            <div class="presets"><button data-size="240,120">Small</button><button data-size="480,160">Wide</button><button data-size="300,300">Square</button><button data-size="220,400">Tall</button><button class="reset" data-size="480,240">Reset</button></div>
+        </div>
+        <div class="stage"><div class="preview-box"><div class="clock"></div><button class="resize-handle" title="Drag to resize; use arrow keys for keyboard resizing" aria-label="Resize preview using arrow keys"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 13 13 3M8 13l5-5M13 13h.01"/></svg></button></div></div>
+        <div class="stage-caption">Preview is rendered at actual size. Scroll the test area if needed.</div>
+    </article>
+</template>
+<script>
+"use strict";
+const state = { hour12:false, seconds:true, date:true, locale:"en-GB" };
+const clockDesigns = [
+    {key:"centered", title:"Centered", description:"A single time-first composition with a quiet date line."},
+    {key:"split", title:"Split", description:"Time and a separate calendar tile; stacks in narrow boxes."}
+];
+const weatherDesigns = [
+    {key:"atmosphere",title:"Atmosphere",description:"Weather-driven color, unified current readings and a forecast panel."},
+    {key:"instrument",title:"Instrument",description:"Theme-native panels, separate metric tiles and a structured forecast."}
+];
+let activeModule="clock";
+const weatherState={mode:"combined",condition:"clear"};
+const sizeMemory={clock:{},weather:{}};
+const previews = [];
+const $ = id => document.getElementById(id);
+const clamp = (number,min,max) => Math.max(min,Math.min(max,Math.round(number)));
+function resize(preview,width,height, propagate=true) {
+    preview.width=clamp(width,160,960);
+    preview.height=clamp(height,96,640);
+    preview.box.style.width=preview.width+"px";
+    preview.box.style.height=preview.height+"px";
+    const [wn,wr,hn,hr]=preview.inputs;
+    wn.value=wr.value=preview.width;
+    hn.value=hr.value=preview.height;
+    preview.output.textContent=preview.width+" × "+preview.height+" · "+(preview.width/preview.height).toFixed(2)+":1";
+    sizeMemory[activeModule][preview.key]=[preview.width,preview.height];
+    if(propagate && $("sync").checked) for (const other of previews) if(other!==preview) resize(other,preview.width,preview.height,false);
+}
+function clockData() {
+    const now=new Date();
+    const pad=n=>String(n).padStart(2,"0");
+    return {
+        hours:state.hour12 ? String(now.getHours()%12||12) : pad(now.getHours()),
+        minutes:pad(now.getMinutes()), seconds:pad(now.getSeconds()),
+        period:now.getHours()<12?(state.locale==="ja-JP"?"午前":"AM"):(state.locale==="ja-JP"?"午後":"PM"),
+        fullDate:new Intl.DateTimeFormat(state.locale,{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now),
+        weekday:new Intl.DateTimeFormat(state.locale,{weekday:"long"}).format(now),
+        day:String(now.getDate()),
+        month:new Intl.DateTimeFormat(state.locale,{year:"numeric",month:"long"}).format(now)
+    };
+}
+function render() {
+    if(activeModule==="weather"){for(const p of previews)renderWeather(p);return;}
+    const d=clockData();
+    const time='<div class="time'+(state.seconds?' has-seconds':'')+'"><span>'+d.hours+':'+d.minutes+'</span>'+(state.seconds?'<span class="seconds">:'+d.seconds+'</span>':'')+(state.hour12?'<span class="period">'+d.period+'</span>':'')+'</div>';
+    for(const p of previews) {
+        const classes="face "+p.key+(state.date?"":" no-date");
+        if(p.key==="centered") {
+            p.clock.innerHTML='<div class="'+classes+'">'+time+(state.date?'<div class="date">'+d.fullDate+'</div>':'')+'</div>';
+        } else {
+            p.clock.innerHTML='<div class="'+classes+'"><div class="readout">'+time+'</div>'+(state.date?'<div class="date-panel"><div class="day">'+d.weekday+'</div><div class="day-number">'+d.day+'</div><div class="month">'+d.month+'</div></div>':'')+'</div>';
+        }
+    }
+}
+function buildGallery() {
+previews.length=0;
+$("gallery").replaceChildren();
+const designs=activeModule==="clock"?clockDesigns:weatherDesigns;
+const defaults=activeModule==="clock"?[480,240]:[540,340];
+for(const design of designs) {
+    const root=$("design-template").content.firstElementChild.cloneNode(true);
+    root.querySelector("h2").textContent=design.title;
+    root.querySelector(".design-title p").textContent=design.description;
+    const p={...design,root,period:"hourly",metric:"temperature",day:0,box:root.querySelector(".preview-box"),clock:root.querySelector(".clock"),output:root.querySelector("output"),inputs:[...root.querySelectorAll(".dimension input")]};
+    previews.push(p);
+    $("gallery").append(root);
+    const [wn,wr,hn,hr]=p.inputs;
+    for(const [input,axis] of [[wn,"w"],[wr,"w"],[hn,"h"],[hr,"h"]]) {
+        input.addEventListener(input.type==="range"?"input":"change",()=>{
+            const value=input.valueAsNumber;
+            if(!Number.isFinite(value)) {resize(p,p.width,p.height);return;}
+            resize(p,axis==="w"?value:p.width,axis==="h"?value:p.height);
+        });
+    }
+    root.querySelectorAll("[data-size]").forEach(b=>b.addEventListener("click",()=>resize(p,...b.dataset.size.split(",").map(Number))));
+    const handle=root.querySelector(".resize-handle");
+    let drag=null;
+    handle.addEventListener("pointerdown",e=>{
+        if(e.button!==0)return;
+        e.preventDefault();handle.setPointerCapture(e.pointerId);
+        drag={x:e.clientX,y:e.clientY,w:p.width,h:p.height};
+    });
+    handle.addEventListener("pointermove",e=>{
+        if(drag)resize(p,drag.w+e.clientX-drag.x,drag.h+e.clientY-drag.y);
+    });
+    for(const event of ["pointerup","pointercancel","lostpointercapture"])handle.addEventListener(event,()=>{drag=null;});
+    handle.addEventListener("keydown",e=>{
+        const delta=e.shiftKey?25:5;
+        const changes={ArrowLeft:[-delta,0],ArrowRight:[delta,0],ArrowUp:[0,-delta],ArrowDown:[0,delta]};
+        if(changes[e.key]){e.preventDefault();resize(p,p.width+changes[e.key][0],p.height+changes[e.key][1]);}
+    });
+    if(activeModule==="weather"){
+        root.querySelector(".reset").dataset.size=defaults.join(",");
+        p.clock.addEventListener("click",e=>{
+            const button=e.target.closest("button");
+            if(!button)return;
+            if(button.dataset.period){p.period=button.dataset.period;renderWeather(p);}
+            if(button.dataset.day!==undefined){p.day=Number(button.dataset.day);renderWeather(p);}
+        });
+        p.clock.addEventListener("change",e=>{
+            if(e.target.matches("[data-metric]")){p.metric=e.target.value;renderWeather(p);}
+        });
+    }
+    resize(p,...(sizeMemory[activeModule][design.key]||defaults),false);
+}
+if($("sync").checked)resize(previews[0],previews[0].width,previews[0].height);
+render();
+}
+
+const sampleConditions={
+    clear:{temp:21,high:23,low:12,humidity:48,wind:11,rain:5},
+    cloudy:{temp:17,high:19,low:11,humidity:66,wind:8,rain:25},
+    rain:{temp:14,high:16,low:10,humidity:87,wind:17,rain:90}
+};
+const weatherNames={clear:["Clear","晴れ"],cloudy:["Cloudy","曇り"],rain:["Rain","雨"]};
+const metricNames={temperature:["Temperature","気温"],humidity:["Humidity","湿度"],wind:["Wind","風速"],rain:["Precipitation","降水確率"]};
+function wxIcon(type){
+    const paths={
+        clear:'<circle cx="16" cy="16" r="6" fill="currentColor" opacity=".22"/><circle cx="16" cy="16" r="6"/><path d="M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M26 6l-3 3M9 23l-3 3"/>',
+        cloudy:'<path d="M8 24a6 6 0 1 1 .5-12A8 8 0 0 1 24 13a5.5 5.5 0 1 1 .5 11Z" fill="currentColor" fill-opacity=".15"/>',
+        rain:'<path d="M8 20a5 5 0 1 1 .5-10A7.5 7.5 0 0 1 23 11a4.5 4.5 0 1 1 1 9Z" fill="currentColor" fill-opacity=".15"/><path d="m10 23-2 4m9-4-2 4m9-4-2 4"/>'
+    };
+    return '<svg class="wx-icon" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[type]+'</svg>';
+}
+function weatherText(pair){return pair[state.locale==="ja-JP"?1:0];}
+function forecastData(c){
+    return [0,1,2,3,4,5,6].map((i)=>{
+        const conditions=[weatherState.condition,"cloudy","rain","cloudy","clear","clear","cloudy"];
+        const date=new Date(2026,11,18+i);
+        return {condition:conditions[i],label:i===0?weatherText(["Today","今日"]):new Intl.DateTimeFormat(state.locale,{weekday:"short"}).format(date),high:c.high+[0,-1,-4,-2,1,2,-1][i],low:c.low+[0,0,-2,-1,0,1,0][i]};
+    });
+}
+function metricChart(p,c,days){
+    const base=p.metric==="temperature"?c.temp:p.metric==="humidity"?c.humidity:p.metric==="rain"?c.rain:c.wind;
+    const unit=p.metric==="temperature"?"°C":p.metric==="wind"?" km/h":"%";
+    const step=p.metric==="temperature"?1:p.metric==="wind"?2:5;
+    const series=p.period==="daily"?days.map((d,i)=>p.metric==="temperature"?d.high:Math.max(0,base+[0,1,3,2,-1,-2,0][i]*step)): [0,-1,-2,0,2,3,1,-1].map(v=>Math.max(0,base+(v+p.day-1)*step));
+    const vals=series.map(v=>p.metric==="humidity"||p.metric==="rain"?Math.min(100,v):v);
+    const min=Math.min(...vals)-step,max=Math.max(...vals)+step;
+    const pts=vals.map((v,i)=>[8+i*224/(vals.length-1),64-(v-min)/(max-min)*53]);
+    const line=pts.map(x=>x.join(",")).join(" ");
+    const fill="8,68 "+line+" 232,68";
+    const labels=p.period==="daily"?[days[0].label,days[3].label,days[6].label]:["06:00","12:00","18:00","00:00"];
+    const svg='<svg class="wx-plot" viewBox="0 0 240 72" preserveAspectRatio="none" aria-label="'+weatherText(metricNames[p.metric])+' forecast" role="img"><path d="M8 14H232M8 39H232M8 64H232" stroke="currentColor" stroke-opacity=".18" stroke-width=".65" fill="none" stroke-dasharray="3 3"/><polygon points="'+fill+'" fill="currentColor" opacity=".08"/><polyline points="'+line+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+    return '<div class="wx-chart"><div class="wx-chart-head"><div class="wx-chart-tabs"><button data-period="hourly" aria-pressed="'+(p.period==="hourly")+'">'+weatherText(["Hourly","時間別"])+'</button><button data-period="daily" aria-pressed="'+(p.period==="daily")+'">'+weatherText(["Daily","日別"])+'</button></div><select data-metric aria-label="Chart metric">'+Object.entries(metricNames).map(([k,name])=>'<option value="'+k+'"'+(p.metric===k?' selected':'')+'>'+weatherText(name)+'</option>').join("")+'</select></div><div class="wx-chart-value">'+Math.min(...vals)+unit+' — '+Math.max(...vals)+unit+'</div><div class="wx-chart-plot">'+svg+'<div class="wx-axis">'+labels.map(l=>'<span>'+l+'</span>').join("")+'</div></div></div>';
+}
+function renderWeather(p){
+    const c=sampleConditions[weatherState.condition];
+    const mode=weatherState.mode;
+    const place=weatherText(["Tsu, Mie","三重県 津市"]);
+    const metrics=[
+        [weatherText(["Humidity","湿度"]),c.humidity,"%"],
+        [weatherText(["Wind","風速"]),c.wind," km/h"],
+        [weatherText(["Rain chance","降水確率"]),c.rain,"%"]
+    ];
+    const current='<div class="wx-current"><div class="wx-hero"><div><div class="wx-place">'+place+'</div><div class="wx-temp">'+c.temp+'<small>°C</small></div><div class="wx-condition">'+weatherText(weatherNames[weatherState.condition])+'</div><div class="wx-range">↑ '+c.high+'° &nbsp; ↓ '+c.low+'°</div></div>'+wxIcon(weatherState.condition)+'</div><div class="wx-metrics">'+metrics.map(([label,value,unit])=>'<div class="wx-metric"><span>'+label+'</span><b>'+value+'<small>'+unit+'</small></b></div>').join("")+'</div></div>';
+    const days=forecastData(c);
+    const forecast='<div class="wx-forecast">'+(mode==="forecast"?'<div class="wx-location">'+place+'</div>':'')+'<div class="wx-days">'+days.map((d,i)=>'<button class="wx-day" data-day="'+i+'" aria-pressed="'+(p.day===i)+'"><span>'+d.label+'</span>'+wxIcon(d.condition)+'<div><b>'+d.high+'°</b> <em>'+d.low+'°</em></div></button>').join("")+'</div>'+metricChart(p,c,days)+'</div>';
+    const scroll=p.clock.querySelector(".weather-view")?.scrollTop||0;
+    p.clock.innerHTML='<div class="weather-view weather-'+p.key+' wx-'+(mode==="combined"?"combined":mode+"-only")+'" data-condition="'+weatherState.condition+'">'+(mode!=="forecast"?current:"")+(mode!=="current"?forecast:"")+'</div>';
+    p.clock.firstElementChild.scrollTop=scroll;
+}
+function selectModule(module){
+    activeModule=module;
+    $("tab-clock").setAttribute("aria-pressed",String(module==="clock"));
+    $("tab-weather").setAttribute("aria-pressed",String(module==="weather"));
+    document.querySelectorAll(".clock-controls").forEach(x=>x.hidden=module!=="clock");
+    document.querySelectorAll(".weather-controls").forEach(x=>x.hidden=module!=="weather");
+    $("weather-note").hidden=module!=="weather";
+    $("module-label").textContent=module==="clock"?"Clock module":"Weather module";
+    $("gallery").setAttribute("aria-label",module+" design concepts");
+    buildGallery();
+}
+$("tab-clock").addEventListener("click",()=>selectModule("clock"));
+$("tab-weather").addEventListener("click",()=>selectModule("weather"));
+$("weather-mode").addEventListener("change",e=>{weatherState.mode=e.target.value;render();});
+$("weather-condition").addEventListener("change",e=>{weatherState.condition=e.target.value;render();});
+
+$("theme").addEventListener("change",e=>document.documentElement.dataset.theme=e.target.value);
+$("format24").addEventListener("click",()=>setFormat(false));
+$("format12").addEventListener("click",()=>setFormat(true));
+function setFormat(hour12){state.hour12=hour12;$("format24").setAttribute("aria-pressed",String(!hour12));$("format12").setAttribute("aria-pressed",String(hour12));render();}
+for(const key of ["seconds","date"])$(key).addEventListener("change",e=>{state[key]=e.target.checked;render();});
+$("locale").addEventListener("change",e=>{state.locale=e.target.value;render();});
+$("sync").addEventListener("change",e=>{if(e.target.checked)resize(previews[0],previews[0].width,previews[0].height);});
+selectModule("weather");
+setInterval(()=>{if(activeModule==="clock")render();},1000);
+</script>
+</body>
+</html>
