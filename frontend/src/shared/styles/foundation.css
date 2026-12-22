@@ -1,0 +1,50 @@
+/* Keep legacy dimensions available until each surface opts into the new scale. */
+:root {
+    --control-height-sm: 26px;
+    --control-height-md: 32px;
+    --control-height-lg: 38px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --ui-radius-xs: 3px;
+    --ui-radius-sm: 5px;
+    --ui-radius-md: 8px;
+    --ui-radius-lg: 12px;
+    --ui-radius-xl: 16px;
+    --duration-fast: 100ms;
+    --duration-normal: 180ms;
+    --duration-slow: 250ms;
+    --color-temperature-high: #b53428;
+    --color-temperature-low: #145da4;
+    --color-direction-north: var(--color-temperature-low);
+    --color-direction-south: var(--color-temperature-high);
+    --color-status-success: var(--color-success);
+    --color-status-warning: var(--color-warning);
+    --color-status-danger: var(--color-error);
+    --color-status-info: var(--color-temperature-low);
+    --color-on-error: #fff;
+    --color-on-error-hover: #fff;
+    --color-skeleton: color-mix(in srgb, var(--color-text) 13%, transparent);
+    --color-skeleton-emphasis: color-mix(in srgb, var(--color-text) 28%, transparent);
+}
+
+[data-ui-size="sm"] { --control-height: var(--control-height-sm); --ui-label-size: var(--text-xs); }
+[data-ui-size="md"] { --control-height: var(--control-height-md); --ui-label-size: var(--text-sm); }
+[data-ui-size="lg"] { --control-height: var(--control-height-lg); --ui-label-size: var(--text-md); }
+
+.ui-readout {
+    font-family: var(--font-readout);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration-fast: 0ms;
+        --duration-normal: 0ms;
+        --duration-slow: 0ms;
+    }
+}

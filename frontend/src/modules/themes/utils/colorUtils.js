@@ -56,7 +56,7 @@ export function themeValuesToCssVars({ colors, shadows }) {
         if (value === undefined || value === null || value === "") return;
         style[`--shadow-${toKebabCase(key)}`] = value;
     });
-    Object.assign(style, accentForegroundVars(colors));
+    Object.assign(style, accentForegroundVars(colors), semanticColorVars(colors));
     return style;
 }
 
@@ -213,4 +213,25 @@ export function accentForegroundVars(colors = {}) {
         result[`--color-on-accent${suffix}`] = (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#FFFFFF";
     }
     return result;
+}
+
+// Compute the same optional tokens for custom-theme previews and the live document.
+export function semanticColorVars(colors = {}) {
+    const surface = parseColor(colors.surface) ? colors.surface : colors.bg || "#F4F3EE";
+    const dark = relativeLuminance(surface) < 0.18;
+    const high = colors.temperatureHigh || (dark ? "#ffaaa2" : "#b53428");
+    const low = colors.temperatureLow || (dark ? "#93ddff" : "#145da4");
+    const danger = accentForegroundVars({
+        surface,
+        accent: colors.error || "#b91c1c",
+        accentHover: colors.errorHover || "#961717",
+    });
+    return {
+        "--color-temperature-high": high,
+        "--color-temperature-low": low,
+        "--color-direction-north": colors.directionNorth || low,
+        "--color-direction-south": colors.directionSouth || high,
+        "--color-on-error": danger["--color-on-accent"],
+        "--color-on-error-hover": danger["--color-on-accent-hover"],
+    };
 }

@@ -231,3 +231,8 @@
     left: calc(0.75 * var(--u));
     right: calc(0.75 * var(--u));
 }
+
+.trn-time, .trn-wait {
+    font-family: var(--font-readout);
+    font-variant-numeric: tabular-nums;
+}

@@ -67,3 +67,14 @@
         animation: none;
     }
 }
+
+.dialog[data-dialog-size="xs"] { --dialog-limit: 320px; }
+.dialog[data-dialog-size="sm"] { --dialog-limit: 420px; }
+.dialog[data-dialog-size="md"] { --dialog-limit: 560px; }
+.dialog[data-dialog-size="lg"] { --dialog-limit: 760px; }
+.dialog[data-dialog-size="xl"] { --dialog-limit: 1000px; }
+.dialog[data-dialog-size] {
+    width: min(var(--dialog-limit, 560px), 94vw);
+    max-height: 90dvh;
+    overscroll-behavior: contain;
+}

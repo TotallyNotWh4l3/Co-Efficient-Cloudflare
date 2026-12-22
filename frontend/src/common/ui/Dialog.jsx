@@ -8,7 +8,7 @@ import "./dialog.css";
 import "./drawer.css";
 
 /** Always open while mounted. Drawer and Dialog share the same overlay behavior. */
-export default function Dialog({ children, onClose, zIndex = 1100, className = "", busy = false, guardEdits = false, presentation = "dialog", title }) {
+export default function Dialog({ children, onClose, zIndex = 1100, className = "", busy = false, guardEdits = false, presentation = "dialog", title, size }) {
     const copy = useLanguage().unsaved;
     const [dirty, setDirty] = useState(false);
     const [asking, setAsking] = useState(false);
@@ -30,6 +30,7 @@ export default function Dialog({ children, onClose, zIndex = 1100, className = "
                 <Ark.Backdrop className="dialog__overlay" style={{ zIndex }} />
                 <Ark.Positioner className={`dialog__positioner${drawer ? " drawer__positioner" : ""}`} style={{ zIndex: zIndex + 1 }}>
                     <Ark.Content
+                        data-dialog-size={drawer ? undefined : size}
                         className={`dialog ${drawer ? "drawer" : ""} ${className}`}
                         onInputCapture={markDirty}
                         onChangeCapture={markDirty}

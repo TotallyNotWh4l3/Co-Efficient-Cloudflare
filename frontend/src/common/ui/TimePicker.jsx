@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Popover as Ark } from "@ark-ui/react/popover";
-import { Portal } from "@ark-ui/react/portal";
+import ControlPopup from "./ControlPopup";
 import { Clock } from "lucide-react";
 import "./time-picker.css";
 
@@ -33,7 +33,7 @@ function Column({ options, selected, onSelect }) {
 }
 
 /** value: 'HH:MM' (24 hour). Picking a minute closes the panel. */
-export default function TimePicker({ value, label, onChange, disabled }) {
+export default function TimePicker({ value, label, onChange, onValueChange, disabled }) {
     const [open, setOpen] = useState(false);
     const [hour, minute] = value.split(":");
     // Keep an existing off-step minute (e.g. 09:07) selectable.
@@ -43,7 +43,7 @@ export default function TimePicker({ value, label, onChange, disabled }) {
         <Ark.Root
             open={open}
             onOpenChange={(e) => setOpen(e.open)}
-            positioning={{ placement: "bottom-start" }}
+            positioning={{ placement: "bottom-start", strategy: "fixed", hideWhenDetached: true }}
             lazyMount
             unmountOnExit
         >
@@ -51,21 +51,21 @@ export default function TimePicker({ value, label, onChange, disabled }) {
                 <span>{value}</span>
                 <Clock size={16} />
             </Ark.Trigger>
-            <Portal>
+            <ControlPopup>
                 <Ark.Positioner className="ui-time__positioner">
                     <Ark.Content className="ui-time__panel">
-                        <Column options={HOURS} selected={hour} onSelect={(h) => onChange(`${h}:${minute}`)} />
+                        <Column options={HOURS} selected={hour} onSelect={(h) => (onValueChange ?? onChange)?.(`${h}:${minute}`)} />
                         <Column
                             options={minutes}
                             selected={minute}
                             onSelect={(m) => {
-                                onChange(`${hour}:${m}`);
+                                (onValueChange ?? onChange)?.(`${hour}:${m}`);
                                 setOpen(false);
                             }}
                         />
                     </Ark.Content>
                 </Ark.Positioner>
-            </Portal>
+            </ControlPopup>
         </Ark.Root>
     );
 }

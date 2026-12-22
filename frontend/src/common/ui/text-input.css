@@ -39,3 +39,19 @@ input.ui-input {
     padding-block: 0;
     font-size: var(--text-md);
 }
+
+input.ui-input[data-ui-size] {
+    padding-inline: var(--space-2);
+    border-radius: var(--ui-radius-sm);
+    font-size: var(--ui-label-size);
+}
+input.ui-input[type="number"] { font-variant-numeric: tabular-nums; }
+.ui-number {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+}
+.ui-number input { min-width: 0; flex: 1; }

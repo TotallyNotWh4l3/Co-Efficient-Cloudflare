@@ -48,7 +48,7 @@
 /* The global font rule sets a family on every element, so the readout needs it on its children too. */
 .clk-time,
 .clk-time * {
-    font-family: var(--font-mono);
+    font-family: var(--font-readout);
 }
 .clk-time--seconds {
     font-size: min(17cqw, 42cqh);

@@ -30,3 +30,7 @@
         animation: none;
     }
 }
+
+.ui-notice--success { border-left-color: var(--color-status-success); }
+.ui-notice--warning { border-left-color: var(--color-status-warning); }
+.ui-notice--info { border-left-color: var(--color-status-info); }

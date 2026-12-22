@@ -1,5 +1,5 @@
 import { DatePicker as Ark, parseDate } from "@ark-ui/react/date-picker";
-import { Portal } from "@ark-ui/react/portal";
+import ControlPopup from "./ControlPopup";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import Button from "./Button";
 import { useField } from "./useField";
@@ -54,7 +54,7 @@ function ViewHeader({ copy }) {
  * value / min / max: 'YYYY-MM-DD' (the API format) or ''. onChange receives a string, not an event,
  * and only fires for a complete, real, in-range date (or "" when cleared).
  */
-export default function DatePicker({ value, onChange, min, max, disabled, className = "" }) {
+export default function DatePicker({ value, onChange, onValueChange, min, max, disabled, className = "" }) {
     const copy = useLanguage().picker;
     const { settings } = useSettings();
     const field = useField();
@@ -73,8 +73,8 @@ export default function DatePicker({ value, onChange, min, max, disabled, classN
             parse={(text) => parseTyped(text)}
             disabled={disabled}
             ids={field ? { input: () => field.id } : undefined}
-            positioning={{ placement: "bottom-start" }}
-            onValueChange={(e) => onChange(e.value[0] ? e.value[0].toString() : "")}
+            positioning={{ placement: "bottom-start", strategy: "fixed", hideWhenDetached: true }}
+            onValueChange={(e) => (onValueChange ?? onChange)?.(e.value[0] ? e.value[0].toString() : "")}
         >
             <Ark.Control className="ui-date__control">
                 <Ark.Input
@@ -90,7 +90,7 @@ export default function DatePicker({ value, onChange, min, max, disabled, classN
                     <CalendarDays size={18} />
                 </Ark.Trigger>
             </Ark.Control>
-            <Portal>
+            <ControlPopup>
                 <Ark.Positioner className="ui-date__positioner">
                     <Ark.Content className="ui-date__content" aria-label={copy.chooseDate}>
                         <Ark.Context>
@@ -175,7 +175,7 @@ export default function DatePicker({ value, onChange, min, max, disabled, classN
                         </Ark.Context>
                     </Ark.Content>
                 </Ark.Positioner>
-            </Portal>
+            </ControlPopup>
         </Ark.Root>
     );
 }

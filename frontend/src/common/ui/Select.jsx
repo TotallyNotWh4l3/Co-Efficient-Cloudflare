@@ -1,7 +1,7 @@
-import { useContext, useMemo } from "react";
-import { DialogScope } from "./dialogScope";
+import { useMemo } from "react";
+import { useField } from "./useField";
 import { Select as Ark, createListCollection } from "@ark-ui/react/select";
-import { Portal } from "@ark-ui/react/portal";
+import ControlPopup from "./ControlPopup";
 import { Check, ChevronDown } from "lucide-react";
 import "./select.css";
 
@@ -10,8 +10,10 @@ const EMPTY = "__empty__";
 const toValue = (id) => (id === "" || id == null ? EMPTY : String(id));
 
 /** options: [{ id, label, group? }]. onValueChange receives the chosen id as a string, like a native select. */
-export default function Select({ options = [], value, onValueChange, disabled, label, className = "", emptyLabel = "N/A" }) {
-    const insideDialog = useContext(DialogScope);
+export default function Select({ options = [], value, onValueChange, disabled, label, size, multiple = false, formatCount, className = "", emptyLabel = "N/A" }) {
+    const field = useField();
+    const selected = multiple ? (Array.isArray(value) ? value.map(toValue) : []) : [toValue(value)];
+    const chosen = selected.filter((id) => options.some((o) => toValue(o.id) === id));
     const collection = useMemo(() => createListCollection({
         items: options.length ? options.map((o) => ({ ...o, value: toValue(o.id) })) : [
             { value: "__no_options__", label: emptyLabel, disabled: true },
@@ -28,27 +30,38 @@ export default function Select({ options = [], value, onValueChange, disabled, l
         groups.get(key).push(item);
     }
 
-    const Popup = insideDialog ? InlinePopup : Portal;
-
     return (
         <Ark.Root
             className={`ui-select ${className}`}
+            data-ui-size={size}
+            multiple={multiple}
+            closeOnSelect={!multiple}
+            ids={field ? { trigger: field.id } : undefined}
             collection={collection}
-            value={options.some((o) => toValue(o.id) === toValue(value)) ? [toValue(value)] : []}
+            value={chosen}
             disabled={disabled}
             positioning={{ sameWidth: true, strategy: "fixed", hideWhenDetached: true }}
             onValueChange={(e) => {
+                if (multiple) {
+                    onValueChange?.(e.items.map((item) => String(item.id ?? "")));
+                    return;
+                }
                 const item = e.items[0];
                 if (item && !item.disabled) onValueChange?.(String(item.id ?? ""));
             }}
         >
             <Ark.Control>
-                <Ark.Trigger className="ui-select__trigger" aria-label={label}>
-                    <Ark.ValueText placeholder={emptyLabel} />
+                <Ark.Trigger className="ui-select__trigger" aria-label={label}
+                    aria-labelledby={!label ? field?.labelId : undefined}
+                    aria-describedby={field?.describedBy}
+                    aria-invalid={field?.invalid || undefined}>
+                    {multiple ? (
+                        <span>{!options.length ? emptyLabel : formatCount?.(chosen.length) ?? (label ? `${label} (${chosen.length})` : String(chosen.length))}</span>
+                    ) : <Ark.ValueText placeholder={emptyLabel} />}
                     <ChevronDown size={16} />
                 </Ark.Trigger>
             </Ark.Control>
-            <Popup>
+            <ControlPopup>
                 <Ark.Positioner className="ui-select__positioner">
                     <Ark.Content className="ui-select__content">
                         {[...groups].map(([group, items]) => (
@@ -58,22 +71,21 @@ export default function Select({ options = [], value, onValueChange, disabled, l
                                 )}
                                 {items.map((item) => (
                                     <Ark.Item key={item.value} item={item} className="ui-select__item">
+                                        {multiple && (
+                                            <span className="ui-select__check" aria-hidden="true">
+                                                <Ark.ItemIndicator><Check size={12} /></Ark.ItemIndicator>
+                                            </span>
+                                        )}
                                         <Ark.ItemText>{item.label}</Ark.ItemText>
-                                        <Ark.ItemIndicator>
-                                            <Check size={16} />
-                                        </Ark.ItemIndicator>
+                                        {!multiple && <Ark.ItemIndicator><Check size={16} /></Ark.ItemIndicator>}
                                     </Ark.Item>
                                 ))}
                             </Ark.ItemGroup>
                         ))}
                     </Ark.Content>
                 </Ark.Positioner>
-            </Popup>
+            </ControlPopup>
             <Ark.HiddenSelect />
         </Ark.Root>
     );
-}
-
-function InlinePopup({ children }) {
-    return children;
 }

@@ -1,14 +1,17 @@
+import Spinner from "./Spinner";
 import "./button.css";
 
-/** variant: primary | secondary | danger. loading blocks clicks while work is running. */
-export default function Button({ children, variant = "primary", loading = false, disabled, className = "", ...props }) {
+// Preserve native form behavior for existing callers. Use type="button" for non-submit actions.
+export default function Button({ children, variant = "primary", size, loading = false, disabled, className = "", ...props }) {
     return (
         <button
-            className={`ui-button ui-button--${variant} ${className}`}
-            disabled={disabled || loading}
-            aria-busy={loading || undefined}
             {...props}
+            className={`ui-button ui-button--${variant} ${className}`}
+            data-ui-size={size}
+            disabled={disabled || loading}
+            aria-busy={loading || props["aria-busy"]}
         >
+            {loading && <Spinner size={size === "sm" ? 12 : 16} />}
             {children}
         </button>
     );

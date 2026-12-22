@@ -1,4 +1,4 @@
-import TextInput from "../../../common/ui/TextInput";
+import NumberInput from "../../../common/ui/NumberInput";
 import Button from "../../../common/ui/Button";
 // ===================================================
 // ファイル名: ModuleSettings.jsx
@@ -9,7 +9,7 @@ import Button from "../../../common/ui/Button";
 
 import "./module-settings.css";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Plus } from "lucide-react";
 
 import { useDashboard } from "../../dashboard/useDashboard";
@@ -26,37 +26,16 @@ import ModulePositionPreview from "../components/ModulePositionPreview";
 // (blur or Enter), which lets the user type freely without the field
 // fighting them mid-edit.
 function SizeField({ label, value, min, max, onCommit, disabled }) {
-    const [draft, setDraft] = useState(String(value));
-
-    // Keep the field in step when the size changes from elsewhere (SSE
-    // sync from another tab, or a view change auto-growing the module).
-    useEffect(() => {
-        setDraft(String(value));
-    }, [value]);
-
-    const commit = () => {
-        const parsed = Math.round(Number(draft));
-        const next = Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : value;
-        setDraft(String(next));
-        if (next !== value) onCommit(next);
-    };
-
     return (
         <label className="module-settings__size-field">
             <span className="module-settings__size-field-label">{label}</span>
-            <TextInput
-                type="number"
+            <NumberInput
                 className="module-settings__size-input"
                 min={min}
                 max={max}
-                step={1}
-                value={draft}
+                value={value}
                 disabled={disabled}
-                onChange={(e) => setDraft(e.target.value)}
-                onBlur={commit}
-                onKeyDown={(e) => {
-                    if (e.key === "Enter") e.currentTarget.blur();
-                }}
+                onValueChange={onCommit}
             />
         </label>
     );

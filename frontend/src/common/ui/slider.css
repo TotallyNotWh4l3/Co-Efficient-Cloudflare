@@ -53,3 +53,12 @@
         transition: none;
     }
 }
+
+.ui-slider[data-ui-size] .ui-slider__control { height: var(--control-height); }
+.ui-slider__value {
+    display: block;
+    text-align: end;
+    color: var(--color-text-secondary);
+    font: var(--text-sm) var(--font-readout);
+    font-variant-numeric: tabular-nums;
+}

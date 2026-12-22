@@ -42,3 +42,12 @@
         animation: none;
     }
 }
+
+.ui-field__heading { display: flex; gap: var(--space-2); align-items: center; justify-content: space-between; }
+.ui-field__heading[data-reserved] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--field-action-width, 7rem);
+    min-height: var(--control-height-sm);
+}
+.ui-field__action { display: flex; justify-content: flex-end; align-items: center; }
+.ui-field__heading[data-reserved] .ui-field__action { height: var(--control-height-sm); }

@@ -105,7 +105,7 @@ export default function WeatherModule({ module }) {
     const cardStyle = mapped ? { background: getWeatherGradient(weatherCode, isDay) } : undefined;
 
     return (
-        <div className="wth-card" style={cardStyle}>
+        <div className="wth-card" data-weather-surface={mapped ? "gradient" : undefined} style={cardStyle}>
             <CollapsibleHeader collapsed={header.collapsed} onToggle={header.toggle}>
                 <WeatherHeader
                     locationOptions={locationOptions}

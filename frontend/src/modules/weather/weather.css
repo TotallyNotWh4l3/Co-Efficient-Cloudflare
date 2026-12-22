@@ -1178,3 +1178,17 @@
     font-size: var(--ui-text-lg);
     pointer-events: auto;
 }
+
+.wth-summary-temp-value, .wth-cv-temp-value, .wth-days-temps {
+    font-family: var(--font-readout);
+    font-variant-numeric: tabular-nums;
+}
+
+/* The weather gradient has its own foreground regardless of dashboard theme. */
+.wth-card[data-weather-surface="gradient"] {
+    --color-temperature-high: #ffb3a9;
+    --color-temperature-low: #a8e3ff;
+}
+.wth-cv-hi .wth-cv-hilo-icon { color: var(--color-temperature-high); }
+.wth-cv-lo .wth-cv-hilo-icon { color: var(--color-temperature-low); }
+.wth-cv-hilo-icon { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 60%)); }

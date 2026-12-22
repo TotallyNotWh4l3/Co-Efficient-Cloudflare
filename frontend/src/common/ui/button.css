@@ -79,3 +79,33 @@
     padding-block: 0;
     font-size: var(--text-md);
 }
+
+.ui-button[data-ui-size] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    padding-inline: var(--space-3);
+    border-radius: var(--ui-radius-sm);
+    font-size: var(--ui-label-size);
+    transition-duration: var(--duration-fast);
+}
+.ui-button[data-ui-size="sm"] { padding-inline: var(--space-2); }
+.ui-button.ui-icon-button {
+    width: var(--control-height);
+    padding: 0;
+    flex: none;
+}
+.ui-button--ghost, .ui-button--outline, .ui-button--dangerGhost {
+    border: var(--hairline) solid transparent;
+    background: transparent;
+}
+.ui-button--outline { border-color: var(--color-border); }
+.ui-button--ghost:hover, .ui-button--ghost[aria-pressed="true"] {
+    background: var(--color-element-hover);
+    border-color: transparent;
+}
+.ui-button--dangerGhost { color: var(--color-error); }
+.ui-button--dangerGhost:hover { background: var(--color-error-bg); border-color: var(--color-error); }
+.ui-button--danger { color: var(--color-on-error); }
+.ui-button--danger:hover { color: var(--color-on-error-hover); }

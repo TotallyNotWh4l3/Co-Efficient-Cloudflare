@@ -10,11 +10,7 @@ import { useEffect } from "react";
 import { useSettings } from "../settings/useSettings";
 import { resolveTheme } from "./resolveTheme";
 import { useThemes } from "./useThemes";
-import { withAlpha, accentForegroundVars } from "./utils/colorUtils";
-
-function toKebabCase(value) {
-    return value.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-}
+import { withAlpha, themeValuesToCssVars } from "./utils/colorUtils";
 
 export function useTheme() {
     const { settings, loading: settingsLoading } = useSettings();
@@ -33,21 +29,11 @@ export function useTheme() {
 
         const root = document.documentElement;
 
-        const applyGroup = (prefix, values) => {
-            if (!values) return;
-            Object.entries(values).forEach(([key, value]) => {
-                root.style.setProperty(`--${prefix}-${toKebabCase(key)}`, value);
-            });
-        };
-
-        applyGroup("color", theme.appearance.colors);
-        applyGroup("shadow", theme.appearance.shadows);
-
-        // Variables the theme format has no key of their own for follow the keys it does have,
-        // so a theme switch no longer leaves the previous theme's tints behind.
+        const variables = themeValuesToCssVars(theme.appearance);
         const colors = theme.appearance.colors ?? {};
-        Object.entries(accentForegroundVars(colors)).forEach(([key, value]) => root.style.setProperty(key, value));
-        const alias = (name, value) => value && root.style.setProperty(`--color-${name}`, value);
+        const alias = (name, value) => {
+            if (value) variables[`--color-${name}`] = value;
+        };
         alias("hover", colors.elementHover);
         alias("active", colors.elementActive);
         alias("selected", colors.elementSelected);
@@ -58,5 +44,18 @@ export function useTheme() {
         alias("success-bg", colors.success && withAlpha(colors.success, 0.15));
         alias("warning-bg", colors.warning && withAlpha(colors.warning, 0.15));
         alias("error-bg", colors.error && withAlpha(colors.error, 0.15));
+
+        // Restore only the inline values owned by this effect on switch or unmount.
+        const previous = new Map();
+        for (const [key, value] of Object.entries(variables)) {
+            previous.set(key, root.style.getPropertyValue(key));
+            root.style.setProperty(key, value);
+        }
+        return () => {
+            for (const [key, value] of previous) {
+                if (value) root.style.setProperty(key, value);
+                else root.style.removeProperty(key);
+            }
+        };
     }, [settings, settingsLoading, themes, themesLoading]);
 }

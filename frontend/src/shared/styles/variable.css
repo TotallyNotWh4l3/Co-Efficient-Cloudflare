@@ -1,3 +1,5 @@
+@import url(./foundation.css);
+
 :root {
     /* Module sizing unit.
        Module CSS uses NO raw px/rem — every length is a multiple of --u,
@@ -14,11 +16,11 @@
     --hairline: 1px;
     --radius-full: 9999px;
 
-    /* Type. Noto Sans JP for everything (Japanese and Latin, text and readouts) until the
-       module overhaul. --font-mono is kept as its own token so readouts can change later;
-       readouts use tabular figures (font-variant-numeric) to stay aligned. */
-    --font-sans: "Comfortaa", "Zen Maru Gothic", system-ui, sans-serif;
-    --font-mono: "Comfortaa", "Zen Maru Gothic", system-ui, sans-serif;
+    /* Readouts follow the interface font unless explicitly customized. */
+    --font-interface: "Comfortaa", "Zen Maru Gothic", system-ui, sans-serif;
+    --font-sans: var(--font-interface);
+    --font-readout: var(--font-sans);
+    --font-mono: ui-monospace, Consolas, "Liberation Mono", monospace;
     --text-xs: 0.75rem;
     --text-sm: 0.8125rem;
     --text-md: 1rem;

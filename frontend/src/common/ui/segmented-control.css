@@ -53,3 +53,12 @@
 
 .ui-segmented--equal { display: flex; width: 100%; align-self: stretch; }
 .ui-segmented--equal .ui-segmented__item { flex: 1 1 0; min-width: 0; justify-content: center; }
+
+.ui-segmented[data-ui-size] .ui-segmented__item {
+    font-size: var(--ui-label-size);
+    padding-inline: var(--space-2);
+}
+.ui-segmented__item[data-state="checked"]:not([data-disabled]) {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
