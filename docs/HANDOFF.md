@@ -10,6 +10,12 @@ Documentation consolidated December 16, 2026, from the December 14 snapshot. Wri
 - Use shared CSS tokens, unit-based module sizing and shared controls. Never commit secrets.
 - Deliver changed files with repository-relative paths.
 
+## Module handoff · December 22, 2026
+
+Start with the [approved specification](MODULE_OVERHAUL_SPEC.md) and [implementation checklist](modules/IMPLEMENTATION_PLAN.md). Decisions 1–8 are approved. The HTML galleries are design references. Production migration and its acceptance checks remain open. This update supersedes the December 14 snapshot for the module workstream.
+
+Begin with desktop shared UI and tokens. Keep the current editor's gestures and recovery path. Enable the new renderer one module at a time, beginning with Clock. Keep Micro, Tasks and Phone Mode deferred. The project owner runs the application checks and commits changes.
+
 ## Documentation map
 
 - [UI specification](UI_Overhaul.md), [design tokens](DESIGN_TOKENS.md)
@@ -98,15 +104,15 @@ Documentation consolidated December 16, 2026, from the December 14 snapshot. Wri
 | WS0 — Contracts | Written; synchronized in this documentation pass |
 | WS1 — Networks and polling | Written; isolation acceptance pending |
 | WS2 — Design system | Shared controls written; remaining migrations open |
-| WS3 — Grid and editor | Fixed-size grid and editor written; saved layouts pending |
+| WS3 — Grid and editor | Editor and layout resource APIs present. Regression checks pending |
 | WS4 — Phone Mode | On hold |
-| WS5 — Module restyle | Pending |
+| WS5 — Module restyle | Designs and architecture approved. Phase 1 pending |
 | WS6 — Network and account UI | Written; acceptance pending |
 | WS8 — Cloudflare port | Previously deployed; current snapshot not verified |
 | WS9 — Admin dashboard | Written; health history pending |
 | WS10 — Guest and display | Written; layout library and acceptance pending |
 
-Next: resolve deployment blockers, verify settings and editor, finish shared controls and layout library, then restyle modules. Phone Mode follows PC/shared screens.
+Next for WS5 — follow the [phase gates](modules/IMPLEMENTATION_PLAN.md). Track deployment blockers and verification separately.
 
 ## Deployment and verification
 
@@ -118,7 +124,7 @@ Next: resolve deployment blockers, verify settings and editor, finish shared con
 
 ## Open decisions
 
-- Phone navigation and saved-layout library format.
+- Phone navigation and guest-specific layout selection.
 - Email login and MFA remain on hold.
 
 ## On hold

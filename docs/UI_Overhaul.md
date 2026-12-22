@@ -2,6 +2,12 @@
 
 Dec 14, 2026 · @Whale
 
+## Module update · December 22, 2026
+
+The [module specification](MODULE_OVERHAUL_SPEC.md) governs desktop and shared-screen module work. The [shared controls inventory](modules/SHARED_UI.md) extends the December control inventory below. The [implementation plan](modules/IMPLEMENTATION_PLAN.md) tracks delivery separately from design approval.
+
+Use the [design gallery](gallery.html), [settings prototype](settings-gallery.html) and [Full and Mini comparison](mini-gallery.html) for visual review. The settings prototype demonstrates inheritance. Production also needs the layout-defined layer and permission checks. Micro remains deferred.
+
 ## Design direction
 
 Co:Efficient gets a "desk hardware" look that is memorable and useful without being grand. All devices share it, and each has its own layout. Mockup: docs/UI_Overhaul_Mockup.html
@@ -57,8 +63,8 @@ Use compact responsive field columns, content-sized actions, shared control heig
 1. Tokens and six themes — written.
 2. Shared controls — partially migrated; see table below.
 3. Settings shell and pages — written; runtime acceptance pending.
-4. Dashboard editor and fixed-size grid — written; saved layouts pending. See [editor progress](DASHBOARD_EDITOR_PROGRESS.md).
-5. Module restyle and PC/shared-screen layouts — pending.
+4. Dashboard editor and layout resources — existing baseline, regression verification pending. See [editor progress](DASHBOARD_EDITOR_PROGRESS.md).
+5. Module restyle and PC/shared-screen layouts — planning approved, production rollout pending.
 6. Phone Mode — deferred.
 
 ## Components
