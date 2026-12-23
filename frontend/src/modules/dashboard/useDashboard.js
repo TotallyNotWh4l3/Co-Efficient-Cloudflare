@@ -37,8 +37,8 @@ export function useDashboardState(user) {
         const library = await layoutService.list();
         const active = library.layouts.find(item => item.id === library.activeId);
         if (!active) throw new Error("Default layout is missing.");
-        return resourceDashboard(active, library.moduleSettings);
-    }, [resourceMode]);
+        return resourceDashboard(active, library.moduleSettings, user?.networkId);
+    }, [resourceMode, user?.networkId]);
     const [dashboard, setDashboard] = useState(EMPTY_DASHBOARD);
     const [loading, setLoading] = useState(true);
     const [selectedModuleId, setSelectedModuleId] = useState(null);
@@ -185,13 +185,21 @@ export function useDashboardState(user) {
     }, [resourceMode]);
 
     const updateModuleSettings = useCallback(async (moduleId, key, value) => {
+        const current = dashboardRef.current.modules.find(item => item.id === moduleId);
+        if (!current || current.settingsLayers?.readOnly) return;
         setDashboard((prev) => ({
             ...prev,
-            modules: prev.modules.map((module) =>
-                module.id === moduleId
-                    ? { ...module, settings: { ...module.settings, [key]: value } }
-                    : module,
-            ),
+            modules: prev.modules.map((module) => {
+                if (module.id !== moduleId) return module;
+                const layers = module.settingsLayers;
+                const updated = { ...module, settings: { ...module.settings, [key]: value } };
+                if (layers) {
+                    updated.settingsLayers = {
+                        ...layers, instance: { ...layers.instance, [key]: value },
+                    };
+                }
+                return updated;
+            }),
         }));
         if (resourceMode) {
             if (user?.role === "guest") return;

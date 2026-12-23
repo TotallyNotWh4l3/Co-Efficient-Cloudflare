@@ -1,3 +1,4 @@
+import { supportsLayout } from "../../../../shared/modules/moduleMigration.mjs";
 import apiClient from "../../shared/api/apiClient";
 
 const base = "/layouts";
@@ -9,9 +10,21 @@ export const layoutService = {
     updateModuleSetting: (id,moduleId,key,value) => apiClient.patch(`${base}/${encodeURIComponent(id)}/modules/${encodeURIComponent(moduleId)}/settings`,{key,value}).then(r=>r.data),
     remove: id => apiClient.delete(`${base}/${encodeURIComponent(id)}`).then(r => r.data),
 };
-export function resourceDashboard(resource, overrides = []) {
+export function resourceDashboard(resource, overrides = [], networkId = resource.networkId) {
     const {data, presentation} = resource;
-    const modules = data.modules.map(m => ({...m,settings:{...m.settings,...Object.fromEntries(overrides.filter(o=>o.moduleId===m.id).map(o=>[o.key,o.value]))}}));
+    const readOnly = !supportsLayout(data);
+    const modules = data.modules.map((module) => {
+        const instance = Object.fromEntries((overrides ?? [])
+            .filter(row => row.moduleId === module.id &&
+                (row.layoutId == null || row.layoutId === resource.id) &&
+                (row.networkId == null || row.networkId === networkId))
+            .map(row => [row.key, row.value]));
+        return {
+            ...module,
+            settingsLayers: { layout: module.settings ?? {}, instance, readOnly },
+            settings: { ...module.settings, ...instance },
+        };
+    });
     return { ...resource, layout: { gap: presentation?.gap ?? data.gap ?? 16, padding: presentation?.padding ?? data.padding ?? 16 }, canvas: data.canvas, modules };
 }
 

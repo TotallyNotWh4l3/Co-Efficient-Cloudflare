@@ -1,3 +1,4 @@
+import { schemaFor } from "../../../../shared/modules/moduleSchema.mjs";
 import { lazy } from "react";
 import { Clock, CloudSun, CalendarDays, CalendarRange, Train, Megaphone, Square } from "lucide-react";
 
@@ -15,6 +16,7 @@ function define({ type, name, Icon, width, height, order, settingsKey = type,
         [mode, Object.freeze({ w, h })]));
     return Object.freeze({
         type, name, Icon, width, height, order, settingsKey, manager,
+        schema: schemaFor(type),
         minimums: Object.freeze(grid),
         Renderer: lazy(load),
         Settings: form ? legacyForm(form) : null,
