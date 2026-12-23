@@ -9,7 +9,7 @@ import { useSettings } from "../settings/useSettings";
 import useClock from "../clock/useClock";
 import useTransit from "./useTransit";
 import { getDayType } from "./utils/transitHelpers";
-import { laneDepartures, getLaneState, formatCountdown, fillTemplate, STATION_X } from "./utils/transitLane";
+import { laneDepartures, getLaneState, formatCountdown, fillTemplate, STATION_X, EXIT_X } from "./utils/transitLane";
 import { transitFit, transitOptions, headingFor, selectDirection, departuresAfter, railPosition } from "./transit.layout.mjs";
 import { TransitShell, TransitGrid, Rail } from "./TransitStructure";
 
@@ -52,7 +52,7 @@ function Departure({ item, next, t, options, now, ja }) {
 function Lane({ direction, heading, stop, now, options, t, Vehicle }) {
     const state = getLaneState(direction, stop.type, now);
     const { next, phase, vehicleX, vehicleOpacity, secondsToNext } = state;
-    const position = railPosition(vehicleX, STATION_X, heading);
+    const position = railPosition(vehicleX, STATION_X, heading, EXIT_X);
     const phaseText = phase === "atStation" && stop.type === "busStop" ? t.line.phase.atStop : t.line.phase[phase];
     const summary = next ? [next.displayTime, next.dest ?? next.line, t.types[next.type] ?? next.type].filter(Boolean).join(" · ") : t.noService;
     return <div className="ct-lane" data-heading={heading} title={[direction.label, summary, phaseText].filter(Boolean).join(" · ")}>
@@ -113,3 +113,4 @@ export default function TransitModule({ module }) {
         t={t} ja={settings?.preferences?.language === "ja"}
         status={<QueryStatus stale={query.stale} offline={query.offline} updatedAt={query.updatedAt} />} />;
 }
+

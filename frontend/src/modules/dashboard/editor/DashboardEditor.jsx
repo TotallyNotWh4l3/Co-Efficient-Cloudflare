@@ -1,3 +1,4 @@
+import { gridStyle, logicalDelta } from "../renderRect.mjs";
 import { layoutOverrides, restoreLayout } from "../../../../../shared/modules/layoutOverrides.mjs";
 import { instanceText } from "../../settings/components/instanceLabels";
 import Dialog from "../../../common/ui/Dialog";
@@ -15,7 +16,7 @@ import "./dashboard-editor.css";
 import { translateGroup, duplicateGroup, intersects } from "./groupGeometry";
 import { useAuth } from "../../auth/useAuth";
 import { draftKey, readDraft, writeDraft } from "./draftStorage";
-import { resourceDashboard, layoutService } from "../layoutService";
+import { resourceDashboard, layoutService, renderRect } from "../layoutService";
 import { useDashboard } from "../useDashboard";
 import { useSettings } from "../../settings/useSettings";
 import { previewModules, findFreeRect, validRect, gestureRect } from "./moduleGeometry";
@@ -195,6 +196,7 @@ function EditorSession({ onReload,dashboard, settings, user, onClose, resource, 
         let dx=(event.clientX-g.x)/g.scale,dy=(event.clientY-g.y)/g.scale;
         if(g.kind==='pan'){viewport.current.scrollLeft=g.left-(event.clientX-g.x);viewport.current.scrollTop=g.top-(event.clientY-g.y);return;}
         if(g.kind==='marquee'){setMarquee({x:Math.min(g.origin.x,g.origin.x+dx),y:Math.min(g.origin.y,g.origin.y+dy),width:Math.abs(dx),height:Math.abs(dy)});return;}
+        ({dx,dy} = logicalDelta(dx,dy,canvas,dashboard.layout));
         g.lastX=event.clientX;g.lastY=event.clientY;
         if(g.direction==='move' && !g.alt){
             if(!event.altKey) g.lockedAxis=null;
@@ -236,7 +238,7 @@ function EditorSession({ onReload,dashboard, settings, user, onClose, resource, 
         event.stopPropagation?.();
         const g=gesture.current;if(!g||g.pointerId!==event.pointerId)return;
         gesture.current=null;setActiveGesture(false);setNotice("");setFeedback(null);
-        if(g.kind==='marquee'){if(!cancel&&marquee)setIds([...new Set([...(g.shift?g.ids:[]),...modules.filter(m=>intersects(m.rect,marquee)).map(m=>m.id)])]);setMarquee(null);return;}
+        if(g.kind==='marquee'){if(!cancel&&marquee)setIds([...new Set([...(g.shift?g.ids:[]),...modules.filter(m=>intersects(renderRect(m.rect,canvas,dashboard.layout.gap,dashboard.layout.padding),marquee)).map(m=>m.id)])]);setMarquee(null);return;}
         if(g.kind==='pan')return;
         if(g.alt){if(!cancel&&g.pending)apply(g.pending,g.copyIds);return;}
         if(cancel){current.current=g.before;setModules(g.before);setIds(g.ids);}else if(JSON.stringify(current.current)!==JSON.stringify(g.before))record(g.before);
@@ -275,10 +277,15 @@ function EditorSession({ onReload,dashboard, settings, user, onClose, resource, 
                 <button className="le-sidebar-toggle" aria-label={sidebarOpen ? t.hideSidebar : t.showSidebar} aria-expanded={sidebarOpen} aria-controls="le-sidebar" disabled={activeGesture} title={sidebarOpen ? t.hideSidebar : t.showSidebar} onClick={() => setSidebarOpen(open => !open)}>{sidebarOpen ? <PanelRightClose size={17}/> : <PanelRightOpen size={17}/>}</button>
             </nav>
             <div className="le-body">
-                <div className="le-viewport" ref={viewport}><div className="le-stage" style={{width: canvas.width*scale, height: canvas.height*scale}}><div className={`le-canvas ${visible ? "le-grid" : ""} ${activeGesture ? "le-gesturing" : ""}`} style={{width: canvas.width,height: canvas.height,transform:`scale(${scale})`, "--le-grid":`${grid}px`}} onPointerDown={backgroundStart} onPointerMove={move} onPointerUp={e=>finish(e)} onPointerCancel={e=>finish(e,true)} onLostPointerCapture={e=>finish(e,true)}>
+                <div className="le-viewport" ref={viewport}><div className="le-stage" style={{width: canvas.width*scale, height: canvas.height*scale}}><div className={`le-canvas ${visible ? "le-grid" : ""} ${activeGesture ? "le-gesturing" : ""}`} style={{width: canvas.width,height: canvas.height,transform:`scale(${scale})`, ...gridStyle(grid,canvas,dashboard.layout)}} onPointerDown={backgroundStart} onPointerMove={move} onPointerUp={e=>finish(e)} onPointerCancel={e=>finish(e,true)} onLostPointerCapture={e=>finish(e,true)}>
                     {modules.map(module => <StaticModule key={module.id} module={module} canvas={canvas} gap={dashboard.layout.gap} padding={dashboard.layout.padding} selected={ids.includes(module.id)} handles={ids.length===1} onSelect={select} onStart={start} onMove={move} onFinish={finish} scale={scale} />)}
                 {feedback?.axis && <div className={`le-axis le-axis-${feedback.axis}`} style={feedback.axis==='x'?{top:feedback.origin.y}:{left:feedback.origin.x}}/>}
-                {feedback?.modules.map(m=><div key={m.id} aria-hidden="true" className={`le-ghost ${feedback.valid?'le-ghost-valid':'le-ghost-invalid'}`} style={{left:m.rect.x,top:m.rect.y,width:Math.max(0,m.rect.width),height:Math.max(0,m.rect.height)}}>{moduleLabel(m,t)}</div>)}
+                {feedback?.modules.map(m => {
+                    const r = renderRect(m.rect,canvas,dashboard.layout.gap,dashboard.layout.padding);
+                    return <div key={m.id} aria-hidden="true"
+                        className={`le-ghost ${feedback.valid ? "le-ghost-valid" : "le-ghost-invalid"}`}
+                        style={{left:r.x,top:r.y,width:r.width,height:r.height}}>{moduleLabel(m,t)}</div>;
+                })}
                 {marquee && <div className="le-marquee" style={{left:marquee.x,top:marquee.y,width:marquee.width,height:marquee.height}}/>}</div></div></div>
                 {sidebarOpen && <div className="le-sidebar-resizer" role="separator" aria-label={t.sidebarWidth} aria-orientation="vertical" aria-valuemin={240} aria-valuemax={560} aria-valuenow={sidebarWidth} tabIndex={0} onPointerDown={startSidebar} onPointerMove={moveSidebar} onPointerUp={finishSidebar} onPointerCancel={finishSidebar} onLostPointerCapture={finishSidebar} onDoubleClick={() => setSidebarWidth(320)} onKeyDown={event => {
                     if (activeGesture || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;

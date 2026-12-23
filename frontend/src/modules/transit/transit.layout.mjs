@@ -47,8 +47,10 @@ export function departuresAfter(rows, time, count) {
     });
 }
 
-export function railPosition(x, station, heading) {
-    if (!Number.isFinite(x)) return null;
-    const along = x <= station ? 50 * x / station : 50 + 60 * (x - station) / (100 - station);
+export function railPosition(x, station, heading, exit = 112) {
+    if (!Number.isFinite(x) || !(station > 0 && exit > station)) return null;
+    const along = x <= station ? 50 * Math.max(0,x) / station
+        : 50 + 50 * (Math.min(x,exit) - station) / (exit - station);
     return heading === "down" ? along : 100 - along;
 }
+

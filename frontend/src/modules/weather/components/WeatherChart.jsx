@@ -42,6 +42,7 @@ const RIGHT_AXIS_W = 22;
 export default function WeatherChart({
     dataset,
     metricInfo,
+    reserveAxes = 0,
     isHourly,
     allDaysDataset,
     schoolStart,
@@ -110,7 +111,7 @@ export default function WeatherChart({
 
     // One right-hand label strip per right axis (precip amount counts as one).
     const rightStrips = rightAxisNames.length + (isPrecip ? 1 : 0);
-    const paddingRight = rightStrips * RIGHT_AXIS_W;
+    const paddingRight = Math.max(reserveAxes, rightStrips) * RIGHT_AXIS_W;
     const plotRight = width - paddingX - paddingRight;
 
     const valueLabelSize = 8;
@@ -778,3 +779,4 @@ export default function WeatherChart({
         </div>
     );
 }
+

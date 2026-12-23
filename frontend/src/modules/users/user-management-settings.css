@@ -20,8 +20,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: var(--control-height);
+    height: var(--control-height);
+    box-sizing: border-box;
+    padding: 0;
     flex-shrink: 0;
     border-radius: 6px;
     background: transparent;
@@ -131,3 +133,16 @@
 .user-mgmt-settings__check { min-width: 0; overflow-wrap: anywhere; }
 .user-mgmt-settings__generated { overflow-wrap: anywhere; }
 .user-mgmt-settings__generated > .ui-button { align-self: flex-start; }
+
+
+.user-mgmt-settings__account > .ui-select { margin: 0; min-width: 0; }
+.user-mgmt-settings__account > .settings__row-content { overflow-wrap: anywhere; }
+@container (max-width: 560px) {
+    .user-mgmt-settings__account.settings__row {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) auto auto;
+        gap: var(--space-sm);
+    }
+    .user-mgmt-settings__account > .settings__row-content { grid-column: 1/-1; }
+    .user-mgmt-settings__account > .ui-select { max-width: none; }
+}

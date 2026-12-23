@@ -29,15 +29,4 @@ export function resourceDashboard(resource, overrides = [], networkId = resource
     return { ...resource, layout: { gap: presentation?.gap ?? data.gap ?? 16, padding: presentation?.padding ?? data.padding ?? 16 }, canvas: data.canvas, modules };
 }
 
-// Render-only inset: never changes saved rectangles or editor snap geometry.
-export function renderRect(rect, canvas, gap = 0, padding = 0) {
-    const px = Math.min(padding, Math.max(0,(canvas.width - 1) / 2));
-    const py = Math.min(padding, Math.max(0,(canvas.height - 1) / 2));
-    const sx = (canvas.width - 2 * px) / canvas.width;
-    const sy = (canvas.height - 2 * py) / canvas.height;
-    const width = rect.width * sx, height = rect.height * sy;
-    const gx = Math.min(gap / 2, Math.max(0, (width - 1) / 2));
-    const gy = Math.min(gap / 2, Math.max(0, (height - 1) / 2));
-    return { x: px + rect.x * sx + gx, y: py + rect.y * sy + gy, width: width - 2 * gx, height: height - 2 * gy };
-}
-
+export { renderRect } from "./renderRect.mjs";

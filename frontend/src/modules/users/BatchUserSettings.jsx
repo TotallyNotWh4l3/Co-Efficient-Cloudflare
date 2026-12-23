@@ -15,8 +15,9 @@ import Checkbox from "../../common/ui/Checkbox";
 import TextArea from "../../common/ui/TextArea";
 import Select from "../../common/ui/Select";
 import { Popover as ArkPopover } from "@ark-ui/react/popover";
-import { Network, Users, ChevronDown } from "lucide-react";
+import { Network, Users, ChevronDown, ClipboardList, KeyRound, UserPlus } from "lucide-react";
 import ListFilter from "../../common/ui/ListFilter";
+import { useSettings } from "../settings/useSettings";
 import { useLanguage } from "../settings/useLanguage";
 import "./batch-user-picker.css";
 import Notice from "../../common/ui/Notice";
@@ -76,8 +77,21 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
     const [extraIds, setExtraIds] = useState([]);
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState(null);
+    const [failedCreate,setFailedCreate] = useState(false);
     const [results, setResults] = useState([]);
     const [copied, setCopied] = useState(false);
+    const {settings} = useSettings();
+    const ja = settings?.preferences?.language === "ja";
+    const review = parseLines(text,role,roleIds);
+    const autoCount = review.filter(row => !row.password).length;
+    const names = new Set();
+    const duplicate = new Set();
+    for (const row of review) {
+        if (names.has(row.username)) duplicate.add(row.username);
+        names.add(row.username);
+    }
+    const invalid = duplicate.size > 0 || review.some(row => !row.username);
+    const roleLabel = id => roleOptions.find(option => option.id === id)?.label ?? id;
 
     const toggle = (list, setList, id) =>
         setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -85,26 +99,35 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
     const handleCreate = async (e) => {
         e.preventDefault();
         setMessage(null);
+        setFailedCreate(false);
         setCopied(false);
-        const list = parseLines(text, role, roleIds);
+        if (busy || invalid) return;
+        const list = review;
         if (list.length === 0) {
             setMessage(batch.empty);
             return;
         }
         setBusy(true);
-        const outcome = await createUsersBatch(list, extraIds);
-        setResults(outcome);
-        const ok = outcome.filter((r) => r.ok).length;
-        setMessage(fill(batch.summary, { ok, failed: outcome.length - ok }));
-        // Keep only the lines that failed, so they can be fixed and sent again.
-        const failed = new Set(outcome.filter((r) => !r.ok).map((r) => r.username));
-        setText(
-            text
-                .split(/\r?\n/)
-                .filter((line) => failed.has(line.split(/[,\t]/)[0].trim()))
-                .join("\n"),
-        );
-        setBusy(false);
+        try {
+            const outcome = await createUsersBatch(list, extraIds);
+            setResults(outcome);
+            const ok = outcome.filter((r) => r.ok).length;
+            setMessage(fill(batch.summary, { ok, failed: outcome.length - ok }));
+            // Keep only the lines that failed, so they can be fixed and sent again.
+            const failed = new Set(outcome.filter((r) => !r.ok).map((r) => r.username));
+            setText(
+                text
+                    .split(/\r?\n/)
+                    .filter((line) => failed.has(line.split(/[,\t]/)[0].trim()))
+                    .join("\n"),
+            );
+        } catch (error) {
+            setFailedCreate(true);
+            setMessage(error.response?.data?.message || copy.addUser?.genericError ||
+                (ja ? "作成に失敗しました。" : "Could not create users."));
+        } finally {
+            setBusy(false);
+        }
     };
 
     const generated = useMemo(() => results.filter((r) => r.ok && r.password), [results]);
@@ -163,16 +186,34 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                 <Settings.SectionTitle>{batch.title}</Settings.SectionTitle>
                 <Settings.Description>{batch.description}</Settings.Description>
 
-                <form onSubmit={handleCreate} className="user-mgmt-settings__form">
-                    <TextArea
-                        className="user-mgmt-settings__textarea"
-                        rows={6}
-                        value={text}
-                        onChange={(e) => setText(e.target.value)}
-                        placeholder={batch.listPlaceholder}
-                        aria-label={batch.listLabel}
-                        spellCheck={false}
-                    />
+                <form onSubmit={handleCreate} className="user-mgmt-settings__form batch-create">
+                    <div className="batch-workspace">
+                        <div className="batch-source">
+                            <label htmlFor="batch-lines"><ClipboardList size={16} />{batch.listLabel}</label>
+                            <TextArea id="batch-lines" className="user-mgmt-settings__textarea" rows={7}
+                                value={text} disabled={busy} onChange={e => setText(e.target.value)}
+                                placeholder={batch.listPlaceholder} aria-label={batch.listLabel}
+                                autoComplete="off" spellCheck={false} />
+                        </div>
+                        <section className="batch-review">
+                            <header><Users size={16} />{ja ? "作成プレビュー" : "Account preview"}
+                                <output>{review.length}</output>
+                            </header>
+                            <div className="batch-review__rows">
+                                {!review.length && <p>{ja ? "入力するとユーザー名と権限が表示されます。" :
+                                    "Enter names to review accounts and roles here."}</p>}
+                                {review.map((row,index) => <div key={index} data-invalid={!row.username || duplicate.has(row.username) || undefined}>
+                                    <span>{index + 1}</span>
+                                    <strong title={row.username}>{row.username || (ja ? "名前なし" : "Missing name")}</strong>
+                                    <span>{roleLabel(row.role)}</span>
+                                    <small>{row.password ? (ja ? "指定済み" : "Supplied") : (ja ? "自動生成" : "Auto")}</small>
+                                </div>)}
+                            </div>
+                            <footer><KeyRound size={14} />{ja ? "パスワードの自動生成" : "Auto-generated passwords"} · {autoCount}</footer>
+                        </section>
+                    </div>
+                    {invalid && <Notice tone="error">{ja ? "ユーザー名の空欄や重複を修正してください。" :
+                        "Correct missing or duplicate usernames before creating accounts."}</Notice>}
 
                     <Settings.Row className="settings__row--stacked">
                         <Settings.RowContent>
@@ -180,6 +221,7 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                         </Settings.RowContent>
                         <Select
                             options={roleOptions.filter((o) => o.id !== "admin")}
+                            disabled={busy} label={batch.defaultRoleLabel}
                             value={role}
                             onValueChange={(e) => setRole(e)}
                         />
@@ -200,7 +242,7 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                         </div>
                     )}
 
-                    {message && <Notice tone="success">{message}</Notice>}
+                    {message && <Notice tone={failedCreate ? "error" : "success"}>{message}</Notice>}
                     {results.filter((r) => !r.ok).map((r) => (
                         <Notice key={r.username} tone="error">
                             {r.username}: {r.error}
@@ -219,8 +261,9 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                         </div>
                     )}
 
-                    <Button type="submit" disabled={busy}>
-                        {busy ? batch.submitting : batch.submit}
+                    <Button type="submit" disabled={busy || invalid || !review.length}>
+                        <UserPlus size={16} />{busy ? batch.submitting : batch.submit}
+                        {!busy && review.length > 0 && <span> · {review.length}</span>}
                     </Button>
                 </form>
             </Settings.Section>
@@ -308,3 +351,4 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
         </>
     );
 }
+

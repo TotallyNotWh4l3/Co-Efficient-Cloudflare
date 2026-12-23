@@ -64,7 +64,7 @@
 .ct-rail,.ct-summary { grid-column: 1/-1; }
 .ct-rail {
     position: relative; display: flex; align-items: center; justify-content: space-between;
-    margin: 0 9px; height: 22px; color: var(--ct-muted);
+    margin: 0 12px; height: 24px; color: var(--ct-muted);
 }
 .ce-transit[data-theme] .ct-rail { color: var(--ct-accent); }
 .ct-rail::before { content: ""; position: absolute; width: 100%; height: 2px; background: currentColor; opacity: .55; }
@@ -83,10 +83,10 @@
 }
 .ce-transit[data-orientation=vertical] .ct-lane > * { max-width: 100%; }
 .ce-transit[data-orientation=vertical] .ct-rail {
-    flex: 1; width: 22px; margin: 9px 0; flex-direction: column;
+    flex: 1 1 0; width: 24px; min-height: 0; margin: 12px 0; flex-direction: column;
 }
 .ce-transit[data-orientation=vertical] .ct-rail::before { width: 2px; height: 100%; }
-.ce-transit[data-orientation=vertical] .ct-rail i { margin: 0; }
+.ce-transit[data-orientation=vertical] .ct-rail i { margin: 0; flex: none; }
 .ce-transit[data-orientation=vertical] .ct-vehicle { top: var(--pos); left: 50%; }
 .ct-nav { flex: 0 0 22px; display: grid; place-items: center; }
 @container transit (width < 340px) {
@@ -108,3 +108,14 @@
 .ct-setting > button { display: grid; place-items: center; width: 26px; height: 26px; border: none;
     background: transparent; color: var(--color-text-accent,var(--color-accent)); cursor: pointer; border-radius: 5px; }
 .ct-setting > button:hover { background: var(--color-hover); }
+
+
+/* Reserve the same label slots in both lanes so station markers line up. */
+.ce-transit[data-orientation=vertical] .ct-lane[data-heading=down] > .ct-wait { order: 3; }
+.ce-transit[data-orientation=vertical] .ct-lane[data-heading=down] > .ct-summary { order: 2; }
+.ce-transit[data-orientation=vertical] .ct-lane > :not(.ct-rail) { flex: none; }
+.ct-rail { overflow: clip; overflow-clip-margin: 11px; }
+.ct-rail i { flex: none; }
+@container transit (height < 112px) {
+    .ce-transit[data-orientation=vertical] .ct-lane .ct-rail { display: none; }
+}

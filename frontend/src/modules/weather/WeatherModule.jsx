@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { ArrowUp, ArrowDown, CloudFog, CloudLightning, CloudMoon, CloudSun, Moon, Snowflake, Palette, X } from "lucide-react";
+import { ArrowUp, ArrowDown, CloudFog, CloudLightning, CloudMoon, CloudSun, Moon, Snowflake } from "lucide-react";
 import { useLanguage } from "../settings/useLanguage";
 import { useSettings } from "../settings/useSettings";
 import { useLocation } from "../locations/useLocation";
-import { useDashboard } from "../dashboard/useDashboard";
 import ModulePager from "../../common/ModuleHost/ModulePager";
-import RadioGroup from "../../common/ui/RadioGroup";
 import QueryStatus from "../../shared/query/QueryStatus";
 import { ErrorState, EmptyState, Skeleton } from "../../common/ui/StateMessage";
 import useWeather from "./useWeather";
@@ -60,7 +58,7 @@ function Stats({ data, copy }) {
         </div>)}</div>;
 }
 
-function Forecast({ mapped, plan, options, location, lang, ja, paused }) {
+function Forecast({ mapped, plan, options, location, lang, ja }) {
     const { current, dailyList, hourlyByDay } = mapped;
     const [date, setDate] = useState(null);
     const [tab, setTab] = useState("hourly");
@@ -87,14 +85,14 @@ function Forecast({ mapped, plan, options, location, lang, ja, paused }) {
                 {metrics.map(m => <option key={m.id} value={m.id}>{t.metrics[m.labelKey]}</option>)}
             </select>
         </div>
-        {dataset?.length ? <WeatherChart key={tab + metric + selected} dataset={dataset}
+        {dataset?.length ? <WeatherChart reserveAxes={2} dataset={dataset}
             metricInfo={metrics.find(m => m.id === metric)} isHourly={hourly}
             allDaysDataset={hourly ? series : undefined} schoolStart={options.schoolStart ?? "08:30"}
             schoolEnd={options.schoolEnd ?? "15:30"} nowTime={current.time} showNow={selected === 0} />
             : <span>{t.current.noData}</span>}
     </div>;
     return <ModulePager items={plan.pages} itemId={p => p.id} source={plan.mode} singlePageItems
-        settings={options} blocked={paused ? ["picker"] : []}>
+        settings={options}>
         {([page], { goTo }) => <WeatherStructure page={page} plan={plan}
             hero={<Conditions data={current} copy={t.current} condition={condition(current.weatherCode)} place={plan.pages.length > 1 ? "" : place} />}
             metrics={<Stats data={current} copy={t.current} />}
@@ -118,14 +116,12 @@ function Forecast({ mapped, plan, options, location, lang, ja, paused }) {
 export default function WeatherModule({ module, layout }) {
     const lang = useLanguage();
     const { settings } = useSettings();
-    const { updateModuleSettings } = useDashboard();
     const ja = settings?.preferences?.language === "ja";
     const t = lang.modules.weather.current;
     const locations = useLocation();
     const options = { ...module.settings };
     // The compatibility bridge writes the winning mode to the legacy view key.
     if (options.view) options.mode = options.view;
-    const [open, setOpen] = useState(false);
     const layers = module.settingsLayers;
     const reference = layer => layer && Object.hasOwn(layer, "locationId") ? layer.locationId : layer?.location;
     const instance = reference(layers?.instance);
@@ -154,23 +150,14 @@ export default function WeatherModule({ module, layout }) {
     const dynamic = options.background === "conditions";
     const { weatherCode, isDay } = mapped.current;
     const background = dynamic ? "linear-gradient(#06152988,#06152999)," + getWeatherGradient(weatherCode, isDay) : undefined;
-    const label = ja ? "背景" : "Background";
-    return <div className="ce-weather" style={{ padding: plan.pad, background }} data-conditions={dynamic || undefined}
-        onKeyDown={e => { if (e.key === "Escape") setOpen(false); }}>
-        <div className="ce-wx-bar">
-            <span>{plan.mode === "forecast" || plan.pages.length > 1 ? options.title || place : ""}</span>
+    const showTitle = plan.mode === "forecast" || plan.pages.length > 1;
+    return <div className="ce-weather" style={{ padding: plan.pad, background }} data-conditions={dynamic || undefined}>
+        {(showTitle || query.stale || query.offline) && <div className="ce-wx-bar">
+            {showTitle && <span>{options.title || place}</span>}
             <QueryStatus stale={query.stale} offline={query.offline} updatedAt={query.updatedAt} />
-            <button type="button" aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen(!open)}>
-                {open ? <X size={14} /> : <Palette size={14} />}
-            </button>
-        </div>
-        {open && <div className="ce-wx-background">
-            <RadioGroup label={label} orientation="vertical" size="sm" value={options.background ?? "theme"}
-                options={[{ id: "theme", label: ja ? "テーマ" : "Theme" },
-                    { id: "conditions", label: ja ? "天気に合わせる" : "Weather conditions" }]}
-                onValueChange={value => updateModuleSettings(module.id, "background", value)} />
         </div>}
         <Forecast key={id} mapped={mapped} plan={plan} location={place} options={options}
-            lang={lang} ja={ja} paused={open} />
+            lang={lang} ja={ja} />
     </div>;
 }
+

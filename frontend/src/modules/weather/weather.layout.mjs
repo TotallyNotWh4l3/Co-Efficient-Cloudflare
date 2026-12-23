@@ -4,7 +4,7 @@ export function weatherLayout({ width = 0, height = 0 } = {}, settings = {}, day
     const mode = ["current", "forecast"].includes(requested) ? requested : "combined";
     const pad = Math.max(0, Math.min(14, Math.floor(Math.min(width, height) / 28)));
     const w = Math.max(0, width - 2 * pad);
-    const h = Math.max(0, height - 2 * pad - 22);
+    const h = Math.max(0, height - 2 * pad - (mode === "forecast" ? 22 : 0));
     const gap = w < 300 || h < 220 ? 4 : 8;
     const dayWidth = design === "instrument" ? 58 : 51;
     const perRow = Math.max(1, Math.floor(w / dayWidth));
@@ -27,7 +27,7 @@ export function weatherLayout({ width = 0, height = 0 } = {}, settings = {}, day
     } else if (allDays && hasChart && h >= fullHeight) {
         pages.push({ id: "full", current: showCurrent, metrics: showCurrent, start: 0, count: days, chart: true });
     } else {
-        const free = h - 28;
+        const free = h - 28 - (mode === "forecast" ? 0 : 22);
         if (showCurrent) {
             const metrics = free >= currentHeight || w >= 400 && free >= 74;
             pages.push({ id: "current", current: true, metrics });
@@ -58,3 +58,4 @@ export function weatherKind(code, day = true) {
     if (code >= 51 && code <= 82) return "rain";
     return "cloud";
 }
+

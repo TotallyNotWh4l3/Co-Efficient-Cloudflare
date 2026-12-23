@@ -14,7 +14,7 @@ export default memo(function TransitMini({ width = 0, height = 0, settings = {} 
             {Array.from({ length: count }, (_, i) => {
                 const heading = headingFor({}, i);
                 return options.line ? <div key={i} className="ct-lane" data-heading={heading}>
-                    <MiniText width="40%" /><MiniText width={42} accent />
+                    <MiniText width="40%" /><span className="ct-wait"><MiniText width={42} accent /></span>
                     <Rail heading={heading} position={i ? 30 : 74} marker={<MiniCircle size={9} />} />
                     <span className="ct-summary"><MiniText width="58%" /></span>
                 </div> : <div key={i} className="ct-entry" data-next={!i || undefined}>
@@ -27,3 +27,4 @@ export default memo(function TransitMini({ width = 0, height = 0, settings = {} 
         {fit.pages > 1 && <div className="ct-nav"><MiniText width={40} /></div>}
     </TransitShell>;
 });
+

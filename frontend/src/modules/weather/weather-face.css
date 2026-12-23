@@ -23,18 +23,11 @@
 .ce-wx-bar { height: 22px; flex: none; display: flex; align-items: center; gap: 5px; font-size: 12px; }
 .ce-wx-bar > span { flex: 1; font-weight: 650; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ce-wx-bar > small { color: var(--wx-muted) !important; overflow: hidden; white-space: nowrap; max-width: 85%; }
-.ce-wx-bar button, .ce-wx-tools button, .ce-wx-tools select, .ce-weather .ce-wx-day {
+.ce-wx-tools button, .ce-wx-tools select, .ce-weather .ce-wx-day {
     background: transparent; color: var(--wx-text); border: 0; cursor: pointer; font: inherit;
     min-width: 0; padding: 0; box-sizing: border-box;
 }
-.ce-wx-bar button { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; }
-.ce-wx-bar button:hover, .ce-weather button.ce-wx-day:hover { background: var(--wx-panel); }
-.ce-wx-background {
-    position: absolute; z-index: 20; top: 26px; right: 6px; padding: 8px;
-    background: var(--color-surface-floating); color: var(--color-text);
-    border-radius: 7px; border: 1px solid var(--color-border); box-shadow: var(--shadow-lg);
-    max-width: 95%; max-height: calc(100% - 30px); box-sizing: border-box; overflow: auto;
-}
+.ce-weather button.ce-wx-day:hover { background: var(--wx-panel); }
 .ce-wx-page, .ce-wx-current, .ce-wx-graph, .ce-wx-copy, .ce-wx-stat > div, .ce-wx-detail {
     display: flex; flex-direction: column; min-height: 0; min-width: 0;
 }
@@ -45,17 +38,17 @@
     display: flex; align-items: center; justify-content: center; gap: var(--wx-gap); min-width: 0; min-height: 0;
 }
 .ce-wx-hero, .ce-wx-metrics { flex: 1.5 1 0; container-type: size; overflow: hidden; }
-.ce-wx-hero { background: var(--wx-panel); border-radius: 9px; }
-.ce-wx-copy { justify-content: center; gap: 3px; max-width: 72%; }
+.ce-wx-hero { gap: clamp(6px, 4cqw, 28px); background: var(--wx-panel); border-radius: 9px; }
+.ce-wx-copy { justify-content: center; gap: clamp(3px, 5cqh, 10px); max-width: 72%; }
 .ce-wx-copy strong, .ce-wx-detail > span:first-child, .ce-wx-stat > div > span {
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25;
 }
 .ce-wx-copy strong { font-size: clamp(10px, min(6cqw, 20cqh), 20px); }
-.ce-wx-readout { justify-content: start; }
+.ce-wx-readout { justify-content: start; gap: clamp(6px, 3.5cqw, 22px); }
 .ce-wx-readout > b { font-size: min(19cqw, 59cqh); letter-spacing: -.055em; line-height: 1; font-family: var(--font-readout); white-space: nowrap; }
 .ce-wx-readout small { font-size: .36em; letter-spacing: 0; color: var(--wx-muted); }
-.ce-wx-detail { gap: 3px; color: var(--wx-muted); font-size: clamp(9px, min(5cqw, 18cqh), 17px); }
-.ce-wx-extremes { justify-content: start; gap: 4px; font-weight: 650; }
+.ce-wx-detail { gap: clamp(3px, 4cqh, 8px); color: var(--wx-muted); font-size: clamp(9px, min(5cqw, 18cqh), 17px); }
+.ce-wx-extremes { justify-content: start; gap: clamp(4px, 2cqw, 12px); font-weight: 650; }
 .ce-wx-extremes > span { gap: 1px; }
 .ce-wx-extremes svg { width: 1em; height: 1em; stroke-width: 3; color: var(--wx-hot); }
 .ce-wx-extremes > span + span svg { color: var(--wx-cold); }
@@ -101,14 +94,22 @@
 }
 .ce-weather[data-conditions] .wth-chart { background: #05122540; }
 .ce-weather .wth-chart .wth-chart-svg-wrap { min-height: 0; }
-.ce-weather .wth-chart .wth-chart-header { gap: 4px; margin: 0; }
+.ce-weather .wth-chart .wth-chart-header {
+    flex: 0 0 24px; min-width: 0; gap: 6px; margin: 0;
+}
+.ce-weather .wth-chart .wth-chart-title {
+    flex-wrap: nowrap; min-width: 0; gap: 8px; overflow-x: auto; scrollbar-width: thin;
+}
+.ce-weather .wth-chart :is(.wth-chart-legend-item,.wth-chart-toggle,.wth-chart-range) {
+    flex: none; white-space: nowrap;
+}
+.ce-weather .wth-chart-svg circle { transition: none !important; }
 .ce-weather .wth-chart .wth-chart-title, .ce-weather .wth-chart .wth-chart-range,
 .ce-weather .wth-chart .wth-chart-toggle { color: #f4f8ff; font-size: 10px; }
 .ce-weather .wth-chart-svg text { fill: #edf6ff; }
 .ce-wx-mini .ce-wx-copy { width: 57%; }
 .ce-wx-mini .ce-wx-hero > .mini-block { max-height: 82%; }
 .ce-wx-mini-nav { height: 28px; display: grid; place-items: center; flex: none; }
-.ce-wx-mini::before { content: ""; height: 22px; flex: none; }
 @container (max-width: 220px) {
     .ce-wx-readout > b { font-size: min(24cqw, 54cqh); }
     .ce-wx-hero > .ce-wx-icon { width: 19cqw; }
@@ -121,3 +122,4 @@
     .ce-wx-detail, .ce-wx-hero > .ce-wx-icon { display: none; }
     .ce-wx-copy { max-width: 96%; }
 }
+

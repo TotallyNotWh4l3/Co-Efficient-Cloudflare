@@ -178,7 +178,7 @@ export default function UserManagementSettings() {
                     <Settings.Description>{error}</Settings.Description>
                 ) : (
                     userFilter.rows.map((u) => (
-                        <Settings.Row key={u.id}>
+                        <Settings.Row key={u.id} className="user-mgmt-settings__account">
                             <Settings.RowContent>
                                 <Settings.RowLabel>{u.username}</Settings.RowLabel>
                                 <Settings.RowDescription>
@@ -190,6 +190,7 @@ export default function UserManagementSettings() {
                             </Settings.RowContent>
 
                             <Select
+                                size="md"
                                 options={isAboveMe(u) ? ALL_ROLE_OPTIONS : ROLE_OPTIONS}
                                 value={u.role}
                                 disabled={u.id === currentUser?.id || isAboveMe(u)}
@@ -237,3 +238,4 @@ export default function UserManagementSettings() {
         </div>
     );
 }
+
