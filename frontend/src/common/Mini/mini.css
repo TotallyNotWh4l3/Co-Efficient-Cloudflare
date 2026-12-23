@@ -1,0 +1,45 @@
+.module-mini {
+    position: relative;
+    --mini-ink: color-mix(in srgb, var(--color-text) 17%, transparent);
+    --mini-accent: color-mix(in srgb, var(--color-accent) 55%, transparent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+.module-mini > svg, .module-mini .mini-heading svg { color: var(--color-accent); opacity: .78; flex: none; }
+.module-mini .mini-heading {
+    display: flex; align-items: center; gap: 7px; width: 100%; flex: 0 0 28px;
+    box-sizing: border-box; padding-bottom: 8px; font-size: 14px; color: var(--color-text);
+}
+.mini-heading strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-heading small { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.module-mini .mini-body { width: 100%; flex: 1; min-height: 0; overflow: hidden; }
+.mini-block { display: block; min-width: 0; min-height: 0; background: var(--mini-ink); border-radius: 3px; }
+.mini-block[data-accent] { background: var(--mini-accent); }
+.mini-list, .mini-grid, .mini-chart, .mini-sections, .mini-clock, .mini-line, .mini-reading {
+    display: flex; width: 100%; height: 100%; min-width: 0; min-height: 0; gap: 5px;
+    justify-content: center; align-items: center; overflow: hidden;
+}
+.mini-grid { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 3px; }
+.mini-clock, .mini-list, .mini-sections[data-direction="vertical"], .mini-line[data-direction="vertical"] { flex-direction: column; }
+.mini-list > span { display: flex; width: 100%; align-items: center; gap: 8px; flex: 1; min-height: 0; }
+.mini-list > span > :last-child { margin-left: auto; }
+.mini-chart { align-items: flex-end; gap: 3px; }
+.mini-sections > * { flex: 1; }
+.mini-line { justify-content: space-evenly; background: linear-gradient(var(--mini-ink), var(--mini-ink)) center / 100% 2px no-repeat; }
+.mini-line[data-direction="vertical"] { background-size: 2px 100%; }
+@media (prefers-reduced-motion: no-preference) {
+    .module-mini[data-loading] { animation: mini-loading 1.3s ease-in-out alternate infinite; }
+}
+@keyframes mini-loading { from { opacity: .45; } to { opacity: 1; } }
+.module-mini .mini-watermark {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    color: var(--color-accent); opacity: .65;
+}

@@ -1,23 +1,25 @@
 import { legacyPresentation } from "../../../../shared/modules/legacyPresentation.mjs";
 import { useSettings } from "../../modules/settings/useSettings";
-import { Suspense, useMemo } from "react";
+import { useMemo } from "react";
 import { getModuleDefinition } from "../../shared/modules/moduleRegistry";
 import ModuleBoundary, { UnsupportedModule } from "./ModuleBoundary";
-import { Skeleton } from "../ui/StateMessage";
+import ModuleHost from "./ModuleHost";
+import { useLanguage } from "../../modules/settings/useLanguage";
 import "./module-renderer.css";
 
 export default function ModuleRenderer({ module, onSelect }) {
     const { settings } = useSettings();
+    const loadingLabel = useLanguage().settings.status.loading;
     const defaults = settings?.moduleDefaults;
     const presentation = useMemo(() => legacyPresentation(module, defaults), [module, defaults]);
     const Renderer = getModuleDefinition(module.type)?.Renderer;
     return (
-        <div className="module-renderer" onClick={() => onSelect?.(module.id)}>
-            <ModuleBoundary key={JSON.stringify([module.id, module.type])} module={module}>
-                <Suspense fallback={<Skeleton height="100%" />}>
-                    {Renderer ? <Renderer module={presentation} /> : <UnsupportedModule module={module} />}
-                </Suspense>
-            </ModuleBoundary>
-        </div>
+        <ModuleBoundary key={JSON.stringify([module.id, module.type])} module={module}>
+            <ModuleHost module={presentation} onSelect={onSelect} loadingLabel={loadingLabel}>
+                {layout => Renderer
+                    ? <Renderer module={presentation} layout={layout} />
+                    : <UnsupportedModule module={module} />}
+            </ModuleHost>
+        </ModuleBoundary>
     );
 }

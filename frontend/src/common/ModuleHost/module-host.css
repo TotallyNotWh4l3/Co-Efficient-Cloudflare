@@ -1,0 +1,7 @@
+.module-host--framed { display: flex; flex-direction: column; }
+.module-host--framed > :not(.module-host__body) { flex: none; }
+.module-host__body { flex: 1 1 0; min-width: 0; min-height: 0; }
+.module-host__feedback { width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.module-host__body > .ui-state-message, .module-renderer > .ui-state-message {
+    max-height: 100%; box-sizing: border-box; overflow: auto;
+}

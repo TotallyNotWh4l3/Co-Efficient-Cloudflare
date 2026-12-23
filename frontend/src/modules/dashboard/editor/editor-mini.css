@@ -1,0 +1,22 @@
+.le-module-wrap .le-mini-surface {
+    position: absolute;
+    pointer-events: none;
+    box-sizing: border-box;
+    border-radius: var(--ui-radius-sm);
+    background: var(--color-element);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    overflow: hidden;
+}
+.layout-editor .le-module-wrap button.le-mini-target {
+    background: transparent;
+    border: 0;
+    padding: 0;
+}
+.layout-editor .le-module-wrap button.le-mini-target:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+.layout-editor .le-module-wrap button.le-mini-target:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
