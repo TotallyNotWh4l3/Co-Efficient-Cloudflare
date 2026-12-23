@@ -49,6 +49,7 @@ export default function WeatherChart({
     nowTime,
     showNow,
 }) {
+    const gradientPrefix = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
     const [hoveredIdx, setHoveredIdx] = useState(null);
     // Which optional series (feels-like, gusts, dew point, visibility) are
     // switched on, keyed by toggle id. All start hidden.
@@ -376,7 +377,7 @@ export default function WeatherChart({
     const gradientColors = [
         ...new Set(lines.filter((l) => l.fill && !l.isBar).map((l) => l.color)),
     ];
-    const gradId = (color) => `grad-${color.replace("#", "")}`;
+    const gradId = (color) => `grad-${gradientPrefix}-${color.replace("#", "")}`;
 
     return (
         <div className="wth-chart">

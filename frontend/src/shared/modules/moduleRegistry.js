@@ -1,6 +1,13 @@
+import TransitMini from "../../modules/transit/TransitModule-Mini";
+import WeatherMini from "../../modules/weather/WeatherModule-Mini";
+import ClockMini from "../../modules/clock/ClockModule-Mini";
 import { schemaFor } from "../../../../shared/modules/moduleSchema.mjs";
 import { lazy } from "react";
 import { Clock, CloudSun, CalendarDays, CalendarRange, Train, Megaphone, Square } from "lucide-react";
+
+const transitEnabled = import.meta.env.VITE_LEGACY_TRANSIT !== "true";
+const weatherEnabled = import.meta.env.VITE_LEGACY_WEATHER !== "true";
+export const clockEnabled = import.meta.env.VITE_LEGACY_CLOCK !== "true";
 
 // Keep component identities stable. Creating a lazy reference does not load the feature.
 function legacyForm(name) {
@@ -11,7 +18,7 @@ function legacyForm(name) {
 }
 
 function define({ type, name, Icon, width, height, order, settingsKey = type,
-    load, form, minimums = {}, manager = true }) {
+    load, form, Mini = null, inspector, minimums = {}, manager = true }) {
     const grid = Object.fromEntries(Object.entries(minimums).map(([mode, [w, h]]) =>
         [mode, Object.freeze({ w, h })]));
     return Object.freeze({
@@ -19,6 +26,8 @@ function define({ type, name, Icon, width, height, order, settingsKey = type,
         schema: schemaFor(type),
         minimums: Object.freeze(grid),
         Renderer: lazy(load),
+        Mini,
+        Inspector: inspector ? lazy(inspector) : null,
         Settings: form ? legacyForm(form) : null,
     });
 }
@@ -28,11 +37,19 @@ function define({ type, name, Icon, width, height, order, settingsKey = type,
 export const moduleDefinitions = Object.freeze([
     define({
         type: "clock", name: "Clock", Icon: Clock, width: 288, height: 144, order: 4,
-        load: () => import("../../modules/clock/ClockModule"), form: "ClockForm",
+        load: clockEnabled ? () => import("../../modules/clock/ClockModule")
+            : () => import("../../modules/clock/LegacyClockModule"),
+        form: "ClockForm",
+        Mini: clockEnabled ? ClockMini : null,
+        inspector: clockEnabled ? () => import("../../modules/clock/ClockSettings") : null,
     }),
     define({
         type: "weather", name: "Weather", Icon: CloudSun, width: 480, height: 288, order: 1,
-        load: () => import("../../modules/weather/WeatherModule"), form: "WeatherForm",
+        load: weatherEnabled ? () => import("../../modules/weather/WeatherModule")
+            : () => import("../../modules/weather/LegacyWeatherModule"),
+        form: "WeatherForm",
+        Mini: weatherEnabled ? WeatherMini : null,
+        inspector: weatherEnabled ? () => import("../../modules/weather/WeatherSettings") : null,
         minimums: { combined: [2, 2], current: [1, 1], forecast: [2, 2] },
     }),
     define({
@@ -47,7 +64,11 @@ export const moduleDefinitions = Object.freeze([
     }),
     define({
         type: "transit", name: "Trains & Buses", Icon: Train, width: 384, height: 240, order: 5,
-        load: () => import("../../modules/transit/TransitModule"), form: "TransitForm",
+        load: transitEnabled ? () => import("../../modules/transit/TransitModule")
+            : () => import("../../modules/transit/LegacyTransitModule"),
+        form: "TransitForm",
+        Mini: transitEnabled ? TransitMini : null,
+        inspector: transitEnabled ? () => import("../../modules/transit/TransitSettingsPanel") : null,
         minimums: { board: [1, 2], line: [2, 2] },
     }),
     define({

@@ -1,0 +1,5 @@
+.wx-settings { display: grid; gap: 10px; padding-block: 10px; border-block: 1px solid var(--color-border); }
+.wx-setting { display: grid; grid-template-columns: minmax(0, 1fr) 26px; gap: 4px; align-items: center; }
+.wx-settings .wx-setting label { display: inline-flex; align-items: center; gap: 6px; }
+.layout-editor .wx-setting > button { height: 26px; width: 26px; padding: 0; color: var(--color-text-accent, var(--color-accent)); }
+.wx-setting .ui-select { max-width: none; margin-top: 4px; }

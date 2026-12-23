@@ -10,11 +10,18 @@ Documentation consolidated December 16, 2026, from the December 14 snapshot. Wri
 - Use shared CSS tokens, unit-based module sizing and shared controls. Never commit secrets.
 - Deliver changed files with repository-relative paths.
 
-## Module handoff · December 22, 2026
+## Module handoff · December 23, 2026
 
-Start with the [approved specification](MODULE_OVERHAUL_SPEC.md) and [implementation checklist](modules/IMPLEMENTATION_PLAN.md). Decisions 1–8 are approved. The HTML galleries are design references. Production migration and its acceptance checks remain open. This update supersedes the December 14 snapshot for the module workstream.
+**Continue with Phase 6, Schedule and Upcoming Events.** Read [progress and patch order](PROGRESS.md) before editing. The December 23 check of `develop` showed the Phase 2 registry. Clock, Weather and Transit were delivered separately. Check for newer commits and recover missing patches before changing shared files. Delivery alone does not confirm local testing or integration.
 
-Begin with desktop shared UI and tokens. Keep the current editor's gestures and recovery path. Enable the new renderer one module at a time, beginning with Clock. Keep Micro, Tasks and Phone Mode deferred. The project owner runs the application checks and commits changes.
+Use the [approved specification](MODULE_OVERHAUL_SPEC.md), [Phase 6 checklist](modules/IMPLEMENTATION_PLAN.md#6-schedule-and-upcoming-events) and [pagination rules](modules/PAGINATION.md). Decisions 1–8 stand. The HTML galleries are visual references. This section supersedes older module priorities below.
+
+1. Inspect the current Schedule and Today & Tomorrow registrations, event data hooks, forms and permission checks. Keep `schedule` and `todaySchedule` identities, saved instance IDs and independent defaults and overrides.
+2. Implement month, week and upcoming views with Grid, Cards and Activity designs. Preserve date ranges, filters, week orientation, event details and creation dialogs. Keep period navigation independent of pagination.
+3. Share responsive layout logic between the live renderer and the static Mini. Mini should adapt its structure to the dimensions without fetching data or showing real values. Preserve editor gestures, recovery, shared controls and English/Japanese labels.
+4. Supply checks for midnight rollover, week orientation, period versus page changes and legacy layout round trips. Leave the CSS cleanup and Micro components for later.
+
+The owner runs tests, commits and pushes. Provide a uniquely named changed-files ZIP, repository-relative path list, PowerShell extraction command with `-Force`, and suggested test commands. Do not commit, push or deploy.
 
 ## Documentation map
 

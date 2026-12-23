@@ -1,237 +1,115 @@
-import QueryStatus from "../../shared/query/QueryStatus";
+import useHeaderCollapse from "../../common/ModuleHost/useHeaderCollapse";
+import { useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, BusFront, TrainFront, Accessibility } from "lucide-react";
 import ModulePager from "../../common/ModuleHost/ModulePager";
-import Button from "../../common/ui/Button";
-// ===================================================
-// ファイル名: TransitModule.jsx
-// 作成日: 2026/09/30
-// 作成者: ゴンザガ　ウェイン
-// 概要: 電車・バスモジュール。選んだ駅/バス停の「次の発車」を方面ごとに表示する。
-//       駅/バス停・方面の選択は module.settings (stopId / directionId) に保存される。
-//       時刻表データは backend/data/transit/ のJSONから取得する。
-// ===================================================
-
-import React from "react";
-import {
-    AlertCircle,
-    Accessibility,
-    BusFront,
-    RefreshCw,
-    TrainFront,
-} from "lucide-react";
+import { EmptyState, ErrorState, Skeleton } from "../../common/ui/StateMessage";
+import QueryStatus from "../../shared/query/QueryStatus";
+import { useLanguage } from "../settings/useLanguage";
+import { useSettings } from "../settings/useSettings";
 import useClock from "../clock/useClock";
 import useTransit from "./useTransit";
-import { useLanguage } from "../settings/useLanguage";
-import TransitLine from "./components/TransitLine";
-import TransitDiagram from "./components/TransitDiagram";
-import CollapsibleHeader from "../../common/ModuleHost/CollapsibleHeader";
-import useHeaderCollapse from "../../common/ModuleHost/useHeaderCollapse";
-import { getDayType, getUpcoming } from "./utils/transitHelpers";
+import { getDayType } from "./utils/transitHelpers";
+import { laneDepartures, getLaneState, formatCountdown, fillTemplate, STATION_X } from "./utils/transitLane";
+import { transitFit, transitOptions, headingFor, selectDirection, departuresAfter, railPosition } from "./transit.layout.mjs";
+import { TransitShell, TransitGrid, Rail } from "./TransitStructure";
 
-import "../schedule/schedule-module.css";
-import "./transit-module.css";
-
-const DEFAULT_COUNT = 5;
-
-const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
-
-const StopIcon = ({ type, className }) =>
-    type === "busStop" ? <BusFront className={className} /> : <TrainFront className={className} />;
-
-function formatWait(wait, t) {
-    if (wait < 1) return t.now;
-    if (wait < 60) return fill(t.inMin, { n: wait });
-    return fill(t.inHourMin, { h: Math.floor(wait / 60), m: wait % 60 });
+function Direction({ heading, text }) {
+    const Icon = heading === "down" ? ArrowDown : ArrowUp;
+    return <span className="ct-direction" data-heading={heading} title={text}>
+        <Icon size={16} aria-hidden="true" /><span>{text}</span>
+    </span>;
 }
 
-function DepartureRow({ dep, isNext, t }) {
-    const typeLabel = t.types[dep.type] ?? dep.type;
-    const meta = [dep.multiLine ? dep.line : null, dep.series].filter(Boolean).join(" · ");
-
-    return (
-        <li className={`trn-row${isNext ? " trn-row--next" : ""}`}>
-            <span className="trn-time">{dep.displayTime}</span>
-
-            <span className="trn-main">
-                <span className="trn-dest">
-                    {dep.dest ? fill(t.toDest, { dest: dep.dest }) : dep.line}
-                </span>
-                {(meta || dep.tomorrow || dep.accessible) && (
-                    <span className="trn-meta">
-                        {dep.tomorrow && <span className="trn-tomorrow">{t.tomorrow}</span>}
-                        {meta && <span>{meta}</span>}
-                        {dep.accessible && (
-                            <Accessibility className="trn-access" aria-label={t.accessible} />
-                        )}
-                    </span>
-                )}
-            </span>
-
-            <span className={`trn-type trn-type--${dep.type}`}>{typeLabel}</span>
-            <span className="trn-wait">{formatWait(dep.wait, t)}</span>
-        </li>
-    );
+function wait(seconds, t, precise) {
+    if (seconds == null) return "—";
+    if (precise) return formatCountdown(seconds);
+    const minutes = Math.ceil(seconds / 60);
+    if (!minutes) return t.now;
+    return minutes >= 60 ? fillTemplate(t.inHourMin, { h: Math.floor(minutes / 60), m: minutes % 60 })
+        : fillTemplate(t.inMin, { n: minutes });
 }
 
-// Anchor on the scheduled local minute, including overnight departures.
-// Equal services get a stable ordinal within their own group.
-function boardRows(departures, now) {
-    const minute = Math.floor(now.getTime() / 60000);
-    const seen = new Map();
-    return departures.map(dep => {
-        const key = JSON.stringify([minute + dep.wait, dep.line, dep.dest, dep.type, dep.series]);
-        const ordinal = seen.get(key) ?? 0;
-        seen.set(key, ordinal + 1);
-        return { ...dep, pageId: key + "/" + ordinal };
-    });
+function Departure({ item, next, t, options, now, ja }) {
+    const tomorrow = new Date(item.at).toDateString() !== now.toDateString();
+    const name = item.dest ? fillTemplate(t.toDest, { dest: item.dest }) : item.line;
+    const details = [tomorrow && t.tomorrow, item.multiLine && item.line, item.series].filter(Boolean).join(" · ");
+    const service = t.types[item.type] ?? item.type;
+    const countdown = wait(item.seconds, t, options.seconds);
+    const label = [next && (ja ? "次の発車" : "Next departure"), item.displayTime, name,
+        details, service, item.accessible && t.accessible, countdown].filter(Boolean).join(" · ");
+    return <div className="ct-entry" data-next={next || undefined} title={label} role="group" aria-label={label}>
+        <b className="ct-time">{item.displayTime}</b>
+        <span className="ct-destination">{name}
+            {details && <small>{details}</small>}
+        </span>
+        <span className="ct-service" data-service={item.type}>
+            {item.accessible && <Accessibility size={12} aria-label={t.accessible} />}{service}
+        </span>
+        <strong className="ct-wait">{countdown}</strong>
+    </div>;
+}
+
+function Lane({ direction, heading, stop, now, options, t, Vehicle }) {
+    const state = getLaneState(direction, stop.type, now);
+    const { next, phase, vehicleX, vehicleOpacity, secondsToNext } = state;
+    const position = railPosition(vehicleX, STATION_X, heading);
+    const phaseText = phase === "atStation" && stop.type === "busStop" ? t.line.phase.atStop : t.line.phase[phase];
+    const summary = next ? [next.displayTime, next.dest ?? next.line, t.types[next.type] ?? next.type].filter(Boolean).join(" · ") : t.noService;
+    return <div className="ct-lane" data-heading={heading} title={[direction.label, summary, phaseText].filter(Boolean).join(" · ")}>
+        <Direction heading={heading} text={direction.label} />
+        <strong className="ct-wait">{wait(secondsToNext, t, options.seconds)}</strong>
+        <Rail heading={heading} position={position} opacity={vehicleOpacity} marker={<Vehicle size={14} />} />
+        <span className="ct-summary">{summary}</span>
+    </div>;
+}
+
+function Service({ module, stop, options, t, ja, status }) {
+    const header = useHeaderCollapse(module);
+    const now = useClock(options.seconds || options.line);
+    const [paused, setPaused] = useState(false);
+    const directions = stop.directions ?? [];
+    const direction = selectDirection(directions, module.settings?.directionId);
+    const Vehicle = stop.type === "busStop" ? BusFront : TrainFront;
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const schedule = useMemo(() => direction && !options.line ? laneDepartures(direction, new Date(day)) : [],
+        [day, direction, options.line]);
+    const items = options.line ? directions : departuresAfter(schedule, now.getTime(), options.count);
+    const source = JSON.stringify([stop.id, options.line ? "line" : "board", options.line ? null : direction?.id]);
+    const fit = (w, h, n) => transitFit(options, w, h, n);
+    return <TransitShell header={header} options={options}
+        title={<span className="ct-stop"><Vehicle size={17} aria-hidden="true" />
+            <strong title={stop.name}>{module.settings?.title || stop.name}</strong>
+            <small>{t.dayTypes[getDayType(now)]}</small></span>}
+        context={options.line ? <span>{directions.length > 1 ? (ja ? "各方面" : "All directions") : directions[0]?.label}</span>
+            : direction && <Direction heading={headingFor(direction, directions.indexOf(direction))} text={direction.label} />}>
+        {status}
+        {!items.length ? <EmptyState title={!options.line && !direction && directions.length
+            ? (ja ? "選択した方面は利用できません" : "Selected direction unavailable") : t.noService} /> :
+            <ModulePager source={source} items={items} itemId={item => options.line ? item.id : item.pageId}
+                settings={module.settings ?? {}} paused={paused} onPausedChange={setPaused} measurePages={fit}>
+                {(visible, { start, width, height }) => {
+                    const { columns } = fit(width, height, items.length);
+                    return <TransitGrid options={options} columns={Math.min(columns, visible.length)} first={start === 0}>
+                        {visible.map((item, i) => options.line
+                            ? <Lane key={item.id} direction={item} heading={headingFor(item, start + i)}
+                                stop={stop} now={now} t={t} options={options} Vehicle={Vehicle} />
+                            : <Departure key={item.pageId} item={item} next={start + i === 0}
+                                options={options} t={t} now={now} ja={ja} />)}
+                    </TransitGrid>;
+                }}
+            </ModulePager>}
+    </TransitShell>;
 }
 
 export default function TransitModule({ module }) {
-    const lang = useLanguage();
-    const t = lang.modules.transit;
-    const header = useHeaderCollapse(module);
-    const [pagingPaused, setPagingPaused] = React.useState(false);
-
-    // "board": departure list (one direction at a time). "line": map-style line, one lane per direction.
-    const view = module.settings?.view === "line" ? "line" : "board";
-    // The line view animates per second; the list only needs the minute.
-    const now = useClock(view === "line");
-
-    const stopId = module.settings?.stopId ?? null;
-    const directionId = module.settings?.directionId ?? null;
-    const requestedCount = Number(module.settings?.count);
-    const count = Number.isInteger(requestedCount)
-        ? Math.min(Math.max(requestedCount, 1), 12)
-        : DEFAULT_COUNT;
-
-    const { stale, offline, updatedAt, denied, stops, stop, isLoading, error, stopMissing, reload } = useTransit(stopId);
-
-    const lineSettings = {
-        orientation: module.settings?.orientation === "vertical" ? "vertical" : "horizontal",
-        colorMode: module.settings?.colorMode === "theme" ? "theme" : "mono",
-        timer: module.settings?.timer === "minutes" ? "minutes" : "seconds",
-    };
-
-    const direction = stop
-        ? (stop.directions.find((d) => d.id === directionId) ?? stop.directions[0])
-        : null;
-    const upcoming = direction ? getUpcoming(direction, now, count) : [];
-
-    let body;
-    if (isLoading) {
-        body = (
-            <div className="sch-empty-state">
-                <RefreshCw className="icon-sm sch-spin" />
-                <p className="sch-empty-text">{t.status.loading}</p>
-            </div>
-        );
-    } else if (error) {
-        body = (
-            <div className="sch-empty-state">
-                <AlertCircle className="icon-sm sch-error-text" />
-                <p className="sch-empty-title sch-error-text">{t.status.errorTitle}</p>
-                <p className="sch-empty-text">{error}</p>
-                <Button variant="secondary" className="sch-btn-secondary" onClick={reload}>
-                    {t.status.retry}
-                </Button>
-            </div>
-        );
-    } else if (stops.length === 0) {
-        body = (
-            <div className="sch-empty-state">
-                <p className="sch-empty-text">{t.noStops}</p>
-            </div>
-        );
-    } else if (!stop) {
-        body = (
-            <div className="sch-empty-state">
-                <p className="sch-empty-text">{stopMissing ? t.stopMissing : t.selectStop}</p>
-            </div>
-        );
-    } else if (view === "line" && lineSettings.orientation === "vertical") {
-        // 縦表示: 上り/下りを1本の路線図にまとめる (上の端と下の端にそれぞれ行き先)
-        body = (
-            <div className="trl-lanes">
-                <TransitDiagram
-                    directions={stop.directions}
-                    mode={stop.type}
-                    now={now}
-                    t={t}
-                    themed={lineSettings.colorMode === "theme"}
-                    minutesOnly={lineSettings.timer === "minutes"}
-                />
-            </div>
-        );
-    } else if (view === "line") {
-        body = (
-            <div className="trl-lanes">
-                {stop.directions.map((d) => (
-                    <TransitLine
-                        key={d.id}
-                        direction={d}
-                        mode={stop.type}
-                        now={now}
-                        t={t}
-                        themed={lineSettings.colorMode === "theme"}
-                        minutesOnly={lineSettings.timer === "minutes"}
-                    />
-                ))}
-            </div>
-        );
-    } else {
-        body = (
-            <div className="trn-content">
-                <p className="trn-direction">{direction.label}</p>
-
-                {upcoming.length === 0 ? (
-                    <div className="sch-empty-state">
-                        <p className="sch-empty-text">{t.noService}</p>
-                    </div>
-                ) : (
-                    <ModulePager
-                        source={JSON.stringify([stop.id, direction.id, view])}
-                        items={boardRows(upcoming, now)}
-                        itemId={dep => dep.pageId}
-                        settings={module.settings ?? {}}
-                        rowHeight={44}
-                        paused={pagingPaused}
-                        onPausedChange={setPagingPaused}
-                    >
-                        {(rows, { start, compact, width, height }) => (
-                            <ul className="trn-list" data-dense={compact || height / rows.length < 40 || undefined}
-                                data-narrow={width < 260 || compact || undefined}>
-                                {rows.map((dep, i) => (
-                                    <DepartureRow key={dep.pageId} dep={dep} isNext={start + i === 0} t={t} />
-                                ))}
-                            </ul>
-                        )}
-                    </ModulePager>
-                )}
-            </div>
-        );
-    }
-
-    if (denied) return <QueryStatus denied retry={reload} />;
-
-    return (
-        <div className={`sch-card${view === "board" ? " trn-card--board" : ""}`}>
-            <div className="sch-glow sch-glow-top" />
-
-            <CollapsibleHeader collapsed={header.collapsed} onToggle={header.toggle}>
-                <div className="sch-header">
-                    <div className="sch-header-left">
-                        <div className="sch-header-icon">
-                            <StopIcon type={stop?.type} className="icon-sm" />
-                        </div>
-                        <div>
-                            <h3 className="sch-header-title">{stop?.name ?? t.header.title}</h3>
-                            {stop && <p className="trn-daytype">{t.dayTypes[getDayType(now)]}</p>}
-                        </div>
-                    </div>
-                </div>
-            </CollapsibleHeader>
-            <QueryStatus stale={stale} offline={offline} updatedAt={updatedAt} />
-
-            <div className="sch-body">{body}</div>
-        </div>
-    );
+    const t = useLanguage().modules.transit;
+    const { settings } = useSettings();
+    const query = useTransit(module.settings?.stopId);
+    if (query.denied) return <QueryStatus denied retry={query.reload} />;
+    if (query.isLoading) return <Skeleton height="100%" />;
+    if (query.error) return <ErrorState title={t.status.errorTitle} retryLabel={t.status.retry} onRetry={query.reload}>{query.error}</ErrorState>;
+    if (!query.stop) return <EmptyState title={query.stopMissing ? t.stopMissing : query.offline ? (settings?.preferences?.language === "ja" ? "オフライン" : "Offline") : query.stops.length ? t.selectStop : t.noStops} />;
+    return <Service module={module} stop={query.stop} options={transitOptions(module.settings ?? {})}
+        t={t} ja={settings?.preferences?.language === "ja"}
+        status={<QueryStatus stale={query.stale} offline={query.offline} updatedAt={query.updatedAt} />} />;
 }

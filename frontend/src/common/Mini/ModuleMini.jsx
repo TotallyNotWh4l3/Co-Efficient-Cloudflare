@@ -1,3 +1,4 @@
+import { getModuleDefinition } from "../../shared/modules/moduleRegistry";
 import { fitPages } from "../../shared/modules/pagination.mjs";
 import { memo } from "react";
 import { MiniBlock, MiniChart, MiniCircle, MiniGrid, MiniList, MiniText } from "./Mini";
@@ -58,6 +59,11 @@ function BoardMini({ layout, settings }) {
 const empty = {};
 function ModuleMini({ type, width, height, settings = empty, Icon, label, dimensions, loading = false }) {
     const options = settings ?? empty;
+    const Mini = getModuleDefinition(type)?.Mini;
+    if (Mini && !loading) return <span className="ce-mini-slot" aria-hidden="true">
+        <Mini width={width} height={height} settings={options} />
+        {Icon && width > 72 && height > 48 && <Icon className="ce-mini-type" size={14} />}
+    </span>;
     const inset = Math.min(10, width / 10, height / 10);
     const header = label && width >= 128 && height >= 84 ? 28 : 0;
     const layout = resolveModuleLayout(type, { width, height }, options, { inset, header });

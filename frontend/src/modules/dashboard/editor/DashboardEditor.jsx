@@ -1,6 +1,7 @@
+import { getModuleDefinition } from "../../../shared/modules/moduleRegistry";
 import { useLanguage } from "../../settings/useLanguage";
 import { layoutErrorText } from "./layoutLocalization";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Grid3X3, Magnet, MousePointer2, Minus, Plus, Maximize, Layers, LayoutGrid, X, Trash2, Undo2, Redo2, Copy, Hand, PanelRightClose, PanelRightOpen, GripVertical } from "lucide-react";
 import { CANVAS, GRID_SIZES, fitScale } from "./geometry";
 import "./dashboard-editor.css";
@@ -103,7 +104,7 @@ function EditorSession({ dashboard, settings, user, onClose, resource, reload })
         const rect = findFreeRect(modules, width, height, grid, canvas);
         if (!rect) { setNotice("noSpace"); return; }
         const id = crypto.randomUUID();
-        apply([...modules, { id, type: item.type, settings: structuredClone(settings?.moduleDefaults?.[item.type] ?? {}), rect }], [id]);
+        apply([...modules, { id, type: item.type, settings: getModuleDefinition(item.type)?.Inspector ? {} : structuredClone(settings?.moduleDefaults?.[item.type] ?? {}), rect }], [id]);
         setNotice("");
     };
     useEffect(() => {
@@ -240,7 +241,12 @@ function DraftSettings({module,disabled,onCommit}) {
     const [value,setValue]=useState("");
     const [error,setError]=useState("");
     const settings=module.settings ?? {};
+    const Inspector = getModuleDefinition(module.type)?.Inspector;
     useEffect(()=>{setValue(JSON.stringify(module.settings ?? {},null,2));setError("");},[module.settings]);
     const commit=()=>{try{const next=JSON.parse(value);if(!next || typeof next!=="object" || Array.isArray(next) || JSON.stringify(next).length>8192)throw new Error();onCommit(next);setError("");}catch{setError("invalidSettings");}};
-    return <div className="le-draft-settings"><label>{t.moduleTitle}<input className="le-geometry-input" value={settings.title ?? ""} disabled={disabled} onChange={e=>onCommit({...settings,title:e.target.value})}/></label><button type="button" onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}>{t.advanced}</button>{expanded && <><textarea className="le-geometry-input" aria-label={t.settingsJson} rows={6} disabled={disabled} value={value} onChange={e=>setValue(e.target.value)}/><button type="button" disabled={disabled} onClick={commit}>{t.updateSettings}</button>{error && <p role="alert">{t[error]}</p>}</>}</div>;
+    return <div className="le-draft-settings"><label>{t.moduleTitle}<input className="le-geometry-input" value={settings.title ?? ""} disabled={disabled} onChange={e=>onCommit({...settings,title:e.target.value})}/></label>
+        {Inspector && <Suspense fallback={null}>
+            <Inspector value={settings} disabled={disabled} onCommit={onCommit} />
+        </Suspense>}
+        <button type="button" onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}>{t.advanced}</button>{expanded && <><textarea className="le-geometry-input" aria-label={t.settingsJson} rows={6} disabled={disabled} value={value} onChange={e=>setValue(e.target.value)}/><button type="button" disabled={disabled} onClick={commit}>{t.updateSettings}</button>{error && <p role="alert">{t[error]}</p>}</>}</div>;
 }

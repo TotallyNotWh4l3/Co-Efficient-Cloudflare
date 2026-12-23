@@ -1,0 +1,123 @@
+.ce-weather {
+    --wx-text: var(--color-text);
+    --wx-muted: var(--color-text-secondary);
+    --wx-active: var(--color-text-accent, var(--color-accent));
+    --wx-panel: color-mix(in srgb, var(--wx-text) 6%, transparent);
+    --wx-rule: color-mix(in srgb, var(--wx-text) 20%, transparent);
+    --wx-hot: var(--color-temperature-high);
+    --wx-cold: var(--color-temperature-low);
+    background: var(--color-surface); color: var(--wx-text);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    display: flex; flex-direction: column; position: relative; isolation: isolate;
+    width: 100%; height: 100%; min-height: 0; box-sizing: border-box;
+    border-radius: var(--ui-radius-lg); overflow: hidden; font-variant-numeric: tabular-nums;
+    container-type: size;
+}
+.ce-weather[data-conditions] {
+    --wx-text: white; --wx-muted: #eff8ff; --wx-active: #fff;
+    --wx-panel: #ffffff13; --wx-rule: #ffffff52; --wx-hot: #ff9786; --wx-cold: #76dcff;
+}
+.ce-weather .module-pager__controls, .ce-weather .module-pager__controls button { color: var(--wx-text); }
+.ce-weather .module-pager__controls button:hover { background: var(--wx-panel); }
+.ce-weather button:focus-visible, .ce-weather select:focus-visible { outline: 2px solid var(--wx-active); outline-offset: -2px; }
+.ce-wx-bar { height: 22px; flex: none; display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.ce-wx-bar > span { flex: 1; font-weight: 650; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ce-wx-bar > small { color: var(--wx-muted) !important; overflow: hidden; white-space: nowrap; max-width: 85%; }
+.ce-wx-bar button, .ce-wx-tools button, .ce-wx-tools select, .ce-weather .ce-wx-day {
+    background: transparent; color: var(--wx-text); border: 0; cursor: pointer; font: inherit;
+    min-width: 0; padding: 0; box-sizing: border-box;
+}
+.ce-wx-bar button { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; }
+.ce-wx-bar button:hover, .ce-weather button.ce-wx-day:hover { background: var(--wx-panel); }
+.ce-wx-background {
+    position: absolute; z-index: 20; top: 26px; right: 6px; padding: 8px;
+    background: var(--color-surface-floating); color: var(--color-text);
+    border-radius: 7px; border: 1px solid var(--color-border); box-shadow: var(--shadow-lg);
+    max-width: 95%; max-height: calc(100% - 30px); box-sizing: border-box; overflow: auto;
+}
+.ce-wx-page, .ce-wx-current, .ce-wx-graph, .ce-wx-copy, .ce-wx-stat > div, .ce-wx-detail {
+    display: flex; flex-direction: column; min-height: 0; min-width: 0;
+}
+.ce-wx-page { width: 100%; flex: 1; overflow: hidden; font-size: clamp(10px, 3.2cqmin, 16px); }
+.ce-wx-current { gap: var(--wx-gap); }
+.ce-wx-page[data-wide] .ce-wx-current { flex-direction: row; }
+.ce-wx-hero, .ce-wx-metrics, .ce-wx-stat, .ce-wx-readout, .ce-wx-extremes, .ce-wx-extremes > span {
+    display: flex; align-items: center; justify-content: center; gap: var(--wx-gap); min-width: 0; min-height: 0;
+}
+.ce-wx-hero, .ce-wx-metrics { flex: 1.5 1 0; container-type: size; overflow: hidden; }
+.ce-wx-hero { background: var(--wx-panel); border-radius: 9px; }
+.ce-wx-copy { justify-content: center; gap: 3px; max-width: 72%; }
+.ce-wx-copy strong, .ce-wx-detail > span:first-child, .ce-wx-stat > div > span {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25;
+}
+.ce-wx-copy strong { font-size: clamp(10px, min(6cqw, 20cqh), 20px); }
+.ce-wx-readout { justify-content: start; }
+.ce-wx-readout > b { font-size: min(19cqw, 59cqh); letter-spacing: -.055em; line-height: 1; font-family: var(--font-readout); white-space: nowrap; }
+.ce-wx-readout small { font-size: .36em; letter-spacing: 0; color: var(--wx-muted); }
+.ce-wx-detail { gap: 3px; color: var(--wx-muted); font-size: clamp(9px, min(5cqw, 18cqh), 17px); }
+.ce-wx-extremes { justify-content: start; gap: 4px; font-weight: 650; }
+.ce-wx-extremes > span { gap: 1px; }
+.ce-wx-extremes svg { width: 1em; height: 1em; stroke-width: 3; color: var(--wx-hot); }
+.ce-wx-extremes > span + span svg { color: var(--wx-cold); }
+.ce-wx-icon { flex: none; display: block; object-fit: contain; color: var(--wx-text); }
+.ce-wx-hero > .ce-wx-icon { width: min(24cqw, 90cqh); height: min(24cqw, 90cqh); }
+.ce-wx-metrics { flex: 1 1 0; background: var(--wx-panel); border-radius: 7px; gap: 0; }
+.ce-wx-stat { flex: 1; height: 85%; gap: 3px; }
+.ce-wx-stat + .ce-wx-stat { border-left: 1px solid var(--wx-rule); }
+.ce-wx-stat > .ce-wx-icon { width: min(9cqw, 48cqh); height: min(9cqw, 48cqh); }
+.ce-wx-stat > div { max-width: 68%; }
+.ce-wx-stat > div > span { font-size: clamp(9px, min(3.2cqw, 26cqh), 14px); color: var(--wx-muted); }
+.ce-wx-stat b { font-size: clamp(10px, min(6cqw, 40cqh), 25px); line-height: 1.15; white-space: nowrap; }
+.ce-wx-stat small { font-size: .65em; margin-left: 2px; color: var(--wx-muted); }
+.ce-wx-days { display: grid; min-height: 0; gap: 2px; container-type: size; }
+.ce-weather .ce-wx-day {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    gap: 2px; white-space: nowrap; border-radius: 5px; color: var(--wx-muted);
+    font-size: clamp(9px, min(3cqw, 18cqh), 14px);
+}
+.ce-wx-day b { color: var(--wx-text); }
+.ce-wx-day .ce-wx-icon { height: min(38cqh, 40px); width: min(90%, 46px); }
+.ce-weather .ce-wx-day[aria-pressed=true], .ce-wx-tools button[aria-pressed=true] {
+    color: var(--wx-active); background: var(--wx-panel); box-shadow: inset 0 0 0 1px var(--wx-active);
+}
+.ce-wx-page[data-design=instrument] .ce-wx-hero { flex-direction: row-reverse; box-shadow: inset 0 0 0 1px var(--wx-rule); }
+.ce-wx-page[data-design=instrument] .ce-wx-metrics { background: transparent; gap: 4px; }
+.ce-wx-page[data-design=instrument] .ce-wx-stat { border: 0; background: var(--wx-panel); height: 100%; border-radius: 6px; }
+.ce-wx-page[data-design=instrument] .ce-wx-day { border: 1px solid var(--wx-rule); }
+.ce-wx-page[data-design=briefing] :is(.ce-wx-hero,.ce-wx-metrics,.ce-wx-days) {
+    border-radius: 0; background: transparent; box-shadow: inset 0 -1px var(--wx-rule);
+}
+.ce-wx-page[data-design=briefing] .ce-wx-hero { justify-content: start; }
+.ce-wx-page[data-design=briefing] .ce-wx-day[aria-pressed=true] { border-radius: 0; box-shadow: inset 0 -2px var(--wx-active); }
+.ce-wx-graph { flex: 1 1 0; gap: 3px; overflow: hidden; }
+.ce-wx-tools { display: flex; gap: 4px; flex: none; align-items: center; font-size: 11px; }
+.ce-wx-tools button, .ce-wx-tools select { border-radius: 4px; padding: 3px 4px; border: 1px solid var(--wx-rule); }
+.ce-wx-tools select { max-width: 32%; }
+.ce-wx-tools select:last-child { margin-left: auto; }
+.ce-wx-tools option { color: var(--color-text); background: var(--color-surface); }
+.ce-weather .wth-chart {
+    box-sizing: border-box; flex: 1 1 0; padding: 4px 6px; min-height: 0; margin: 0;
+    background: #122236; color: white; border-radius: 6px; border: 0; transition: none;
+}
+.ce-weather[data-conditions] .wth-chart { background: #05122540; }
+.ce-weather .wth-chart .wth-chart-svg-wrap { min-height: 0; }
+.ce-weather .wth-chart .wth-chart-header { gap: 4px; margin: 0; }
+.ce-weather .wth-chart .wth-chart-title, .ce-weather .wth-chart .wth-chart-range,
+.ce-weather .wth-chart .wth-chart-toggle { color: #f4f8ff; font-size: 10px; }
+.ce-weather .wth-chart-svg text { fill: #edf6ff; }
+.ce-wx-mini .ce-wx-copy { width: 57%; }
+.ce-wx-mini .ce-wx-hero > .mini-block { max-height: 82%; }
+.ce-wx-mini-nav { height: 28px; display: grid; place-items: center; flex: none; }
+.ce-wx-mini::before { content: ""; height: 22px; flex: none; }
+@container (max-width: 220px) {
+    .ce-wx-readout > b { font-size: min(24cqw, 54cqh); }
+    .ce-wx-hero > .ce-wx-icon { width: 19cqw; }
+    .ce-wx-detail > span:first-child, .ce-wx-stat > div > span { display: none; }
+    .ce-wx-stat > div { max-width: 100%; }
+    .ce-wx-stat { flex-direction: column; gap: 1px; }
+    .ce-wx-extremes { flex-direction: column; gap: 0; }
+}
+@container (max-width: 128px) {
+    .ce-wx-detail, .ce-wx-hero > .ce-wx-icon { display: none; }
+    .ce-wx-copy { max-width: 96%; }
+}

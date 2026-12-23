@@ -12,13 +12,17 @@ const labels = {
 
 // Supply stable unique IDs in display order. Keep headers and filters outside
 // this slot. Parents can pause for dialogs, menus or other overlapping states.
-export default function ModulePager({ items, itemId, source, rowHeight, settings = {}, children,
+export default function ModulePager({ items, itemId, source, rowHeight, measurePages, singlePageItems = false, settings = {}, children,
     paused, onPausedChange, defaultSeconds = 10, blocked = [], state = "ready", editing = false, resizing = false }) {
     const { settings: preferences } = useSettings();
     const copy = preferences?.preferences?.language === "ja" ? labels.ja : labels.en;
     const ref = useRef(null);
     const { height, width } = useModuleSize(ref);
-    const { capacity, pages, compact, reserved } = fitPages(items.length, height, rowHeight);
+    const { capacity, pages, compact, reserved } = measurePages
+        ? measurePages(width, height, items.length)
+        : singlePageItems
+        ? { capacity: 1, pages: items.length, compact: false, reserved: items.length > 1 ? 28 : 0 }
+        : fitPages(items.length, height, rowHeight);
     const ids = items.map(itemId);
     const [cursor, setCursor] = useState(null);
     const page = pageFor(ids, capacity, cursor, source);
@@ -79,7 +83,7 @@ export default function ModulePager({ items, itemId, source, rowHeight, settings
         onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocus(false); }}>
         <div className="module-pager__body" key={page} data-motion={transition}
             style={{ "--page-shift": cursor?.motion < 0 ? "-8px" : "8px" }}>
-            {children(visible, { start, page, pages, compact, height: Math.max(0, height - reserved), width })}
+            {children(visible, { start, page, pages, compact, goTo: index => move(index - page), height: Math.max(0, height - reserved), width })}
         </div>
         {pages > 1 && <div className="module-pager__controls" role="group"
             aria-label={`${copy[4]} ${page + 1} / ${pages}`} onClick={e => e.stopPropagation()}>

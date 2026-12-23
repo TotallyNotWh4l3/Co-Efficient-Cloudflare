@@ -1,205 +1,176 @@
-import QueryStatus from "../../shared/query/QueryStatus";
-// ===================================================
-// ファイル名: WeatherModule.jsx
-// 作成日: 2026/08/27
-// 作成者: ゴンザガ　ウェイン
-// 概要: 天気モジュール コンポーネント
-//       旧 WeatherModuleContainer と統合。他のモジュールと同じく
-//       module だけを受け取り、データ取得・場所の選択・ヘッダーの
-//       折りたたみ状態は内部のフックで扱う。
-//
-//       module.settings:
-//         location        選択中の場所ID
-//         view            "combined" | "current" | "forecast"
-//         schoolStart/End 授業時間の帯 (チャート表示用)
-//         headerCollapsed ヘッダーの折りたたみ
-// ===================================================
-
-import React, { useState } from "react";
-import { AlertCircle, RefreshCw } from "lucide-react";
-import useWeather from "./useWeather";
-import { useLocation } from "../locations/useLocation";
-import { useSettings } from "../settings/useSettings";
+import { useState } from "react";
+import { ArrowUp, ArrowDown, CloudFog, CloudLightning, CloudMoon, CloudSun, Moon, Snowflake, Palette, X } from "lucide-react";
 import { useLanguage } from "../settings/useLanguage";
-import WeatherHeader from "./components/WeatherHeader";
-import CollapsibleHeader from "../../common/ModuleHost/CollapsibleHeader";
-import useHeaderCollapse from "../../common/ModuleHost/useHeaderCollapse";
-import WeatherCurrentSummary from "./components/WeatherCurrentSummary";
-import WeatherCurrentView from "./components/WeatherCurrentView";
-import WeatherStatsRow from "./components/WeatherStatsRow";
-import WeatherForecastSection from "./components/WeatherForecastSection";
+import { useSettings } from "../settings/useSettings";
+import { useLocation } from "../locations/useLocation";
+import { useDashboard } from "../dashboard/useDashboard";
+import ModulePager from "../../common/ModuleHost/ModulePager";
+import RadioGroup from "../../common/ui/RadioGroup";
+import QueryStatus from "../../shared/query/QueryStatus";
+import { ErrorState, EmptyState, Skeleton } from "../../common/ui/StateMessage";
+import useWeather from "./useWeather";
+import WeatherChart from "./components/WeatherChart";
 import { mapWeatherResponse } from "./utils/mapWeatherResponse";
-import { getWeatherGradient } from "./utils/weatherHelpers";
-
+import { getWeatherDescText, getWeatherGradient, METRIC_DEFS } from "./utils/weatherHelpers";
+import { resolveLocation, weatherKind, weatherLayout } from "./weather.layout.mjs";
 import "./weather.css";
+import WeatherStructure from "./WeatherStructure";
+import sun from "./icons/clear-day.svg";
+import cloud from "./icons/overcast.svg";
+import rain from "./icons/rain.svg";
+import humidity from "./icons/humidity.svg";
+import wind from "./icons/wind.svg";
 
-// Used until a school start/end time is chosen in the module's settings.
-const DEFAULT_SCHOOL_START = "08:30";
-const DEFAULT_SCHOOL_END = "15:30";
+const images = { clear: sun, cloud, rain, humidity, wind };
+const symbols = { night: Moon, nightCloud: CloudMoon, partial: CloudSun, fog: CloudFog, storm: CloudLightning, snow: Snowflake };
+const round = n => Number.isFinite(n) ? Math.round(n) : "–";
+const metrics = METRIC_DEFS.filter(m => m.selectable !== false);
 
-export default function WeatherModule({ module }) {
-    const lang = useLanguage();
-    const t = lang.modules.weather.current;
-    const { locationOptions, loading: locating, denied: locationsDenied, error: locationError, reload: reloadLocations } = useLocation();
-    const { settings } = useSettings();
-    const header = useHeaderCollapse(module);
+function SymbolIcon({ kind }) {
+    const Icon = symbols[kind];
+    return Icon ? <Icon className="ce-wx-icon" aria-hidden="true" /> :
+        <img className="ce-wx-icon" src={images[kind]} alt="" draggable={false} />;
+}
 
-    // ---- Settings (edited on the Module Settings page) ----
-    // Anything that isn't "current" or "forecast" (including an unexpected
-    // saved value) keeps the original combined behavior.
-    const view = module.settings?.view ?? "combined";
-    const showCurrentOnly = view === "current";
-    const showCombinedCurrent = view !== "current" && view !== "forecast";
-    const schoolStart = module.settings?.schoolStart ?? DEFAULT_SCHOOL_START;
-    const schoolEnd = module.settings?.schoolEnd ?? DEFAULT_SCHOOL_END;
-
-    // ---- Location ----
-    const savedLocation = module.settings?.location;
-    const preferredLocation = settings?.preferences?.locationId;
-    const available = id => locationOptions.some(option => option.id === id);
-    const selectedLocationId = available(savedLocation) ? savedLocation : available(preferredLocation) ? preferredLocation : locationOptions[0]?.id;
-
-    // ---- Data ----
-    const ready = !locating && selectedLocationId != null;
-    const { stale, offline, updatedAt, denied, weather, loading, error: weatherError, refresh: reloadWeather } = useWeather(selectedLocationId, ready);
-    const refresh = ready ? reloadWeather : reloadLocations;
-    const error = locationError || (!weather && weatherError);
-    const isLoading = locating || (loading && !weather);
-    const mapped = weather?.current ? mapWeatherResponse(weather, lang) : null;
-
-    const { current = {}, dailyList = [], hourlyByDay = {} } = mapped ?? {};
-    const {
-        temperature = 0,
-        humidity = 0,
-        windSpeed = 0,
-        precipChance = 0,
-        weatherCode = 3,
-        isDay = 1,
-        highTemp = 0,
-        lowTemp = 0,
-        time = "--:--",
-    } = current;
-
-    // ---- Forecast chart state ----
-    const [activeTab, setActiveTab] = useState("hourly");
-    const [activeMetric, setActiveMetric] = useState("temp");
-    const [selectedDayIdx, setSelectedDayIdx] = useState(0);
-
-    // Each chart point carries the whole hourly/daily item; WeatherChart reads
-    // whichever fields the active metric's lines need (see METRIC_DEFS).
-    const mapHourlyDay = (items) => (items || []).map((item) => ({ label: item.time, item }));
-
-    const chartDataset =
-        activeTab === "hourly"
-            ? mapHourlyDay(hourlyByDay[selectedDayIdx])
-            : dailyList.map((item) => ({ label: item.dayLabel, item }));
-
-    // Same shape as chartDataset, but one array per day across the whole
-    // week — lets WeatherChart scale its axis to the week's min/max on the
-    // hourly view instead of just whichever day is currently selected.
-    const allDaysHourlyDataset =
-        activeTab === "hourly"
-            ? Object.keys(hourlyByDay)
-                  .sort((a, b) => Number(a) - Number(b))
-                  .map((dayIdx) => mapHourlyDay(hourlyByDay[dayIdx]))
-            : undefined;
-
-    // The weather gradient needs data; without it the card falls back to the
-    // surface color set in weather-module.css.
-    const cardStyle = mapped ? { background: getWeatherGradient(weatherCode, isDay) } : undefined;
-
-    if (denied || locationsDenied) return <QueryStatus denied retry={refresh} />;
-
-    return (
-        <div className="wth-card" data-weather-surface={mapped ? "gradient" : undefined} style={cardStyle}>
-            <CollapsibleHeader collapsed={header.collapsed} onToggle={header.toggle}>
-                <WeatherHeader
-                    locationOptions={locationOptions}
-                    selectedLocationId={selectedLocationId}
-                />
-            </CollapsibleHeader>
-            <QueryStatus stale={stale} offline={offline} updatedAt={updatedAt} />
-
-            <div className="wth-body">
-                {isLoading ? (
-                    <div className="wth-empty-state">
-                        <RefreshCw className="wth-state-icon wth-spin" />
-                        <p className="wth-empty-text">{t.loading}</p>
-                    </div>
-                ) : error ? (
-                    <div className="wth-empty-state">
-                        <AlertCircle className="wth-state-icon wth-error-text" />
-                        <p className="wth-empty-title wth-error-text">{t.error}</p>
-                        <button className="wth-btn-retry" onClick={refresh}>
-                            {t.retry}
-                        </button>
-                    </div>
-                ) : !mapped ? (
-                    <div className="wth-empty-state">
-                        <AlertCircle className="wth-state-icon" />
-                        <p className="wth-empty-text">{t.noData}</p>
-                        <button className="wth-btn-retry" onClick={refresh}>
-                            {t.retry}
-                        </button>
-                    </div>
-                ) : (
-                    <>
-                        {/* "Current View Only" has its own layout (big icon, colored
-                            metric tiles) rather than the Both view with the forecast
-                            removed. */}
-                        {showCurrentOnly && (
-                            <WeatherCurrentView
-                                weatherCode={weatherCode}
-                                isDay={isDay}
-                                temp={temperature}
-                                highTemp={highTemp}
-                                lowTemp={lowTemp}
-                                humidity={humidity}
-                                windSpeed={windSpeed}
-                                precipChance={precipChance}
-                            />
-                        )}
-
-                        {showCombinedCurrent && (
-                            <WeatherCurrentSummary
-                                weatherCode={weatherCode}
-                                isDay={isDay}
-                                temp={temperature}
-                                highTemp={highTemp}
-                                lowTemp={lowTemp}
-                            />
-                        )}
-
-                        {showCombinedCurrent && (
-                            <WeatherStatsRow
-                                humidity={humidity}
-                                windSpeed={windSpeed}
-                                precipChance={precipChance}
-                            />
-                        )}
-
-                        {!showCurrentOnly && (
-                            <WeatherForecastSection
-                                activeMetric={activeMetric}
-                                onSelectMetric={setActiveMetric}
-                                dailyList={dailyList}
-                                activeTab={activeTab}
-                                onChangeTab={setActiveTab}
-                                selectedDayIdx={selectedDayIdx}
-                                onSelectDay={setSelectedDayIdx}
-                                chartDataset={chartDataset}
-                                allDaysHourlyDataset={allDaysHourlyDataset}
-                                timeString={time}
-                                schoolStart={schoolStart}
-                                schoolEnd={schoolEnd}
-                                nowTime={time}
-                                // dailyList[0] is today; the "now" line only makes sense there.
-                                showNow={selectedDayIdx === 0}
-                            />
-                        )}
-                    </>
-                )}
+function Conditions({ data, copy, condition, place }) {
+    const { temperature, highTemp, lowTemp, weatherCode, isDay } = data;
+    return <div className="ce-wx-hero">
+        <div className="ce-wx-copy">
+            {place && <strong title={place}>{place}</strong>}
+            <div className="ce-wx-readout">
+                <b>{round(temperature)}<small>°C</small></b>
+                <div className="ce-wx-detail"><span>{condition}</span>
+                    <span className="ce-wx-extremes">
+                        <span title={copy.high}><ArrowUp aria-label={copy.high} />{round(highTemp)}°</span>
+                        <span title={copy.low}><ArrowDown aria-label={copy.low} />{round(lowTemp)}°</span>
+                    </span>
+                </div>
             </div>
         </div>
-    );
+        <SymbolIcon kind={weatherKind(weatherCode, isDay)} />
+    </div>;
+}
+
+function Stats({ data, copy }) {
+    const rows = [["humidity", copy.humidity, data.humidity, "%"],
+        ["wind", copy.wind, data.windSpeed, "m/s"], ["rain", copy.precipitation, data.precipChance, "%"]];
+    return <div className="ce-wx-metrics">{rows.map(([icon, label, value, unit]) =>
+        <div className="ce-wx-stat" key={icon} title={label}>
+            <SymbolIcon kind={icon} /><div><span>{label}</span><b>{value ?? "–"}<small>{unit}</small></b></div>
+        </div>)}</div>;
+}
+
+function Forecast({ mapped, plan, options, location, lang, ja, paused }) {
+    const { current, dailyList, hourlyByDay } = mapped;
+    const [date, setDate] = useState(null);
+    const [tab, setTab] = useState("hourly");
+    const [metric, setMetric] = useState("temp");
+
+    const selected = Math.max(0, dailyList.findIndex(day => day.date === date));
+    const t = lang.modules.weather;
+    const hourly = tab === "hourly";
+    const series = dailyList.map((_, i) => (hourlyByDay[i] ?? []).map(item => ({ label: item.time, item })));
+    const dataset = hourly ? series[selected] : dailyList.map(item => ({ label: item.dayLabel, item }));
+    const chartPage = plan.pages.findIndex(page => page.chart);
+    const condition = code => getWeatherDescText(code, t.conditions);
+    const place = options.title || mapped.locationName || location;
+    const chart = <div className="ce-wx-graph">
+        <div className="ce-wx-tools">
+            {["hourly", "daily"].map(id => <button key={id} type="button" aria-pressed={tab === id}
+                onClick={() => setTab(id)}>{t.forecast[id]}</button>)}
+            {hourly && <select aria-label={ja ? "予報日" : "Forecast day"} value={selected}
+                onChange={e => setDate(dailyList[Number(e.target.value)]?.date)}>
+                {dailyList.map((d,i) => <option key={d.date} value={i}>{d.dayLabel}</option>)}
+            </select>}
+            <select value={metric} aria-label={ja ? "気象項目" : "Weather metric"}
+                onChange={e => setMetric(e.target.value)}>
+                {metrics.map(m => <option key={m.id} value={m.id}>{t.metrics[m.labelKey]}</option>)}
+            </select>
+        </div>
+        {dataset?.length ? <WeatherChart key={tab + metric + selected} dataset={dataset}
+            metricInfo={metrics.find(m => m.id === metric)} isHourly={hourly}
+            allDaysDataset={hourly ? series : undefined} schoolStart={options.schoolStart ?? "08:30"}
+            schoolEnd={options.schoolEnd ?? "15:30"} nowTime={current.time} showNow={selected === 0} />
+            : <span>{t.current.noData}</span>}
+    </div>;
+    return <ModulePager items={plan.pages} itemId={p => p.id} source={plan.mode} singlePageItems
+        settings={options} blocked={paused ? ["picker"] : []}>
+        {([page], { goTo }) => <WeatherStructure page={page} plan={plan}
+            hero={<Conditions data={current} copy={t.current} condition={condition(current.weatherCode)} place={plan.pages.length > 1 ? "" : place} />}
+            metrics={<Stats data={current} copy={t.current} />}
+            days={dailyList.slice(page.start, page.start + page.count).map((d, i) => {
+                const index = page.start + i;
+                return <button key={d.date} type="button" className="ce-wx-day"
+                    title={d.date + " · " + condition(d.weatherCode)} aria-pressed={hourly && index === selected}
+                    onClick={() => {
+                        setDate(d.date);
+                        setTab("hourly");
+                        if (!page.chart && chartPage >= 0) goTo(chartPage);
+                    }}>
+                    <span>{index === 0 ? t.forecast.today || d.dayLabel : d.dayLabel}</span>
+                    <SymbolIcon kind={weatherKind(d.weatherCode)} />
+                    <span><b>{round(d.maxTemp)}°</b> {round(d.minTemp)}°</span>
+                </button>;
+            })} chart={chart} />}
+    </ModulePager>;
+}
+
+export default function WeatherModule({ module, layout }) {
+    const lang = useLanguage();
+    const { settings } = useSettings();
+    const { updateModuleSettings } = useDashboard();
+    const ja = settings?.preferences?.language === "ja";
+    const t = lang.modules.weather.current;
+    const locations = useLocation();
+    const options = { ...module.settings };
+    // The compatibility bridge writes the winning mode to the legacy view key.
+    if (options.view) options.mode = options.view;
+    const [open, setOpen] = useState(false);
+    const layers = module.settingsLayers;
+    const reference = layer => layer && Object.hasOwn(layer, "locationId") ? layer.locationId : layer?.location;
+    const instance = reference(layers?.instance);
+    const saved = instance === undefined ? reference(layers ? layers.layout : options) : instance;
+    const id = resolveLocation(saved, settings?.preferences?.locationId, locations.locationOptions);
+    const query = useWeather(id, id != null && !locations.loading);
+    const mapped = query.weather?.current ? mapWeatherResponse(query.weather, lang) : null;
+    if (mapped) {
+        const raw = query.weather.current;
+        const first = query.weather.daily?.[0];
+        // Leave missing measurements distinct from real zeroes.
+        Object.assign(mapped.current, {
+            temperature: raw.temperature, humidity: raw.humidity, windSpeed: raw.windSpeed,
+            highTemp: first?.high, lowTemp: first?.low, precipChance: first?.precipitation,
+        });
+    }
+    const retry = id == null ? locations.reload : query.refresh;
+    if (locations.denied || query.denied) return <QueryStatus denied retry={retry} />;
+    if (locations.loading || query.loading) return <Skeleton height="100%" />;
+    if (locations.error || (!mapped && query.error)) return <ErrorState title={t.error} retryLabel={t.retry} onRetry={retry} />;
+    if (!mapped) return <EmptyState title={id == null ? (ja ? "地点を選択してください" : "Select an available location") : t.noData}
+        action={<button type="button" onClick={retry}>{t.retry}</button>} />;
+    const place = locations.locationOptions.find(o => o.id === id)?.label;
+    const plan = weatherLayout(layout, options, mapped.dailyList.length);
+    if (plan.pages[0].id === "empty") return <EmptyState title={t.noData} action={<button type="button" onClick={retry}>{t.retry}</button>} />;
+    const dynamic = options.background === "conditions";
+    const { weatherCode, isDay } = mapped.current;
+    const background = dynamic ? "linear-gradient(#06152988,#06152999)," + getWeatherGradient(weatherCode, isDay) : undefined;
+    const label = ja ? "背景" : "Background";
+    return <div className="ce-weather" style={{ padding: plan.pad, background }} data-conditions={dynamic || undefined}
+        onKeyDown={e => { if (e.key === "Escape") setOpen(false); }}>
+        <div className="ce-wx-bar">
+            <span>{plan.mode === "forecast" || plan.pages.length > 1 ? options.title || place : ""}</span>
+            <QueryStatus stale={query.stale} offline={query.offline} updatedAt={query.updatedAt} />
+            <button type="button" aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen(!open)}>
+                {open ? <X size={14} /> : <Palette size={14} />}
+            </button>
+        </div>
+        {open && <div className="ce-wx-background">
+            <RadioGroup label={label} orientation="vertical" size="sm" value={options.background ?? "theme"}
+                options={[{ id: "theme", label: ja ? "テーマ" : "Theme" },
+                    { id: "conditions", label: ja ? "天気に合わせる" : "Weather conditions" }]}
+                onValueChange={value => updateModuleSettings(module.id, "background", value)} />
+        </div>}
+        <Forecast key={id} mapped={mapped} plan={plan} location={place} options={options}
+            lang={lang} ja={ja} paused={open} />
+    </div>;
 }

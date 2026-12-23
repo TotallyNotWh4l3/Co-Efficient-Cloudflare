@@ -1,63 +1,38 @@
-// ===================================================
-// ファイル名: ClockModule.jsx
-// 概要: 時計モジュール。デジタル時計と日付を表示する。
-//       24時間/12時間、秒、日付の表示は module.settings に保存される。
-// ===================================================
-
-import React from "react";
-import useClock from "./useClock";
+import { useMemo } from "react";
+import { useSettings } from "../settings/useSettings";
 import { useLanguage } from "../settings/useLanguage";
+import useClock from "./useClock";
+import ClockFace from "./ClockFace";
+import { clockLayout, clockParts } from "./clock.layout.mjs";
 
-import "./clock-module.css";
-
-const pad = (n) => String(n).padStart(2, "0");
-
-// dateNames.dateFormat (en.js / ja.js) is a template using
-// {year} {month} {day} {weekday}, so word order stays with the language file.
-function formatDate(now, dateNames) {
-    const values = {
-        year: now.getFullYear(),
-        month: dateNames.monthsLong[now.getMonth()],
-        weekday: dateNames.weekdaysLong[now.getDay()],
-        day: now.getDate(),
+function formats(locale) {
+    const fmt = options => new Intl.DateTimeFormat(locale, options);
+    return {
+        full: fmt({ dateStyle: "full" }),
+        short: fmt({ weekday: "short", month: "short", day: "numeric" }),
+        weekday: fmt({ weekday: "long" }),
+        brief: fmt({ weekday: "short" }),
+        month: fmt({ month: "long", year: "numeric" }),
+        compact: fmt({ month: "short", year: "numeric" }),
     };
-    return dateNames.dateFormat.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
 }
 
-export default function ClockModule({ module }) {
-    const lang = useLanguage();
-    const t = lang.modules.clock;
-
-    const hour12 = module.settings?.hour12 === true;
-    const showSeconds = module.settings?.showSeconds !== false;
-    const showDate = module.settings?.showDate !== false;
-
-    const now = useClock(showSeconds);
-
-    const rawHours = now.getHours();
-    const hours = hour12 ? rawHours % 12 || 12 : rawHours;
-    const meridiem = hour12 ? (rawHours < 12 ? t.am : t.pm) : null;
-
-    return (
-        <div className="clk-card">
-            <div className="clk-face">
-                <div className={`clk-time${showSeconds ? " clk-time--seconds" : ""}`}>
-                    <span>{hour12 ? hours : pad(hours)}</span>
-                    <span className="clk-sep">:</span>
-                    <span>{pad(now.getMinutes())}</span>
-                    {showSeconds && (
-                        <>
-                            <span className="clk-sep">:</span>
-                            <span>{pad(now.getSeconds())}</span>
-                        </>
-                    )}
-                    {meridiem && <span className="clk-meridiem">{meridiem}</span>}
-                </div>
-
-                {showDate && (
-                    <div className="clk-date">{formatDate(now, lang.dateNames)}</div>
-                )}
-            </div>
-        </div>
-    );
+export default function ClockModule({ module, layout }) {
+    const { settings } = useSettings();
+    const copy = useLanguage().modules.clock;
+    const locale = settings?.preferences?.language === "ja" ? "ja-JP" : "en-US";
+    const format = useMemo(() => formats(locale), [locale]);
+    const face = clockLayout(layout ?? module.rect, module.settings ?? {});
+    const now = useClock(face.seconds || face.secondHand);
+    const parts = clockParts(now, face.hour12);
+    const values = {
+        ...parts, period: parts.pm ? copy.pm : copy.am,
+        date: (face.longDate ? format.full : format.short).format(now),
+        weekday: (face.panelLong ? format.weekday : format.brief).format(now),
+        day: now.getDate(),
+        month: (face.panelLong ? format.month : format.compact).format(now),
+    };
+    const label = [module.settings?.title, parts.time + (face.seconds || face.secondHand ? ":" + parts.seconds : ""),
+        face.hour12 && values.period, (face.date || face.split) && format.full.format(now)].filter(Boolean).join(" ");
+    return <ClockFace layout={face} values={values} label={label} />;
 }
