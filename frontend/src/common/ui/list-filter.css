@@ -1,6 +1,10 @@
-.list-filter { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; gap: var(--space-sm); align-items: center; margin-block: var(--space-sm); }
+.list-filter { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-sm); align-items: center; margin-block: var(--space-sm); }
 .list-filter__count { font-size: var(--text-sm); white-space: nowrap; }
-@media (max-width: 650px) { .list-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.list-filter[data-has-filter] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto; }
+@media (max-width: 650px) {
+    .list-filter[data-has-filter] { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .list-filter[data-has-filter] > .ui-input { grid-column: 1 / -1; }
+}
 
 /* Filter controls share a single baseline and control height. */
 .list-filter > .ui-select {

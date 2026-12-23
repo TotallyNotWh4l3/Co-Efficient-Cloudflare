@@ -1,37 +1,18 @@
-// ===================================================
-// ファイル名: ModuleRenderer.jsx
-// 作成日: 2026/08/27
-// 作成者: ゴンザガ　ウェイン
-// 概要: モジュールレンダラーコンポーネント
-// ===================================================
-
-import WeatherModule from "../../modules/weather/WeatherModule";
-import AnnouncementCard from "../../modules/announcements/AnnouncementModule";
-import ScheduleModule from "../../modules/schedule/ScheduleModule";
-import TodayScheduleModule from "../../modules/schedule/TodayScheduleModule";
-import ClockModule from "../../modules/clock/ClockModule";
-import TransitModule from "../../modules/transit/TransitModule";
+import { Suspense } from "react";
+import { getModuleDefinition } from "../../shared/modules/moduleRegistry";
+import ModuleBoundary, { UnsupportedModule } from "./ModuleBoundary";
+import { Skeleton } from "../ui/StateMessage";
 import "./module-renderer.css";
-const MODULE_COMPONENTS = {
-    weather: WeatherModule,
-    announcement: AnnouncementCard,
-    schedule: ScheduleModule,
-    todaySchedule: TodayScheduleModule,
-    clock: ClockModule,
-    transit: TransitModule,
-    placeholder: () => <div className="module-renderer__placeholder" />,
-};
 
 export default function ModuleRenderer({ module, onSelect }) {
-    const Component = MODULE_COMPONENTS[module.type];
-
-    if (!Component) {
-        return null;
-    }
-
+    const Renderer = getModuleDefinition(module.type)?.Renderer;
     return (
-        <div className="module-renderer" onClick={() => onSelect(module.id)}>
-            <Component module={module} />
+        <div className="module-renderer" onClick={() => onSelect?.(module.id)}>
+            <ModuleBoundary key={JSON.stringify([module.id, module.type])} module={module}>
+                <Suspense fallback={<Skeleton height="100%" />}>
+                    {Renderer ? <Renderer module={module} /> : <UnsupportedModule module={module} />}
+                </Suspense>
+            </ModuleBoundary>
         </div>
     );
 }

@@ -12,6 +12,7 @@ import RadioGroup from "../../../common/ui/RadioGroup";
 import TextInput from "../../../common/ui/TextInput";
 import Slider from "../../../common/ui/Slider";
 import Button from "../../../common/ui/Button";
+import { ErrorState, LoadingState } from "../../../common/ui/StateMessage";
 
 function LayoutPreview({ data, gap = data?.gap ?? 16, padding = data?.padding ?? 16, className = "", label }) {
     if (!data?.canvas) return null;
@@ -62,8 +63,8 @@ export default function DashboardSettings({ onEditLayout, selectedLayoutId }) {
         <div className="dashboard-settings phase7-layout-settings">
             <Settings.Title Icon={LayoutGrid}>{t.title}</Settings.Title>
             <Settings.Divider mod="thick" />
-            {error && <p className="phase7-layout-error" role="alert">{editor[error] ?? editor.operationFailed}</p>}
-            {!library && !error && <p>{t.loading}</p>}
+            {error && <ErrorState title={editor[error] ?? editor.operationFailed} />}
+            {!library && !error && <LoadingState label={t.loading} />}
             {library && <>
                 <Settings.Section className="phase7-layout-section">
                     {[["preset", t.presets, Layers], ["network", t.networkLayouts, Network], ["private", t.privateLayouts, Lock]].map(([key, label, Icon]) => {

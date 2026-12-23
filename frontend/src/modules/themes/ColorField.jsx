@@ -5,7 +5,8 @@ import TextInput from "../../common/ui/TextInput";
 //       ThemeDialog (Advanced) と NormalCustomizer で共用
 // ===================================================
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import ColorPicker from "../../common/ui/ColorPicker";
 
 import { useLanguage } from "../settings/useLanguage";
 import {
@@ -22,23 +23,14 @@ import {
 export default function ColorField({ label, value, onChange, disabled, extra = null }) {
     const dialogCopy = useLanguage().settings.interface.appearance.dialog;
     const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
-    const colorInputRef = useRef(null);
     const [format, setFormat] = useState("hex"); // "hex" | "rgb"
     const switchLabel = fill(dialogCopy.switchTo, { format: format === "hex" ? "RGB" : "HEX" });
 
     const parsed = parseColor(value);
     const alpha = getAlpha(value);
 
-    // <input type="color"> only accepts #rrggbb, so feed it the opaque part
-    // of whatever the value currently is. Alpha is kept separately and
-    // re-applied on every change, so picking a color no longer drops the
-    // opacity of rgba() fields like accentMuted.
+    // Keep the existing opacity independent of the palette's RGB selection.
     const pickerValue = parsed ? rgbToHex(parsed) : "#000000";
-
-    const openPicker = () => {
-        if (disabled) return;
-        colorInputRef.current?.click();
-    };
 
     const toggleFormat = () => {
         if (disabled) return;
@@ -93,32 +85,13 @@ export default function ColorField({ label, value, onChange, disabled, extra = n
                 />
             </span>
 
-            <input
-                ref={colorInputRef}
-                type="color"
-                className="theme-dialog__color-picker-input"
+            <ColorPicker
                 value={pickerValue}
-                onChange={(e) => handlePicked(e.target.value)}
+                onValueChange={handlePicked}
+                label={fill(dialogCopy.pickColorFor, { label })}
                 disabled={disabled}
-                tabIndex={-1}
-                aria-hidden="true"
-            />
-
-            <button
-                type="button"
                 className="theme-dialog__picker-btn"
-                onClick={openPicker}
-                disabled={disabled}
-                aria-label={fill(dialogCopy.pickColorFor, { label })}
-                title={dialogCopy.pickColor}
-            >
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                    <path
-                        fill="currentColor"
-                        d="M19.23 3.55a2.5 2.5 0 0 1 0 3.54l-1.94 1.94 1.06 1.06a1 1 0 0 1-1.41 1.41l-.3-.3-8.4 8.4a1 1 0 0 1-.53.28l-4.24.85a.75.75 0 0 1-.88-.88l.85-4.24a1 1 0 0 1 .28-.53l8.4-8.4-.3-.3a1 1 0 1 1 1.41-1.41l1.06 1.06 1.94-1.94a2.5 2.5 0 0 1 3.54 0Z"
-                    />
-                </svg>
-            </button>
+            />
 
             <div className="theme-dialog__color-inputs">
                 <div className="theme-dialog__color-label-row">
@@ -134,6 +107,7 @@ export default function ColorField({ label, value, onChange, disabled, extra = n
                     )}
                     <TextInput
                         type="text"
+                        aria-label={`${label} (${format.toUpperCase()})`}
                         className="theme-dialog__color-text"
                         value={displayValue}
                         onChange={(e) => handleTextChange(e.target.value)}

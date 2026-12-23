@@ -1,3 +1,4 @@
+import { settingsModules } from "../../../shared/modules/moduleRegistry";
 import NumberInput from "../../../common/ui/NumberInput";
 import Button from "../../../common/ui/Button";
 // ===================================================
@@ -82,20 +83,10 @@ export default function ModuleSettings() {
     const maxH = dashboard.layout?.rows ?? 4;
     const addSpan = { w: Math.min(pendingSpan.w, maxW), h: Math.min(pendingSpan.h, maxH) };
 
-    // Mirrors ModuleManager.jsx's list — kept here too since this page owns
-    // the "add module" UI now. If you add a new module type, add it in both
-    // places (and in ModuleRenderer.jsx's MODULE_COMPONENTS map, plus a
-    // settings.modules.<type>.title key in en.js/ja.js), or it won't render
-    // or won't have a translated name.
-    const AVAILABLE_MODULES = [
-        { type: "placeholder", name: copy.placeholder?.title },
-        { type: "weather", name: copy.weather?.title },
-        { type: "schedule", name: copy.schedule?.title },
-        { type: "todaySchedule", name: copy.todaySchedule?.title },
-        { type: "clock", name: copy.clock?.title },
-        { type: "transit", name: copy.transit?.title },
-        { type: "announcement", name: copy.announcements?.title },
-    ];
+    const AVAILABLE_MODULES = settingsModules.map(({ type, settingsKey, name }) => ({
+        type,
+        name: copy[settingsKey]?.title || name,
+    }));
 
     const labelFor = (module) =>
         module.settings?.title ||

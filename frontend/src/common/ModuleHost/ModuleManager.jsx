@@ -8,32 +8,9 @@
 import { useDashboard } from "../../modules/dashboard/useDashboard";
 import { useSettings } from "../../modules/settings/useSettings";
 
-const AVAILABLE_MODULES = [
-    {
-        type: "weather",
-        name: "Weather",
-    },
-    {
-        type: "schedule",
-        name: "Schedule",
-    },
-    {
-        type: "todaySchedule",
-        name: "Today & Tomorrow",
-    },
-    {
-        type: "clock",
-        name: "Clock",
-    },
-    {
-        type: "transit",
-        name: "Trains & Buses",
-    },
-    {
-        type: "announcement",
-        name: "Announcements",
-    },
-];
+import { settingsModules } from "../../shared/modules/moduleRegistry";
+
+const AVAILABLE_MODULES = settingsModules.filter((entry) => entry.manager);
 
 export default function ModuleManager() {
     const { dashboard, addModule, removeModule } = useDashboard();

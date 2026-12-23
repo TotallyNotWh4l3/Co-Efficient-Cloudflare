@@ -1,46 +1,16 @@
-// ===================================================
-// ファイル名: moduleSizes.js
-// 概要: モジュールごと・表示モードごとの最小セルサイズ定義
-// ===================================================
+import { moduleDefinitions, getModuleDefinition } from "../../shared/modules/moduleRegistry";
 
-// Minimum comfortable cell-span ({ w, h }, in grid cells) for each module
-// type's view mode. This is a floor for auto-growing on a view change —
-// never a target. A module the user has already sized at or above the
-// floor is left exactly as it is; only a module that would otherwise be
-// too small for the newly chosen view is grown to fit it.
-//
-// Tune the numbers here — nothing else needs to change. Unknown types or
-// views fall back to 1x1 (no growth).
-//
-// View keys:
-//   weather      -> settings.view: "combined" | "current" | "forecast"
-//   announcement -> settings.view: "compact"  | "extended"
-//   schedule     -> calendar layout: "month"  | "week"
-//   transit      -> settings.view: "board" | "line"
-export const MODULE_MIN_SIZES = {
-    weather: {
-        combined: { w: 2, h: 2 },
-        current: { w: 1, h: 1 },
-        forecast: { w: 2, h: 2 },
-    },
-    announcement: {
-        compact: { w: 1, h: 1 },
-        extended: { w: 1, h: 2 },
-    },
-    schedule: {
-        month: { w: 2, h: 2 },
-        week: { w: 1, h: 2 },
-    },
-    transit: {
-        board: { w: 1, h: 2 },
-        line: { w: 2, h: 2 },
-    },
-};
+// Compatibility API for the cell-based editor. Pixel rectangles remain independent.
+export const MODULE_MIN_SIZES = Object.freeze(Object.fromEntries(
+    moduleDefinitions.filter(({ minimums }) => Object.keys(minimums).length)
+        .map(({ type, minimums }) => [type, minimums]),
+));
 
-const FALLBACK_MIN = { w: 1, h: 1 };
+const FALLBACK_MIN = Object.freeze({ w: 1, h: 1 });
 
 export function getMinSize(type, view) {
-    return MODULE_MIN_SIZES[type]?.[view] ?? FALLBACK_MIN;
+    const modes = getModuleDefinition(type)?.minimums;
+    return modes && Object.hasOwn(modes, view) ? modes[view] : FALLBACK_MIN;
 }
 
 /**

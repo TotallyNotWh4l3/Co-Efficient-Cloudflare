@@ -1,17 +1,6 @@
 import { useLanguage } from "../../settings/useLanguage";
-import { Clock, CloudSun, CalendarDays, CalendarRange, Train, Megaphone, Square } from 'lucide-react';
-
-export const MODULE_LIBRARY = [
-    { type: 'clock', name: 'Clock', Icon: Clock, width: 288, height: 144 },
-    { type: 'weather', name: 'Weather', Icon: CloudSun, width: 480, height: 288 },
-    { type: 'schedule', name: 'Schedule', Icon: CalendarDays, width: 480, height: 384 },
-    { type: 'todaySchedule', name: 'Today & Tomorrow', Icon: CalendarRange, width: 480, height: 288 },
-    { type: 'transit', name: 'Trains & Buses', Icon: Train, width: 384, height: 240 },
-    { type: 'announcement', name: 'Announcements', Icon: Megaphone, width: 480, height: 240 },
-    { type: 'placeholder', name: 'Placeholder', Icon: Square, width: 192, height: 192 },
-];
-export const moduleInfo = type => MODULE_LIBRARY.find(item => item.type === type) ?? { name: type, Icon: Square };
-export const moduleLabel = (module, t) => module.settings?.title || t?.moduleNames?.[module.type] || moduleInfo(module.type).name;
+import { moduleInfo, moduleLabel } from "../../../shared/modules/moduleRegistry";
+export { editorModules as MODULE_LIBRARY, moduleInfo, moduleLabel } from "../../../shared/modules/moduleRegistry";
 
 export function StaticModule({ module, selected, handles, onSelect, onStart, onMove, onFinish, scale }) {
     const t = useLanguage().layoutEditor;

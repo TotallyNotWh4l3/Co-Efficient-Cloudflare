@@ -42,6 +42,23 @@ Keep tokens for background, surface, elevated surface, border, foreground levels
 
 Separate interface, numeric readout and monospace fonts. Support tabular digits, English and Japanese fallback glyphs, long translations, keyboard focus, high contrast and reduced motion. Review Aluminium, dark, custom light/dark and dynamic Weather backgrounds. Preserve theme IDs and compatibility aliases.
 
+## Implemented Phase 1 refinements
+
+- The theme color field uses the shared compact palette backed by
+  `react-color-palette` 7.3.1 ([upstream](https://github.com/Wondermarin/react-color-palette),
+  MIT). Keep the existing localized HEX/RGB inputs and independent alpha
+  slider; the palette emits opaque RGB values and does not save theme data.
+- ListFilter retains search, filtering, count and ordering logic. The
+  direction icon toggles ascending and descending order.
+- StateMessage exports EmptyState, ErrorState, LoadingState, Badge and
+  Skeleton. Consumers supply localized text; layout settings uses the shared
+  loading and error states. The host can adopt the remaining primitives in Phase 2.
+- Shared menus, tooltips and palette popovers use ControlPopup to remain within
+  the active dialog focus boundary when nested.
+
+DesignPicker, SettingsField inheritance behavior, layout target previews and
+module-specific appearance are still scheduled for their consuming phases.
+
 ## Delivery order
 
 Start with token aliases, typography and icons. Then cover buttons and fields, choice controls, precise inputs, overlays, specialist pickers and feedback. Complete feature-dependent settings controls, Mini primitives and host integration as their consuming phases land. Migrate existing consumers incrementally.

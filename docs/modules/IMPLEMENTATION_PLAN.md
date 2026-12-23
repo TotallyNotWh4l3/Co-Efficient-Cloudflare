@@ -15,6 +15,14 @@
 
 Depends on the approved [UI inventory](SHARED_UI.md).
 
+**Phase 1 progress** (December 23, 2026). The foundation patch is on develop at
+`f478b50` and the owner reported testing it. Follow-up patch adds the theme palette,
+compact sort toggle, nested menu/tooltip positioning, and shared feedback
+primitives. Its runtime verification is pending. Install frontend dependencies
+with `npm --prefix frontend install` before testing and commit the resulting
+lockfile with the patch. Explicitly review the new palette and existing control
+consumers before marking the phase accepted.
+
 - [ ] Inventory existing variable names and consumers. Add compatible surface, on-accent, semantic icon, spacing, radius, motion and typography aliases.
 - [ ] Extend Button and FormField. Add IconButton and normalize value callbacks with backward-compatible adapters. Verify existing settings pages before migrating more callers.
 - [ ] Refine choice controls, Slider, Select, RadioGroup, NumberInput, MultiSelect, overlays and feedback. Wire specialist libraries as needed.
