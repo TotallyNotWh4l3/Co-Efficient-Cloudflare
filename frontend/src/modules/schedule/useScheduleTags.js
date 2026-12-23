@@ -1,57 +1,20 @@
+import { useCallback } from "react";
+import { useModuleQuery, useInvalidate } from "../../shared/query/useModuleQuery";
+import service from "./scheduleService";
 
-// ===================================================
-// ファイル名: useScheduleTags.js
-// 概要: スケジュールタグを管理するカスタムフック
-//       旧: 45秒ごとのポーリングだったものを廃止し、バックエンドが
-//       配信する schedule:tag-updated/tag-removed を購読する方式に変更。
-// ===================================================
-
-import { useCallback, useEffect, useState, useRef } from "react";
-import { useLanguage } from "../settings/useLanguage";
-import scheduleService from "./scheduleService";
-import { useSync } from "../../shared/sse/RealtimeContext";
-
-export default function useScheduleTags({ live = true } = {}) {
-    const lang = useLanguage();
-    const langRef = useRef(lang);
-    langRef.current = lang; // read inside callbacks without re-creating them
-
-    const [tags, setTags] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    const load = useCallback(async ({ silent = false } = {}) => {
-        if (!silent) setIsLoading(true);
-        setError(null);
-        try {
-            const data = await scheduleService.getTags();
-            setTags(Array.isArray(data) ? data : []);
-        } catch (e) {
-            setError(e.message || langRef.current.errors.loadTags);
-        } finally {
-            if (!silent) setIsLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        load();
-    }, [load]);
-
+const empty = [];
+export default function useScheduleTags() {
+    const query = useModuleQuery("scheduleTags", [], signal => service.getTags(signal));
+    const invalidate = useInvalidate();
     const upsertTag = useCallback(async (id, color) => {
-        const tag = await scheduleService.upsertTag(id, color);
-        setTags((prev) => {
-            const exists = prev.some((t) => t.id === tag.id);
-            return exists ? prev.map((t) => (t.id === tag.id ? tag : t)) : [...prev, tag];
-        });
+        const tag = await service.upsertTag(id, color);
+        await invalidate("scheduleTags", "schedule");
         return tag;
-    }, []);
-
-    const removeTag = useCallback(async (id) => {
-        await scheduleService.removeTag(id);
-        setTags((prev) => prev.filter((t) => t.id !== id));
-    }, []);
-
-    useSync("scheduleTags", () => load({ silent: true }), live);
-
-    return { tags, isLoading, error, reload: load, upsertTag, removeTag };
+    }, [invalidate]);
+    const removeTag = useCallback(async id => {
+        await service.removeTag(id);
+        await invalidate("scheduleTags", "schedule");
+    }, [invalidate]);
+    return { ...query, tags: Array.isArray(query.data) ? query.data : empty,
+        isLoading: query.loading, error: query.data ? null : query.error?.message, upsertTag, removeTag };
 }

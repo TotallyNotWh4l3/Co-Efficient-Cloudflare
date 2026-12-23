@@ -5,14 +5,15 @@
 //       書式の誤りはサーバーが場所つきで返すので、そのまま表示する。
 // ===================================================
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { TrainFront, Trash2 } from "lucide-react";
 
 import "./transit-settings.css";
 
-import { deleteStop, getStops, uploadStops } from "./transitService";
+import { deleteStop, uploadStops } from "./transitService";
 import { useLanguage } from "../settings/useLanguage";
-import { useSync } from "../../shared/sse/RealtimeContext";
+import useTransit from "./useTransit";
+import { useInvalidate } from "../../shared/query/useModuleQuery";
 
 import Settings from "../settings/components/SettingsComponents";
 import Button from "../../common/ui/Button";
@@ -27,10 +28,9 @@ export default function TransitSettings() {
     const up = copy.upload ?? {};
     const list = copy.stops ?? {};
 
-    const [stops, setStops] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [listError, setListError] = useState(null);
-    const [reloadKey, setReloadKey] = useState(0);
+    const { stops, isLoading, error } = useTransit(null);
+    const listError = error ? list.loadError : null;
+    const invalidate = useInvalidate();
 
     const [picked, setPicked] = useState(null); // { name, data, ids }
     const [pickError, setPickError] = useState(null);
@@ -38,26 +38,6 @@ export default function TransitSettings() {
     const [uploadError, setUploadError] = useState(null);
     const [problems, setProblems] = useState([]);
     const [done, setDone] = useState("");
-
-    const reload = useCallback(() => setReloadKey((k) => k + 1), []);
-    useSync("transit", reload);
-
-    useEffect(() => {
-        let cancelled = false;
-
-        getStops()
-            .then((data) => {
-                if (cancelled) return;
-                setStops(data);
-                setListError(null);
-            })
-            .catch(() => !cancelled && setListError(list.loadError))
-            .finally(() => !cancelled && setIsLoading(false));
-
-        return () => {
-            cancelled = true;
-        };
-    }, [reloadKey, list.loadError]);
 
     const handleFile = async (event) => {
         const file = event.target.files?.[0];
@@ -103,7 +83,7 @@ export default function TransitSettings() {
             const { saved } = await uploadStops(picked.data);
             setDone((up.success ?? "").replace("{ids}", saved.join(", ")));
             setPicked(null);
-            reload();
+            await invalidate("transit");
         } catch (err) {
             const body = err.response?.data;
             setUploadError(body?.message || up.genericError);
@@ -118,7 +98,7 @@ export default function TransitSettings() {
 
         try {
             await deleteStop(stop.id);
-            reload();
+            await invalidate("transit");
         } catch (err) {
             alert(err.response?.status === 404 ? list.notInNetwork : list.genericError);
         }

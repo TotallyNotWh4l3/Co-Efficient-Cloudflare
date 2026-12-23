@@ -30,7 +30,7 @@ apiClient.interceptors.request.use(
 
         const networkId = localStorage.getItem(NETWORK_KEY);
 
-        if (networkId) {
+        if (networkId && !config.headers.has("X-Network-Id")) {
             config.headers["X-Network-Id"] = networkId;
         }
 

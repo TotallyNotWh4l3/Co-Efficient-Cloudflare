@@ -11,7 +11,7 @@ import apiClient from "../../shared/api/apiClient";
 const BASE = "/locations";
 
 const locationService = {
-    getAll: () => apiClient.get(BASE).then((r) => r.data),
+    getAll: (signal) => apiClient.get(BASE, { signal }).then((r) => r.data),
     create: (payload) => apiClient.post(BASE, payload).then((r) => r.data),
     update: (id, payload) => apiClient.patch(`${BASE}/${id}`, payload).then((r) => r.data),
     remove: (id) => apiClient.delete(`${BASE}/${id}`).then((r) => r.data),

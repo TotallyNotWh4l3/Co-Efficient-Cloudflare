@@ -8,13 +8,13 @@
 import apiClient from "../../shared/api/apiClient";
 
 /** 登録されている駅/バス停の一覧 (時刻データなし) */
-export function getStops() {
-    return apiClient.get("/transit/stops").then(({ data }) => data);
+export function getStops(signal) {
+    return apiClient.get("/transit/stops", { signal }).then(({ data }) => data);
 }
 
 /** 1つの駅/バス停の全時刻表 */
-export function getStop(id) {
-    return apiClient.get(`/transit/stops/${encodeURIComponent(id)}`).then(({ data }) => data);
+export function getStop(id, signal) {
+    return apiClient.get(`/transit/stops/${encodeURIComponent(id)}`, { signal }).then(({ data }) => data);
 }
 
 /** Manager and above: adds or replaces the stops of one timetable file ({ version: 2, stops: [...] }). Resolves to { saved: [ids] }. */

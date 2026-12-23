@@ -1,3 +1,4 @@
+import QueryStatus from "../../shared/query/QueryStatus";
 // ===================================================
 // ファイル名: AnnouncementModule.jsx
 // 作成日: 2026/08/27
@@ -38,6 +39,7 @@ export default function AnnouncementModule({ module }) {
 
     const {
         announcements,
+        stale, offline, updatedAt, denied, reload,
         isLoading,
         error,
         createAnnouncement,
@@ -170,6 +172,8 @@ export default function AnnouncementModule({ module }) {
         return matchesTab && (title.includes(q) || content.includes(q));
     });
 
+    if (denied) return <QueryStatus denied retry={reload} />;
+
     return (
         <div className="ann-card">
             <div className="ann-glow ann-glow-top" />
@@ -184,6 +188,7 @@ export default function AnnouncementModule({ module }) {
                     onOpenArchive={() => setShowArchiveModal(true)}
                 />
             </CollapsibleHeader>
+            <QueryStatus stale={stale} offline={offline} updatedAt={updatedAt} />
 
             <div className="ann-body">
                 <AnnouncementFilters

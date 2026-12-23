@@ -5,6 +5,9 @@
 // 概要: アプリケーションコンポーネント
 // ===================================================
 
+import { useEffect, useState } from "react";
+import ModuleQueries from "./shared/query/ModuleQueries";
+import { accessIdentity } from "./shared/query/policy.mjs";
 import Dashboard from "./modules/dashboard/Dashboard";
 import DialogManager from "./common/Dialog/DialogManager";
 import Login from "./modules/auth/Login";
@@ -63,20 +66,22 @@ function DashboardStateProvider({ user, children }) {
 }
 
 // Everything that holds per-network data (settings, dashboard layout, polling state, dialogs)
-// lives in here. App gives it key={networkId}, so switching network remounts it and
+// lives in here. App keys it by access generation, so switching network remounts it and
 // every hook loads again for the new network.
 function Session({ authState }) {
     const settingsState = useSettingsState(authState.user);
     const dialogState = useDialogState();
-    console.log("[App] settingsState:", settingsState);
+
 
     return (
         <SettingsProvider value={settingsState}>
             <DialogProvider value={dialogState}>
                 <RealtimeProvider>
-                    <DashboardStateProvider user={authState.user}>
-                        <AppContent />
-                    </DashboardStateProvider>
+                    <ModuleQueries user={authState.user}>
+                        <DashboardStateProvider user={authState.user}>
+                            <AppContent />
+                        </DashboardStateProvider>
+                    </ModuleQueries>
                 </RealtimeProvider>
             </DialogProvider>
         </SettingsProvider>
@@ -85,10 +90,26 @@ function Session({ authState }) {
 
 export default function App() {
     const authState = useAuthState();
+    const identity = accessIdentity(authState.user);
+    // Keep the credential out of React keys and query metadata.
+    const [session, setSession] = useState({ identity, token: authState.token, generation: 0 });
+    if (session.identity !== identity || session.token !== authState.token) {
+        setSession({ identity, token: authState.token, generation: session.generation + 1 });
+    }
+    useEffect(() => {
+        function checkSession(event) {
+            if (event.storageArea === localStorage &&
+                [null, "co-efficient-token", "co-efficient-network"].includes(event.key)) {
+                window.location.reload();
+            }
+        }
+        window.addEventListener("storage", checkSession);
+        return () => window.removeEventListener("storage", checkSession);
+    }, []);
 
     return (
         <AuthProvider value={authState}>
-            <Session key={authState.user?.networkId ?? "none"} authState={authState} />
+            <Session key={session.generation} authState={authState} />
         </AuthProvider>
     );
 }

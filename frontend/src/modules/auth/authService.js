@@ -36,3 +36,11 @@ export async function refreshGuest() {
 
     return data;
 }
+
+// Probe a candidate network without changing the active session's request headers.
+export async function getNetworkUser(networkId, signal) {
+    const { data } = await API.get("/auth/me", {
+        headers: { "X-Network-Id": String(networkId) }, signal,
+    });
+    return data;
+}

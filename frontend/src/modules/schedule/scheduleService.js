@@ -11,15 +11,16 @@ import apiClient from "../../shared/api/apiClient";
 const BASE = "/schedule";
 
 const scheduleService = {
-    getAll: () => apiClient.get(BASE).then((r) => r.data),
-    getToday: () => apiClient.get(`${BASE}/today`).then((r) => r.data),
-    getUpcoming: (limit) =>
-        apiClient.get(`${BASE}/upcoming${limit ? `?limit=${limit}` : ""}`).then((r) => r.data),
+    getAll: (signal) => apiClient.get(BASE, { signal }).then((r) => r.data),
+    getToday: (signal) => apiClient.get(`${BASE}/today`, { signal }).then((r) => r.data),
+    getUpcoming: (limit, signal) =>
+        apiClient.get(`${BASE}/upcoming${limit ? `?limit=${limit}` : ""}`, { signal }).then((r) => r.data),
     /** startIso/endIso: 'YYYY-MM-DD' — used by Relative view's rolling window. */
-    getRange: (startIso, endIso) =>
+    getRange: (startIso, endIso, signal) =>
         apiClient
             .get(
                 `${BASE}/range?start=${encodeURIComponent(startIso)}&end=${encodeURIComponent(endIso)}`,
+                { signal },
             )
             .then((r) => r.data),
     getSince: (sinceIso) =>
@@ -30,7 +31,7 @@ const scheduleService = {
     remove: (id) => apiClient.delete(`${BASE}/${id}`).then((r) => r.data),
 
     // ---- Tags ----
-    getTags: () => apiClient.get(`${BASE}/tags`).then((r) => r.data),
+    getTags: (signal) => apiClient.get(`${BASE}/tags`, { signal }).then((r) => r.data),
     upsertTag: (id, color) => apiClient.post(`${BASE}/tags`, { id, color }).then((r) => r.data),
     removeTag: (id) =>
         apiClient.delete(`${BASE}/tags/${encodeURIComponent(id)}`).then((r) => r.data),

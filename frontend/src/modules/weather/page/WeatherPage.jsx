@@ -120,7 +120,7 @@ const heatCell = (v) => (Number.isFinite(v) ? glow(heatHue(v), 0.7) : undefined)
 export default function WeatherPage() {
     const lang = useLanguage();
     const T = lang.weatherPage;
-    const { locationOptions } = useLocation();
+    const { locationOptions, loading: locating, error: locationError, reload: reloadLocations } = useLocation();
     const { settings, updatePreference } = useSettings();
     const { user } = useAuth();
 
@@ -180,14 +180,18 @@ export default function WeatherPage() {
     );
     const U = makeUnits(unitPrefs);
 
-    // Resolve a starting location once the list is known. Until then the
-    // backend falls back to the user's default location on its own.
+    const available = id => locationOptions.some(option => option.id === id);
+    const preferred = settings?.preferences?.locationId;
+    const currentId = available(locationId) ? locationId : available(preferred) ? preferred : locationOptions[0]?.id;
     useEffect(() => {
-        if (locationId || locationOptions.length === 0) return;
-        setLocationId(settings?.preferences?.locationId ?? locationOptions[0].id);
-    }, [locationId, locationOptions, settings?.preferences?.locationId]);
-
-    const { weather, loading, error, refresh } = useWeather(locationId ?? undefined);
+        if (!locating && currentId != null && currentId !== locationId) setLocationId(currentId);
+    }, [locating, currentId, locationId]);
+    const ready = !locating && currentId != null;
+    const query = useWeather(currentId, ready);
+    const weather = query.weather;
+    const loading = locating || query.loading;
+    const error = locationError || (!weather && query.error);
+    const refresh = ready ? query.refresh : reloadLocations;
 
     const renderHeader = (alertCount = 0, withEdit = false) => (
         // While editing, the header stays open: it holds Done / Add / Reset.

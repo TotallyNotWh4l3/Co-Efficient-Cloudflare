@@ -1,3 +1,4 @@
+import QueryStatus from "../../shared/query/QueryStatus";
 import ModulePager from "../../common/ModuleHost/ModulePager";
 import Button from "../../common/ui/Button";
 // ===================================================
@@ -102,7 +103,7 @@ export default function TransitModule({ module }) {
         ? Math.min(Math.max(requestedCount, 1), 12)
         : DEFAULT_COUNT;
 
-    const { stops, stop, isLoading, error, stopMissing, reload } = useTransit(stopId);
+    const { stale, offline, updatedAt, denied, stops, stop, isLoading, error, stopMissing, reload } = useTransit(stopId);
 
     const lineSettings = {
         orientation: module.settings?.orientation === "vertical" ? "vertical" : "horizontal",
@@ -209,6 +210,8 @@ export default function TransitModule({ module }) {
         );
     }
 
+    if (denied) return <QueryStatus denied retry={reload} />;
+
     return (
         <div className={`sch-card${view === "board" ? " trn-card--board" : ""}`}>
             <div className="sch-glow sch-glow-top" />
@@ -226,6 +229,7 @@ export default function TransitModule({ module }) {
                     </div>
                 </div>
             </CollapsibleHeader>
+            <QueryStatus stale={stale} offline={offline} updatedAt={updatedAt} />
 
             <div className="sch-body">{body}</div>
         </div>

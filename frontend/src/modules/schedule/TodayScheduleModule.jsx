@@ -1,3 +1,4 @@
+import QueryStatus from "../../shared/query/QueryStatus";
 import Button from "../../common/ui/Button";
 // ===================================================
 // ファイル名: TodayScheduleModule.jsx
@@ -179,7 +180,7 @@ export default function TodayScheduleModule({ module }) {
     // Fetch by explicit local dates via /range rather than /today: the backend's
     // /today derives its date from UTC, which is "yesterday" in JST before 09:00.
     const range = useMemo(() => ({ start: todayStr, end: tomorrowStr }), [todayStr, tomorrowStr]);
-    const { events, isLoading, error, reload, updateEvent, deleteEvent } = useSchedule({
+    const { stale, offline, updatedAt, denied, events, isLoading, error, reload, updateEvent, deleteEvent } = useSchedule({
         scope: "range",
         range,
         live: true,
@@ -252,6 +253,8 @@ export default function TodayScheduleModule({ module }) {
         closeForm();
     };
 
+    if (denied) return <QueryStatus denied retry={reload} />;
+
     return (
         <div className="sch-card">
             <div className="sch-glow sch-glow-top" />
@@ -268,6 +271,7 @@ export default function TodayScheduleModule({ module }) {
                     </div>
                 </div>
             </CollapsibleHeader>
+            <QueryStatus stale={stale} offline={offline} updatedAt={updatedAt} />
 
             <div className="sch-body">
                 {isLoading ? (

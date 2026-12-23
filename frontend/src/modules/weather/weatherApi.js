@@ -11,8 +11,8 @@ import apiClient from "../../shared/api/apiClient";
  * Fetches weather for the user's saved location preference by default.
  * Pass a locationId to fetch weather for a specific location instead.
  */
-export function getWeather(locationId) {
+export function getWeather(locationId, signal) {
     return apiClient
-        .get("/weather", { params: locationId ? { locationId } : undefined })
+        .get("/weather", { signal, params: locationId != null && locationId !== "" ? { locationId } : undefined })
         .then(({ data }) => data);
 }

@@ -1,3 +1,4 @@
+import QueryStatus from "../../shared/query/QueryStatus";
 // ===================================================
 // ファイル名: WeatherModule.jsx
 // 作成日: 2026/08/27
@@ -39,7 +40,7 @@ const DEFAULT_SCHOOL_END = "15:30";
 export default function WeatherModule({ module }) {
     const lang = useLanguage();
     const t = lang.modules.weather.current;
-    const { locationOptions } = useLocation();
+    const { locationOptions, loading: locating, denied: locationsDenied, error: locationError, reload: reloadLocations } = useLocation();
     const { settings } = useSettings();
     const header = useHeaderCollapse(module);
 
@@ -59,8 +60,11 @@ export default function WeatherModule({ module }) {
     const selectedLocationId = available(savedLocation) ? savedLocation : available(preferredLocation) ? preferredLocation : locationOptions[0]?.id;
 
     // ---- Data ----
-    const { weather, loading, error, refresh } = useWeather(selectedLocationId);
-    const isLoading = !selectedLocationId || (loading && !weather);
+    const ready = !locating && selectedLocationId != null;
+    const { stale, offline, updatedAt, denied, weather, loading, error: weatherError, refresh: reloadWeather } = useWeather(selectedLocationId, ready);
+    const refresh = ready ? reloadWeather : reloadLocations;
+    const error = locationError || (!weather && weatherError);
+    const isLoading = locating || (loading && !weather);
     const mapped = weather?.current ? mapWeatherResponse(weather, lang) : null;
 
     const { current = {}, dailyList = [], hourlyByDay = {} } = mapped ?? {};
@@ -104,6 +108,8 @@ export default function WeatherModule({ module }) {
     // surface color set in weather-module.css.
     const cardStyle = mapped ? { background: getWeatherGradient(weatherCode, isDay) } : undefined;
 
+    if (denied || locationsDenied) return <QueryStatus denied retry={refresh} />;
+
     return (
         <div className="wth-card" data-weather-surface={mapped ? "gradient" : undefined} style={cardStyle}>
             <CollapsibleHeader collapsed={header.collapsed} onToggle={header.toggle}>
@@ -112,6 +118,7 @@ export default function WeatherModule({ module }) {
                     selectedLocationId={selectedLocationId}
                 />
             </CollapsibleHeader>
+            <QueryStatus stale={stale} offline={offline} updatedAt={updatedAt} />
 
             <div className="wth-body">
                 {isLoading ? (

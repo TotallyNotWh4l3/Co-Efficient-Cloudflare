@@ -10,8 +10,8 @@ import apiClient from "../../shared/api/apiClient";
 const BASE = "/announcements";
 
 const announcementService = {
-    getRecent: () => apiClient.get(`${BASE}/recent`).then((r) => r.data),
-    getAll: () => apiClient.get(BASE).then((r) => r.data),
+    getRecent: (signal) => apiClient.get(`${BASE}/recent`, { signal }).then((r) => r.data),
+    getAll: (signal) => apiClient.get(BASE, { signal }).then((r) => r.data),
     getArchived: () => apiClient.get(`${BASE}/archive`).then((r) => r.data),
     getSince: (sinceIso) =>
         apiClient.get(`${BASE}/sync?since=${encodeURIComponent(sinceIso)}`).then((r) => r.data),

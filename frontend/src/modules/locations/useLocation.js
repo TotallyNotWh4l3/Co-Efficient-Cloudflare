@@ -1,52 +1,18 @@
-
-// ===================================================
-// ファイル名: useLocation.js
-// 概要: ロケーション情報を取得・管理するカスタムフック
-//       旧: 45秒ごとのポーリングだったものを廃止し、バックエンドが
-//       配信する locations:location-created/updated/removed を
-//       購読する方式に変更。
-// ===================================================
-
-import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
+import { useModuleQuery, useInvalidate } from "../../shared/query/useModuleQuery";
 import { useLanguage } from "../settings/useLanguage";
 import { useSettings } from "../settings/useSettings";
-import { useAuth } from "../auth/useAuth";
 import locationService from "./locationService";
-import { useSync } from "../../shared/sse/RealtimeContext";
 
-export function useLocation({ live = true } = {}) {
+const empty = [];
+export function useLocation() {
     const lang = useLanguage();
     const langRef = useRef(lang);
-    langRef.current = lang; // read inside callbacks without re-creating them
-
+    langRef.current = lang;
     const { settings, loading: settingsLoading } = useSettings();
-    const { user } = useAuth();
-
-    const [locations, setLocations] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    const load = useCallback(async ({ silent = false } = {}) => {
-        if (!silent) setLoading(true);
-        setError(null);
-        try {
-            const data = await locationService.getAll();
-            setLocations(Array.isArray(data) ? data : []);
-        } catch (e) {
-            setError(e.message || langRef.current.errors.loadLocations);
-        } finally {
-            if (!silent) setLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        if (!user) {
-            setLocations([]);
-            setLoading(false);
-            return;
-        }
-        load();
-    }, [user, load]);
+    const query = useModuleQuery("locations", [], signal => locationService.getAll(signal));
+    const locations = Array.isArray(query.data) ? query.data : empty;
+    const invalidate = useInvalidate();
 
     const currentLocation = useMemo(() => {
         if (!settings) return null;
@@ -72,40 +38,25 @@ export function useLocation({ live = true } = {}) {
         });
     }, []);
 
-    const createLocation = useCallback(async (payload) => {
+    const createLocation = useCallback(async payload => {
         const created = await locationService.create(payload);
-        setLocations((prev) => {
-            const exists = prev.some((l) => l.id === created.id);
-            return exists
-                ? prev.map((l) => (l.id === created.id ? created : l))
-                : [...prev, created];
-        });
+        await invalidate("locations");
         return created;
-    }, []);
-
+    }, [invalidate]);
     const updateLocation = useCallback(async (id, updates) => {
         const updated = await locationService.update(id, updates);
-        setLocations((prev) => prev.map((l) => (l.id === id ? updated : l)));
+        await invalidate("locations", "weather");
         return updated;
-    }, []);
-
-    const deleteLocation = useCallback(async (id) => {
+    }, [invalidate]);
+    const deleteLocation = useCallback(async id => {
         await locationService.remove(id);
-        setLocations((prev) => prev.filter((l) => l.id !== id));
-    }, []);
-
-    useSync("locations", () => load({ silent: true }), live && Boolean(user));
+        await invalidate("locations", "weather");
+    }, [invalidate]);
 
     return {
-        loading: loading || settingsLoading,
-        error,
-        locations,
-        currentLocation,
-        locationOptions,
-        requestCurrentLocation,
-        createLocation,
-        updateLocation,
-        deleteLocation,
-        reload: load,
+        ...query, loading: query.loading || settingsLoading,
+        error: query.data ? null : query.error?.message,
+        locations, currentLocation, locationOptions, requestCurrentLocation,
+        createLocation, updateLocation, deleteLocation,
     };
 }

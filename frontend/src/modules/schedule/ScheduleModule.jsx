@@ -1,3 +1,4 @@
+import QueryStatus from "../../shared/query/QueryStatus";
 import Button from "../../common/ui/Button";
 // ===================================================
 // ファイル名: ScheduleModule.jsx
@@ -58,7 +59,7 @@ export default function ScheduleModule({ module }) {
         };
     }, [layout, relativeDays, relativeWeekDays]);
 
-    const { events, isLoading, error, reload, createEvent, updateEvent, deleteEvent } = useSchedule(
+    const { stale, offline, updatedAt, denied, events, isLoading, error, reload, createEvent, updateEvent, deleteEvent } = useSchedule(
         viewMode === "relative"
             ? { scope: "range", range: relativeRange, live: true }
             : { scope: "all", live: true },
@@ -183,6 +184,8 @@ export default function ScheduleModule({ module }) {
         closeForm();
     };
 
+    if (denied) return <QueryStatus denied retry={reload} />;
+
     return (
         <div className="sch-card">
             <div className="sch-glow sch-glow-top" />
@@ -194,6 +197,7 @@ export default function ScheduleModule({ module }) {
                     canManageTags={isManagerOrAdmin}
                 />
             </CollapsibleHeader>
+            <QueryStatus stale={stale} offline={offline} updatedAt={updatedAt} />
 
             <div className="sch-body">
                 {isLoading ? (

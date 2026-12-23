@@ -5,7 +5,7 @@
 // 概要: 認証フック
 // ===================================================
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuthContext } from "./AuthContext";
 import * as AuthService from "./authService";
 import { NETWORK_KEY } from "../../shared/api/apiClient";
@@ -135,10 +135,12 @@ export function useAuthState() {
     useEffect(() => {
         if (!isGuest) return undefined;
 
+        let active = true;
         const timer = setInterval(async () => {
             try {
+                const previous = localStorage.getItem(TOKEN_KEY);
                 const { token } = await AuthService.refreshGuest();
-
+                if (!active || !previous || previous !== localStorage.getItem(TOKEN_KEY)) return;
                 localStorage.setItem(TOKEN_KEY, token);
                 setAuth((prev) => ({ ...prev, token }));
             } catch {
@@ -146,7 +148,7 @@ export function useAuthState() {
             }
         }, GUEST_REFRESH_MS);
 
-        return () => clearInterval(timer);
+        return () => { active = false; clearInterval(timer); };
     }, [isGuest]);
 
     const login = useCallback(async (username, password) => {
@@ -200,23 +202,20 @@ export function useAuthState() {
 
     // Switches the active network. The server decides the role there, so the user
     // is read again; App remounts everything below when user.networkId changes.
+    const switching = useRef(null);
+    useEffect(() => () => switching.current?.abort(), [auth.token]);
     const switchNetwork = useCallback(async (networkId) => {
-        const previous = localStorage.getItem(NETWORK_KEY);
-
-        localStorage.setItem(NETWORK_KEY, String(networkId));
-
+        switching.current?.abort();
+        const request = new AbortController();
+        switching.current = request;
+        const token = localStorage.getItem(TOKEN_KEY);
         try {
-            const user = await AuthService.getCurrentUser();
-
-            setAuth((prev) => ({ ...prev, user }));
-        } catch (error) {
-            if (previous) {
-                localStorage.setItem(NETWORK_KEY, previous);
-            } else {
-                localStorage.removeItem(NETWORK_KEY);
-            }
-
-            throw error;
+            const user = await AuthService.getNetworkUser(networkId, request.signal);
+            if (request.signal.aborted || !token || localStorage.getItem(TOKEN_KEY) !== token) return;
+            rememberNetwork(user);
+            setAuth(prev => prev.token === token ? { ...prev, user } : prev);
+        } finally {
+            if (switching.current === request) switching.current = null;
         }
     }, []);
 

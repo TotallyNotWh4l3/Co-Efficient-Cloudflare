@@ -34,11 +34,15 @@ export function RealtimeProvider({ children }) {
 
         if (document.visibilityState !== "hidden" && localStorage.getItem("co-efficient-token")) {
             s.busy = true;
+            const controller = new AbortController();
+            s.controller = controller;
             try {
                 const response = await apiClient.get("/sync", {
+                    signal: controller.signal,
                     headers: s.etag ? { "If-None-Match": s.etag } : undefined,
                     validateStatus: (status) => status === 200 || status === 304,
                 });
+                if (controller.signal.aborted) return;
                 if (response.status === 200) {
                     s.etag = response.headers.etag ?? null;
                     const { versions = {}, parent = {} } = response.data;
@@ -55,9 +59,10 @@ export function RealtimeProvider({ children }) {
                     s.seen = next;
                 }
             } catch (error) {
+                if (controller.signal.aborted) return;
                 console.warn("[sync] Poll failed:", error.message);
             } finally {
-                s.busy = false;
+                if (s.controller === controller) s.busy = false;
             }
         }
 
@@ -75,6 +80,8 @@ export function RealtimeProvider({ children }) {
         return () => {
             document.removeEventListener("visibilitychange", catchUp);
             window.removeEventListener("online", catchUp);
+            s.controller?.abort();
+            s.busy = false;
             clearTimeout(s.timer);
         };
     }, [poll]);
@@ -90,6 +97,8 @@ export function RealtimeProvider({ children }) {
                 if (listeners.current.size === 0) {
                     clearTimeout(state.current.timer);
                     // Whoever subscribes next (maybe another user) starts fresh.
+                    state.current.controller?.abort();
+                    state.current.busy = false;
                     state.current.etag = null;
                     state.current.seen = null;
                 }
