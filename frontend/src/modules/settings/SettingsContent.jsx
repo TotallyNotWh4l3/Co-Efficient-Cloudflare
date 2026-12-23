@@ -9,6 +9,7 @@
 
 import "./settings-content.css";
 
+import ModulePreferences from "./pages/ModulePreferences";
 import InterfaceSettings from "./pages/InterfaceSettings";
 import DashboardSettings from "./pages/DashboardSettings";
 import AboutSettings from "./pages/AboutSettings";
@@ -27,6 +28,7 @@ const PAGE_COMPONENTS = {
     language: InterfaceSettings,
     locations: InterfaceSettings,
     dashboard: DashboardSettings,
+    modules: ModulePreferences,
     account: AccountSettings,
     transit: TransitSettings,
     guest: GuestAccessSettings,
@@ -37,7 +39,7 @@ const PAGE_COMPONENTS = {
     about: AboutSettings,
 };
 
-export default function SettingsContent({ currentPage, onEditLayout, selectedLayoutId }) {
+export default function SettingsContent({ moduleTarget, leave, currentPage, onEditLayout, selectedLayoutId }) {
     const lang = useLanguage();
     const parent = SETTINGS_PAGES.find((page) => page.id === currentPage)?.parent;
     const CurrentPage = PAGE_COMPONENTS[currentPage];
@@ -50,7 +52,7 @@ export default function SettingsContent({ currentPage, onEditLayout, selectedLay
                     {currentPage === "dashboard" ? (
                         <DashboardSettings onEditLayout={onEditLayout} selectedLayoutId={selectedLayoutId} />
                     ) : (
-                        <CurrentPage section={currentPage} />
+                        <CurrentPage section={currentPage} {...(currentPage === "modules" ? {leave,moduleTarget} : {})} />
                     )}
                 </>
             ) : (
@@ -61,3 +63,4 @@ export default function SettingsContent({ currentPage, onEditLayout, selectedLay
         </main>
     );
 }
+

@@ -1,5 +1,15 @@
+import { supportsLayout } from "../../../../shared/modules/moduleMigration.mjs";
+
 // Preserve legacy module settings and expand the canvas rather than clip modules.
 export function normalizeLayout(data, device) {
+    // Never interpret unknown geometry as a legacy cell grid. Keep the version
+    // marker on the read-only projection so older clients cannot save it as v2.
+    if (!supportsLayout(data)) {
+        if (data?.schemaVersion === 2 && Array.isArray(data.modules) && data.canvas) return data;
+        return { schemaVersion: data?.schemaVersion, moduleConfigVersion: data?.moduleConfigVersion,
+            canvas: { width: device === "phone" ? 1080 : 1920, height: device === "phone" ? 1920 : 1080 },
+            modules: [], gap: 0, padding: 0 };
+    }
     if (data.schemaVersion === 2) return data;
     const layout = data.layout ?? data;
     const columns = Math.max(1, layout.columns ?? 3);
@@ -23,7 +33,7 @@ export function normalizeLayout(data, device) {
 }
 
 export const validData = d => {
-    if (!d || d.schemaVersion !== 2 || !Array.isArray(d.modules) || d.modules.length > 40 || JSON.stringify(d).length > 90000) return false;
+    if (!supportsLayout(d) || d.schemaVersion !== 2 || !Array.isArray(d.modules) || d.modules.length > 40 || JSON.stringify(d).length > 90000) return false;
     if (![d.gap ?? 16, d.padding ?? 16].every(v => Number.isInteger(v) && v >= 0 && v <= 200)) return false;
     if (d.gridSize !== undefined && (!Number.isInteger(d.gridSize) || d.gridSize < 8 || d.gridSize > 96 || d.gridSize % 8 !== 0)) return false;
     const {width,height} = d.canvas ?? {};
@@ -37,3 +47,4 @@ export const validData = d => {
     }
     return true;
 };
+

@@ -13,7 +13,12 @@ export async function getSettings() {
     return data;
 }
 
-export async function saveSettings(settings) {
-    const { data } = await apiClient.put("/settings", settings);
+export async function saveSettings(settings, preserveDefaults = false) {
+    const { data } = await apiClient.put(preserveDefaults ? "/settings?preserveDefaults=1" : "/settings", settings);
     return data;
+}
+
+export async function savePersonalDefaults(edits) {
+    const { data } = await apiClient.patch("/settings/module-defaults", { edits });
+    return data.moduleDefaults;
 }

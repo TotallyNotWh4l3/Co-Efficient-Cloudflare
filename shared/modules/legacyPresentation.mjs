@@ -24,9 +24,9 @@ export function legacyPresentation(module, defaults) {
             delete projected[key];
             continue;
         }
-        if (type === "schedule" && key === "mode" && values.mode === "upcoming") continue;
         projected[target] = type === "announcement" && key === "mode" && values.mode === "recent"
             ? "compact" : values[key];
     }
     return { ...module, settings: projected };
 }
+

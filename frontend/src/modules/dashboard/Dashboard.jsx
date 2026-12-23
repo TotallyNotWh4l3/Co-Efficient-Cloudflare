@@ -24,6 +24,7 @@ import { useLocation } from "../locations/useLocation";
 
 export default function Dashboard() {
     const { user } = useAuth();
+    const [moduleTarget,setModuleTarget] = useState(null);
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [editingLayout, setEditingLayout] = useState(false);
     const [selectedLayoutId, setSelectedLayoutId] = useState(null);
@@ -31,7 +32,7 @@ export default function Dashboard() {
 
     const sidebar = useSidebar(user);
 
-    const closeSettings = () => { setIsSettingsOpen(false); setSelectedLayoutId(null); };
+    const closeSettings = () => { setModuleTarget(null); setIsSettingsOpen(false); setSelectedLayoutId(null); };
 
     const { requestCurrentLocation } = useLocation();
 
@@ -73,7 +74,7 @@ export default function Dashboard() {
 
             <div className="dashboard__content">
                 {activeSection === "dashboard" ? (
-                    <DashboardWorkspace />
+                    <DashboardWorkspace onFullSettings={target => { setModuleTarget(target); setIsSettingsOpen(true); }} />
                 ) : activeSection === "weather" ? (
                     <WeatherPage />
                 ) : activeSection === "sandbox" ? (
@@ -85,7 +86,8 @@ export default function Dashboard() {
                 )}
             </div>
 
-            {isSettingsOpen && <Settings onClose={closeSettings} selectedLayoutId={selectedLayoutId} onEditLayout={(resource) => {
+            {isSettingsOpen && <Settings moduleTarget={moduleTarget} onClose={closeSettings} selectedLayoutId={selectedLayoutId} onEditLayout={(resource) => {
+                setModuleTarget(null);
                 setSelectedLayoutId(resource.id ?? resource.baseId ?? null);
                 setIsSettingsOpen(false);
                 if (!sidebar.isLocked) sidebar.closeSidebar();
@@ -95,3 +97,4 @@ export default function Dashboard() {
         </div>
     );
 }
+

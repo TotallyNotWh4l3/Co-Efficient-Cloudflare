@@ -18,6 +18,8 @@ import { CATEGORY_CONFIG } from "../../../shared/constants/modules/announcementC
 
 export default function AnnouncementFormModal({
     editingId,
+    busy = false,
+    errorMessage,
     formTitle,
     formContent,
     formCategories,
@@ -34,7 +36,7 @@ export default function AnnouncementFormModal({
     const f = t.form;
 
     return (
-        <Dialog onClose={onClose} title={editingId ? f.titleEdit : f.titleCreate} className="ann-form-dialog">
+        <Dialog busy={busy} onClose={onClose} title={editingId ? f.titleEdit : f.titleCreate} className="ann-form-dialog">
             <div className="ann-form-dialog__body">
                 <form onSubmit={onSubmit} className="ann-form">
                     <FormField label={f.titleField} required>
@@ -96,11 +98,12 @@ export default function AnnouncementFormModal({
                         />
                         </FormField>
 
+                    {errorMessage && <p role="alert">{errorMessage}</p>}
                     <div className="ann-form-actions">
-                        <Button variant="secondary" type="button" className="ann-btn-secondary" onClick={onClose}>
+                        <Button disabled={busy} variant="secondary" type="button" className="ann-btn-secondary" onClick={onClose}>
                             {f.cancel}
                         </Button>
-                        <Button variant="primary" type="submit" className="ann-btn-primary">
+                        <Button disabled={busy} variant="primary" type="submit" className="ann-btn-primary">
                             {editingId ? f.update : f.publish}
                         </Button>
                     </div>
@@ -109,3 +112,4 @@ export default function AnnouncementFormModal({
         </Dialog>
     );
 }
+

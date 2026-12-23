@@ -8,7 +8,8 @@ import { useDashboard } from "../../modules/dashboard/useDashboard";
 
 export default function useHeaderCollapse(module) {
     const { updateModuleSettings } = useDashboard();
-    const collapsed = module?.settings?.headerCollapsed === true;
+    const collapsed = module?.settings?.headerCollapsed == null
+        ? module?.settings?.showHeader === false : module.settings.headerCollapsed === true;
 
     const toggle = useCallback(() => {
         if (!module) return;
@@ -17,3 +18,4 @@ export default function useHeaderCollapse(module) {
 
     return { collapsed, toggle };
 }
+

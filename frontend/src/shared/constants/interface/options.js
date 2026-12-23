@@ -2,7 +2,7 @@ import { Settings, LayoutDashboard, Network, Monitor, Database, CircleHelp } fro
 
 export const SETTINGS_GROUPS = [
     { id: "general", group: "basic", icon: Settings, children: ["language", "locations", "account"] },
-    { id: "workspace", group: "advanced", icon: LayoutDashboard, children: ["dashboard"] },
+    { id: "workspace", group: "advanced", icon: LayoutDashboard, children: ["dashboard", "modules"] },
     { id: "network", group: "advanced", icon: Network, children: ["networks", "users"] },
     { id: "access", group: "advanced", icon: Monitor, children: ["display", "guest"] },
     { id: "data", group: "advanced", icon: Database, children: ["transit"] },
@@ -11,7 +11,7 @@ export const SETTINGS_GROUPS = [
 
 const roles = {
     language: "user", locations: "user", account: "user",
-    dashboard: "user", networks: "moderator", users: "moderator",
+    dashboard: "user", modules: "user", networks: "moderator", users: "moderator",
     display: "moderator", guest: "moderator", transit: "manager",
 };
 
@@ -30,3 +30,4 @@ export const LANGUAGE_OPTIONS = [
         label: "日本語",
     },
 ];
+

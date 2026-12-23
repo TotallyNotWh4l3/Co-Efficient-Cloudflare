@@ -1,3 +1,5 @@
+import AnnouncementMini from "../../modules/announcements/AnnouncementMini";
+import { ScheduleMini, UpcomingMini } from "../../modules/schedule/ScheduleMini";
 import TransitMini from "../../modules/transit/TransitModule-Mini";
 import WeatherMini from "../../modules/weather/WeatherModule-Mini";
 import ClockMini from "../../modules/clock/ClockModule-Mini";
@@ -5,6 +7,8 @@ import { schemaFor } from "../../../../shared/modules/moduleSchema.mjs";
 import { lazy } from "react";
 import { Clock, CloudSun, CalendarDays, CalendarRange, Train, Megaphone, Square } from "lucide-react";
 
+const announcementsEnabled = import.meta.env.VITE_LEGACY_ANNOUNCEMENTS !== "true";
+const scheduleEnabled = import.meta.env.VITE_LEGACY_SCHEDULE !== "true";
 const transitEnabled = import.meta.env.VITE_LEGACY_TRANSIT !== "true";
 const weatherEnabled = import.meta.env.VITE_LEGACY_WEATHER !== "true";
 export const clockEnabled = import.meta.env.VITE_LEGACY_CLOCK !== "true";
@@ -54,13 +58,19 @@ export const moduleDefinitions = Object.freeze([
     }),
     define({
         type: "schedule", name: "Schedule", Icon: CalendarDays, width: 480, height: 384, order: 2,
-        load: () => import("../../modules/schedule/ScheduleModule"), form: "ScheduleForm",
+        Mini: scheduleEnabled ? ScheduleMini : null,
+        inspector: scheduleEnabled ? () => import("../../modules/schedule/ScheduleInspector").then(mod => ({ default: mod.ScheduleInspector })) : null,
+        load: scheduleEnabled ? () => import("../../modules/schedule/ScheduleFace")
+            : () => import("../../modules/schedule/ScheduleModule"), form: "ScheduleForm",
         minimums: { month: [2, 2], week: [1, 2] },
     }),
     define({
         type: "todaySchedule", name: "Today & Tomorrow", Icon: CalendarRange,
         width: 480, height: 288, order: 3,
-        load: () => import("../../modules/schedule/TodayScheduleModule"),
+        Mini: scheduleEnabled ? UpcomingMini : null,
+        inspector: scheduleEnabled ? () => import("../../modules/schedule/ScheduleInspector").then(mod => ({ default: mod.UpcomingInspector })) : null,
+        load: scheduleEnabled ? () => import("../../modules/schedule/ScheduleFace")
+            : () => import("../../modules/schedule/TodayScheduleModule"),
     }),
     define({
         type: "transit", name: "Trains & Buses", Icon: Train, width: 384, height: 240, order: 5,
@@ -74,7 +84,11 @@ export const moduleDefinitions = Object.freeze([
     define({
         type: "announcement", name: "Announcements", settingsKey: "announcements",
         Icon: Megaphone, width: 480, height: 240, order: 6,
-        load: () => import("../../modules/announcements/AnnouncementModule"), form: "AnnouncementForm",
+        Mini: announcementsEnabled ? AnnouncementMini : null,
+        inspector: announcementsEnabled ? () => import("../../modules/announcements/AnnouncementInspector") : null,
+        load: announcementsEnabled ? () => import("../../modules/announcements/AnnouncementFace")
+            : () => import("../../modules/announcements/AnnouncementModule"),
+        form: "AnnouncementForm",
         minimums: { compact: [1, 1], extended: [1, 2] },
     }),
     define({
@@ -106,3 +120,4 @@ export function moduleLabel(module, editorCopy) {
     const name = names && Object.hasOwn(names, module.type) ? names[module.type] : undefined;
     return module.settings?.title || name || moduleInfo(module.type).name;
 }
+

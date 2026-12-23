@@ -7,6 +7,7 @@ export const layoutService = {
     create: payload => apiClient.post(base, payload).then(r => r.data),
     save: (id, payload) => apiClient.put(`${base}/${encodeURIComponent(id)}`, payload).then(r => r.data),
     apply: (id, presentation) => apiClient.post(`${base}/${encodeURIComponent(id)}/apply`, { presentation }).then(r => r.data),
+    applyInstances: (id, payload) => apiClient.patch(`${base}/${encodeURIComponent(id)}/module-settings`, payload).then(r => r.data),
     updateModuleSetting: (id,moduleId,key,value) => apiClient.patch(`${base}/${encodeURIComponent(id)}/modules/${encodeURIComponent(moduleId)}/settings`,{key,value}).then(r=>r.data),
     remove: id => apiClient.delete(`${base}/${encodeURIComponent(id)}`).then(r => r.data),
 };
@@ -39,3 +40,4 @@ export function renderRect(rect, canvas, gap = 0, padding = 0) {
     const gy = Math.min(gap / 2, Math.max(0, (height - 1) / 2));
     return { x: px + rect.x * sx + gx, y: py + rect.y * sy + gy, width: width - 2 * gx, height: height - 2 * gy };
 }
+

@@ -1,3 +1,6 @@
+import { supportsLayout } from "../../../../../shared/modules/moduleMigration.mjs";
+import { useSettings } from "../useSettings";
+import InstanceSettings from "../components/InstanceSettings";
 import { layoutErrorText } from "../../dashboard/editor/layoutLocalization";
 import "./dashboard-settings.css";
 import { LayoutGrid, Pencil, Trash2, Check, Plus, Lock, Network, Layers } from "lucide-react";
@@ -43,6 +46,9 @@ export default function DashboardSettings({ onEditLayout, selectedLayoutId }) {
     useEffect(() => { let live = true; layoutService.list().then(data => { if(live) { setLibrary(data); setSelected(data.layouts.some(item=>item.id===selectedLayoutId) ? selectedLayoutId : data.activeId); } }).catch(e => {if(live)setError(layoutErrorText(e,"loadFailed"));}); return () => { live=false; }; }, [selectedLayoutId]);
     const resource = library?.layouts.find(item => item.id === selected);
     const data = resource?.data;
+    const { settings } = useSettings();
+    const ja = settings?.preferences?.language === "ja";
+    const supported = supportsLayout(data);
     const displayName = item => item?.scope === "preset" && item.id === `default-${item.device}` ? editor.presetNames[item.device] ?? item.name : item?.name;
     const style = appearance ?? {gap:resource?.presentation?.gap ?? data?.gap ?? 16,padding:resource?.presentation?.padding ?? data?.padding ?? 16};
     const run = async (action, fn) => { setOperation(action);setError("");try { await fn(); } catch(e) {setError(layoutErrorText(e,"operationFailed"));} finally {setOperation(null);} };
@@ -55,8 +61,11 @@ export default function DashboardSettings({ onEditLayout, selectedLayoutId }) {
         await layoutService.save(resource.id,{name:renameValue.trim(),version:resource.version,data:resource.data});
         setLibrary(await layoutService.list());setRenaming(false);await reload?.({silent:true});
     });
+    const sharedWarning = () => resource?.scope !== "network" || window.confirm(ja
+        ? "共有レイアウトです。保存した変更は利用者全員に反映されます。続けますか？"
+        : "This is a shared layout. Saved changes affect everyone using it. Continue?");
     const remove = () => {
-        if (!window.confirm(t.deleteConfirm.replace("{name}",resource.name))) return;
+        if (!sharedWarning() || !window.confirm(t.deleteConfirm.replace("{name}",resource.name))) return;
         return run("delete", async()=>{await layoutService.remove(resource.id);const next=await layoutService.list();setLibrary(next);setSelected(next.activeId);setAppearance(null);setRenaming(false);await reload?.({silent:true});});
     };
     return (
@@ -83,29 +92,33 @@ export default function DashboardSettings({ onEditLayout, selectedLayoutId }) {
                     })}
                     <div className="phase7-layout-actionbar">
                         <div className="phase7-layout-actions">
-                            <Button variant="secondary" disabled={!resource?.editable || busy} onClick={() => onEditLayout(resource)}><Pencil size={16} />{t.edit}</Button>
+                            <Button variant="secondary" disabled={!supported || !resource?.editable || busy} onClick={() => onEditLayout(resource)}><Pencil size={16} />{t.edit}</Button>
                             <Button disabled={busy} onClick={() => { setCreating(!creating); setRenaming(false); setName(""); setBlank(false); setScope("private"); }}><Plus size={16} />{t.create}</Button>
                         </div>
-                        {resource?.editable && <div className="phase7-layout-actions">
+                        {supported && resource?.editable && <div className="phase7-layout-actions">
                             <Button variant="secondary" disabled={busy} onClick={() => { setRenameValue(resource.name); setRenaming(!renaming); setCreating(false); }}><Pencil size={16} />{t.rename}</Button>
                             <Button variant="danger" disabled={busy} onClick={remove}><Trash2 size={16} />{t.delete}</Button>
                         </div>}
                     </div>
-                    {renaming && <div className="phase7-layout-create">
+                    {supported && renaming && <div className="phase7-layout-create">
                         <Settings.SectionTitle>{t.rename}</Settings.SectionTitle>
                         <TextInput value={renameValue} aria-label={t.name} maxLength={100} size="md" onValueChange={setRenameValue} />
-                        <div className="phase7-layout-actions phase7-layout-end"><Button variant="secondary" onClick={() => setRenaming(false)}>{t.cancel}</Button><Button loading={operation === "rename"} disabled={busy || !renameValue.trim()} onClick={rename}>{t.rename}</Button></div>
+                        <div className="phase7-layout-actions phase7-layout-end"><Button variant="secondary" onClick={() => setRenaming(false)}>{t.cancel}</Button><Button loading={operation === "rename"} disabled={busy || !renameValue.trim()} onClick={() => { if (sharedWarning()) rename(); }}>{t.rename}</Button></div>
                     </div>}
                     {creating && <div className="phase7-layout-create">
                         <Settings.SectionTitle>{t.create}</Settings.SectionTitle>
                         <TextInput aria-label={t.name} placeholder={t.name} value={name} size="md" onValueChange={setName} maxLength={100} />
                         <div className="phase7-layout-base"><span className={blank ? "phase7-layout-base-disabled" : ""}>{t.basedOn}: <strong>{displayName(resource) ?? t.none}</strong></span><Switch label={t.blank} checked={blank} onCheckedChange={setBlank} /></div>
                         {shared && <RadioGroup disabled={busy} label={t.visibility} value={scope} onValueChange={setScope} options={[{ id: "private", label: t.private }, { id: "network", label: t.network }]} />}
-                        <div className="phase7-layout-actions phase7-layout-end"><Button variant="secondary" onClick={() => setCreating(false)}>{t.cancel}</Button><Button disabled={busy || !name.trim() || (!blank && !resource)} onClick={() => onEditLayout({ baseId: resource?.id, name: name.trim(), scope, device: "desktop", data: blank ? { schemaVersion: 2, canvas: { width: 1920, height: 1080 }, gridSize: 24, gap: 16, padding: 16, modules: [] } : { ...data, ...style, schemaVersion: 2, modules: structuredClone(data.modules) } })}>{t.createEdit}</Button></div>
+                        <div className="phase7-layout-actions phase7-layout-end"><Button variant="secondary" onClick={() => setCreating(false)}>{t.cancel}</Button><Button disabled={busy || !name.trim() || (!blank && (!resource || !supported))} onClick={() => onEditLayout({ baseId: blank ? undefined : resource?.id, name: name.trim(), scope, device: "desktop", data: blank ? { schemaVersion: 2, canvas: { width: 1920, height: 1080 }, gridSize: 24, gap: 16, padding: 16, modules: [] } : { ...data, ...style, schemaVersion: 2, modules: structuredClone(data.modules) } })}>{t.createEdit}</Button></div>
                     </div>}
                 </Settings.Section>
-                {data && <Settings.Section className="phase7-layout-section">
+                {data && !supported && <p role="status">{ja
+                    ? "このレイアウトは未対応の形式です。編集や適用には新しいバージョンが必要です。"
+                    : "This layout uses an unsupported format. Update the app to edit or apply it."}</p>}
+                {data && supported && <Settings.Section className="phase7-layout-section">
                     <Settings.SectionTitle>{t.preview}</Settings.SectionTitle>
+                    {selected === library.activeId && <InstanceSettings layoutId={selected} />}
                     <div className="phase7-preview-layout">
                         <div className="phase7-preview-frame"><LayoutPreview data={data} gap={style.gap} padding={style.padding} className="phase7-preview" label={editor.previewLabel} /></div>
                         <div className="phase7-preview-controls">
@@ -113,8 +126,9 @@ export default function DashboardSettings({ onEditLayout, selectedLayoutId }) {
                         </div>
                     </div>
                 </Settings.Section>}
-                <div className="phase7-layout-actions phase7-layout-apply"><span>{selected !== library.activeId || appearance ? t.pendingApply : t.applied}</span><Button size="md" loading={operation === "apply"} disabled={!resource || busy || (selected === library.activeId && !appearance)} onClick={apply}>{t.apply}</Button></div>
+                <div className="phase7-layout-actions phase7-layout-apply"><span>{selected !== library.activeId || appearance ? t.pendingApply : t.applied}</span><Button size="md" loading={operation === "apply"} disabled={!supported || !resource || busy || (selected === library.activeId && !appearance)} onClick={apply}>{t.apply}</Button></div>
             </>}
         </div>
     );
 }
+

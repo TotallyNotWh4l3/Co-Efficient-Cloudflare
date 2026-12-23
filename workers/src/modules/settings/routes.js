@@ -1,3 +1,4 @@
+import { applyPersonalChanges, DefaultsConflict } from "../../../../shared/modules/personalDefaults.mjs";
 import { Hono } from "hono";
 import { authenticate } from "../../middleware/authenticate.js";
 import { requireRole } from "../../middleware/requireRole.js";
@@ -85,6 +86,40 @@ settings.get("/", async (c) => {
     return c.json({ ...data, preferences });
 });
 
+settings.patch("/module-defaults", requireRole("user"), async (c) => {
+    const { DB } = c.env;
+    const user = c.get("user"), access = c.get("access");
+    if (!user.id || access.session || access.display) return c.json({message:"Forbidden."},403);
+    const text = await c.req.text();
+    if (text.length > MAX_BYTES) return c.json({message:"Batch too large."},413);
+    let edits;
+    try { edits = JSON.parse(text)?.edits; }
+    catch { return c.json({message:"Invalid JSON."},400); }
+    const conflict = () => c.json({message:"Settings changed. Reload before saving."},409);
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const row = await DB.prepare("SELECT data FROM user_settings WHERE user_id=?").bind(user.id).first();
+        const data = row ? JSON.parse(row.data) : structuredClone(DEFAULT_SETTINGS);
+        try {
+            data.moduleDefaults = applyPersonalChanges(data.moduleDefaults ?? {},edits);
+        } catch (error) {
+            if (error instanceof DefaultsConflict) return conflict();
+            if (error instanceof RangeError) return c.json({message:error.message},400);
+            throw error;
+        }
+        const encoded = JSON.stringify(data);
+        if (encoded.length > MAX_BYTES) return c.json({message:"Settings too large."},413);
+        // Compare the entire row at write time. Retry unrelated concurrent saves against fresh data.
+        const statement = row
+            ? DB.prepare("UPDATE user_settings SET data=?,updated_at=? WHERE user_id=? AND data=?")
+                .bind(encoded,now(),user.id,row.data)
+            : DB.prepare("INSERT INTO user_settings(user_id,language,data,updated_at) VALUES (?,?,?,?) ON CONFLICT(user_id) DO NOTHING")
+                .bind(user.id,DEFAULT_SETTINGS.preferences.language,encoded,now());
+        const result = await statement.run();
+        if (result.meta.changes === 1) return c.json({moduleDefaults:data.moduleDefaults});
+    }
+    return conflict();
+});
+
 settings.put("/", requireRole("user"), async (c) => {
     const user = c.get("user");
     const { networkId } = c.get("access");
@@ -142,8 +177,11 @@ settings.put("/", requireRole("user"), async (c) => {
         c.env.DB.prepare(
             `INSERT INTO user_settings (user_id, language, data, updated_at) VALUES (?1, COALESCE(?2, 'en'), ?3, ?4)
              ON CONFLICT(user_id) DO UPDATE SET
-                 language = COALESCE(?2, language), data = ?3, updated_at = ?4`,
-        ).bind(user.id, language ?? null, data, stamp),
+                 language = COALESCE(?2, language),
+                 data = CASE WHEN ?5 = 1 THEN
+                    json_set(?3, '$.moduleDefaults', json(COALESCE(json_extract(user_settings.data,'$.moduleDefaults'),'{}')))
+                    ELSE ?3 END, updated_at = ?4`,
+        ).bind(user.id, language ?? null, data, stamp, c.req.query("preserveDefaults") === "1" ? 1 : 0),
     ];
     if (locationId) {
         statements.push(
@@ -160,3 +198,4 @@ settings.put("/", requireRole("user"), async (c) => {
 });
 
 export default settings;
+

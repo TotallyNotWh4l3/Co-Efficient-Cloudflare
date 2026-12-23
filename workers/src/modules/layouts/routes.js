@@ -1,3 +1,5 @@
+import { supportsLayout } from "../../../../shared/modules/moduleMigration.mjs";
+import { applyInstances } from "./applyInstances.js";
 import { normalizeLayout, validData } from './geometry.js';
 import { Hono } from 'hono';
 import { authenticate } from '../../middleware/authenticate.js';
@@ -10,7 +12,7 @@ layouts.use(authenticate);
 const deviceValid = d => ['desktop','phone'].includes(d);
 const nameValid = n => typeof n === 'string' && n.trim().length > 0 && n.length <= 100;
 const visible = (r,u,a) => r && (r.scope === 'preset' || (r.scope === 'private' && r.owner_id === u.id) || (r.scope === 'network' && r.network_id === a.networkId));
-const editable = (r,u,a) => atLeast(a.role,'user') && visible(r,u,a) && (r.scope === 'private' || (r.scope === 'network' && atLeast(a.role,'manager')));
+const editable = (r,u,a) => supportsLayout(JSON.parse(r.data)) && atLeast(a.role,'user') && visible(r,u,a) && (r.scope === 'private' || (r.scope === 'network' && atLeast(a.role,'manager')));
 const client = (r,u,a) => ({id:r.id,name:r.name,scope:r.scope,device:r.device,ownerId:r.owner_id,networkId:r.network_id,version:r.version,data:normalizeLayout(JSON.parse(r.data),r.device),editable:editable(r,u,a)});
 const load = (db,id) => db.prepare('SELECT * FROM layout_resources WHERE id = ?').bind(id).first();
 layouts.get('/',async c=>{
@@ -51,6 +53,7 @@ layouts.put('/:id',requireRole('user'),async c=>{
 layouts.post('/:id/apply',requireRole('user'),async c=>{
     const db=c.env.DB,u=c.get('user'),a=c.get('access'),r=await load(db,c.req.param('id'));
     if(!visible(r,u,a)) return c.json({message:'Not found.'},404);
+    if(!supportsLayout(JSON.parse(r.data))) return c.json({message:'Invalid layout.'},400);
     const body=await c.req.json().catch(()=>({}));
     const presentation=body?.presentation;
     if(presentation && ![presentation.gap,presentation.padding].every(v=>Number.isInteger(v)&&v>=0&&v<=200)) return c.json({message:'Invalid spacing or padding.'},400);
@@ -68,10 +71,16 @@ layouts.delete('/:id',requireRole('user'),async c=>{
     await db.batch(statements);
     return c.json({success:true});
 });
+layouts.patch("/:id/module-settings",requireRole("user"),async c=>{
+    const row = await load(c.env.DB,c.req.param("id"));
+    if (!visible(row,c.get("user"),c.get("access"))) return c.json({message:"Not found."},404);
+    return applyInstances(c,row,await c.req.json().catch(()=>null));
+});
 // Per-user runtime options are scoped to the active network and cannot edit shared definitions.
 layouts.patch('/:id/modules/:moduleId/settings',requireRole('user'),async c=>{
     const db=c.env.DB,u=c.get('user'),a=c.get('access'),r=await load(db,c.req.param('id'));
     if(!visible(r,u,a)) return c.json({message:'Not found.'},404);
+    if(!supportsLayout(JSON.parse(r.data))) return c.json({message:'Invalid layout.'},400);
     const moduleId=c.req.param('moduleId');
     if(!normalizeLayout(JSON.parse(r.data),r.device).modules.some(m=>m.id===moduleId)) return c.json({message:'Module not found.'},404);
     const b=await c.req.json().catch(()=>null);
@@ -80,3 +89,4 @@ layouts.patch('/:id/modules/:moduleId/settings',requireRole('user'),async c=>{
     return c.json({success:true});
 });
 export default layouts;
+

@@ -6,7 +6,7 @@
 // 概要: 設定情報を取得・更新するカスタムフック
 // ===================================================
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useSettingsContext } from "./SettingsContext";
 import * as SettingsService from "./settingsService";
 import { DEFAULT_SETTINGS } from "../../../../shared/constants/defaults/defaultSettings";
@@ -15,6 +15,11 @@ const SAVE_DEBOUNCE_MS = 500;
 
 export function useSettingsState(user) {
     const [settings, setSettings] = useState(null);
+    // A successful defaults PATCH must not trigger an unrelated full settings PUT.
+    const [savedDefaults,setSavedDefaults] = useState(null);
+    const combined = useMemo(() => settings && savedDefaults
+        ? { ...settings, moduleDefaults:savedDefaults } : settings, [settings,savedDefaults]);
+    const fullReset = useRef(false);
     const [loading, setLoading] = useState(true);
     const isInitialMount = useRef(true);
     const saveTimeoutRef = useRef(null);
@@ -31,6 +36,7 @@ export function useSettingsState(user) {
             try {
                 setLoading(true);
                 const data = await SettingsService.getSettings();
+                setSavedDefaults(null);
                 setSettings(data);
             } catch (error) {
                 console.error("[Settings] Failed to load.", error);
@@ -53,7 +59,9 @@ export function useSettingsState(user) {
         }
 
         saveTimeoutRef.current = setTimeout(() => {
-            SettingsService.saveSettings(settings).catch((error) =>
+            const preserve = !fullReset.current;
+            fullReset.current = false;
+            SettingsService.saveSettings(settings,preserve).catch((error) =>
                 console.error("[Settings] Save failed.", error),
             );
         }, SAVE_DEBOUNCE_MS);
@@ -88,10 +96,26 @@ export function useSettingsState(user) {
 
     const updateModuleDefault = useCallback(
         (module, key, value) => {
-            updateSetting(`moduleDefaults.${module}.${key}`, value);
+            fullReset.current = true;
+            setSavedDefaults(null);
+            updateSetting("moduleDefaults", { ...combined?.moduleDefaults,
+                [module]:{ ...combined?.moduleDefaults?.[module], [key]:value } });
         },
-        [updateSetting],
+        [updateSetting,combined],
     );
+
+    const reloadModuleDefaults = useCallback(async () => {
+        const data = await SettingsService.getSettings();
+        const defaults = data.moduleDefaults ?? {};
+        setSavedDefaults(defaults);
+        return defaults;
+    }, []);
+
+    const applyModuleDefaults = useCallback(async edits => {
+        const result = await SettingsService.savePersonalDefaults(edits);
+        setSavedDefaults(result);
+        return result;
+    }, []);
 
     const applyTheme = useCallback(
         (themeId) => {
@@ -143,19 +167,23 @@ export function useSettingsState(user) {
     const resetToDefaults = useCallback(() => {
         const defaults = structuredClone(DEFAULT_SETTINGS);
         defaults.preferences.appearance.preferredTheme = defaults.preferences.appearance.currentTheme;
+        fullReset.current = true;
+        setSavedDefaults(null);
         setSettings(defaults);
     }, []);
 
     const getSetting = useCallback(
         (path) => {
             if (!settings) return undefined;
-            return path.split(".").reduce((object, key) => object?.[key], settings);
+            return path.split(".").reduce((object, key) => object?.[key], combined);
         },
-        [settings],
+        [combined],
     );
 
     return {
-        settings,
+        settings: combined,
+        applyModuleDefaults,
+        reloadModuleDefaults,
         loading,
         updateSetting,
         updatePreference,
@@ -173,3 +201,4 @@ export function useSettingsState(user) {
 export function useSettings() {
     return useSettingsContext();
 }
+

@@ -1,3 +1,10 @@
+import { layoutOverrides, restoreLayout } from "../../../../../shared/modules/layoutOverrides.mjs";
+import { instanceText } from "../../settings/components/instanceLabels";
+import Dialog from "../../../common/ui/Dialog";
+import Button from "../../../common/ui/Button";
+import { canWrite } from "../../../shared/utils/roles";
+import { supportsLayout } from "../../../../../shared/modules/moduleMigration.mjs";
+import { authoredModules, privateCopy } from "./layoutActions.mjs";
 import { getModuleDefinition } from "../../../shared/modules/moduleRegistry";
 import { useLanguage } from "../../settings/useLanguage";
 import { layoutErrorText } from "./layoutLocalization";
@@ -18,19 +25,30 @@ export default function DashboardEditor({ onClose, resource }) {
     const { settings } = useSettings();
     const { user } = useAuth();
     const { reload } = useDashboard();
+    const [latest,setLatest] = useState(null);
     if (!resource) return null;
-    return <EditorSession key={resource.id ?? "new"} resource={resource} dashboard={resourceDashboard(resource)} settings={settings} user={user} onClose={onClose} reload={reload} />;
+    const source = latest ?? resource;
+    return <EditorSession key={JSON.stringify([user?.id,user?.networkId,source.id,source.version,Boolean(latest)])} onReload={setLatest} resource={source} dashboard={resourceDashboard(source)} settings={settings} user={user} onClose={onClose} reload={reload} />;
 }
 
-function EditorSession({ dashboard, settings, user, onClose, resource, reload }) {
+function EditorSession({ onReload,dashboard, settings, user, onClose, resource, reload }) {
     const t = useLanguage().layoutEditor;
     const canvas = dashboard.canvas ?? CANVAS;
     const [persisted, setPersisted] = useState(resource.id ? resource : null);
     const [saving, setSaving] = useState(false);
+    const [conflict,setConflict] = useState(false);
+    const [copyName,setCopyName] = useState("");
+    const [failure,setFailure] = useState("");
+    const ja = settings?.preferences?.language === "ja";
     const draftId = resource.id ?? JSON.stringify(["new",resource.name,resource.scope,resource.baseId ?? null]);
     const initialSource = JSON.stringify([resource.version ?? null,resource.data]);
     const initialKey = draftKey(user,{id:draftId});
-    const [initial] = useState(() => readDraft({getItem:key=>window.localStorage.getItem(key)},initialKey,initialSource,previewModules(dashboard)));
+    const [initial] = useState(() => {
+        const draft = readDraft({getItem:key=>window.localStorage.getItem(key)},initialKey,initialSource,previewModules(dashboard));
+        return {...draft,modules:authoredModules(draft.modules,{
+            copy: !resource.id && !!resource.baseId && !draft.saved, checkpoint:draft.saved,
+        })};
+    });
     const [modules, setModules] = useState(initial.modules);
     const recoveryKey = draftKey(user,{id:persisted?.id ?? draftId});
     const recoverySource = JSON.stringify([persisted?.version ?? null,persisted?.data ?? resource.data]);
@@ -41,7 +59,7 @@ function EditorSession({ dashboard, settings, user, onClose, resource, reload })
     const [past,setPast] = useState([]), [future,setFuture] = useState([]);
     const current = useRef(modules); current.current = modules;
     const [grid, setGrid] = useState(initial.grid ?? resource.data.gridSize ?? 24);
-    const [baseline, setBaseline] = useState(() => JSON.stringify([previewModules(dashboard),resource.data.gridSize ?? 24]));
+    const [baseline, setBaseline] = useState(() => JSON.stringify([authoredModules(previewModules(dashboard)),resource.data.gridSize ?? 24]));
     const [saved, setSaved] = useState(false);
     const clipboard = useRef([]);
     const [marquee,setMarquee] = useState(null);
@@ -58,18 +76,53 @@ function EditorSession({ dashboard, settings, user, onClose, resource, reload })
     const selected = modules.find(module => module.id === selectedId);
     const stale = false;
     const close = () => { if (!saving && !gesture.current && (!dirty || window.confirm(t.discard))) { clearRecovery(); onClose(persisted?.id ?? resource.baseId); } };
+    const buildPayload = snapshot => ({ name: resource.name, scope: resource.scope, device: resource.device ?? "desktop", data: { ...resource.data, canvas, gridSize: grid, schemaVersion: 2, modules: authoredModules(snapshot) } });
+    async function recover(copy) {
+        if (saving || (!copy && !window.confirm(t.discard))) return;
+        setSaving(true);
+        setFailure("");
+        try {
+            const {layouts} = await layoutService.list();
+            const latest = layouts.find(item => item.id === persisted.id);
+            if (!latest || !canWrite(user) || !supportsLayout(latest.data) || (!copy && !latest.editable)) {
+                setFailure(ja ? "この操作は利用できません。" : "This action is no longer available.");
+                return;
+            }
+            if (copy) {
+                const result = await layoutService.create(privateCopy(buildPayload(current.current),copyName));
+                clearRecovery();
+                onClose(result.id);
+            } else {
+                clearRecovery();
+                onReload(latest);
+            }
+        } catch (error) {
+            setFailure(t[layoutErrorText(error,"saveFailed")] ?? t.saveFailed);
+        } finally { setSaving(false); }
+    }
     const save = async (exit = false) => {
         if (gesture.current || saving) return;
         if (!dirty) { if (exit) { clearRecovery(); onClose(persisted?.id); } return; }
+        if (resource.scope === "network" && !window.confirm(ja
+            ? "この変更は共有レイアウトを使う全員に反映されます。保存しますか？"
+            : "Save these changes for everyone using this shared layout?")) return;
         setSaving(true);
         const snapshot = structuredClone(current.current);
         try {
-            const payload = { name: resource.name, scope: resource.scope, device: resource.device ?? "desktop", data: { ...resource.data, canvas, gridSize: grid, schemaVersion: 2, modules: snapshot } };
+            const payload = buildPayload(snapshot);
             const result = persisted ? await layoutService.save(persisted.id, { ...payload, version: persisted.version }) : await layoutService.create(payload);
             clearRecovery(); setPersisted(result); setBaseline(JSON.stringify([snapshot,grid])); setSaved(true); setNotice("savedNotice");
             await reload?.({ silent: true });
             if (exit) onClose(result.id);
-        } catch (error) { setNotice(layoutErrorText(error, "saveFailed")); }
+        } catch (error) {
+            const message = layoutErrorText(error,"saveFailed");
+            setNotice(message);
+            if (persisted && message === "conflict") {
+                setFailure("");
+                setCopyName(resource.name.slice(0,90) + (ja ? " のコピー" : " (copy)"));
+                setConflict(true);
+            }
+        }
         finally { setSaving(false); }
     };
     useEffect(() => {
@@ -104,7 +157,7 @@ function EditorSession({ dashboard, settings, user, onClose, resource, reload })
         const rect = findFreeRect(modules, width, height, grid, canvas);
         if (!rect) { setNotice("noSpace"); return; }
         const id = crypto.randomUUID();
-        apply([...modules, { id, type: item.type, settings: getModuleDefinition(item.type)?.Inspector ? {} : structuredClone(settings?.moduleDefaults?.[item.type] ?? {}), rect }], [id]);
+        apply([...modules, { id, type: item.type, settings: {}, rect }], [id]);
         setNotice("");
     };
     useEffect(() => {
@@ -191,9 +244,26 @@ function EditorSession({ dashboard, settings, user, onClose, resource, reload })
     const remove = () => {if(ids.length&&!gesture.current)apply(modules.filter(m=>!ids.includes(m.id)),[]);};
     const duplicate = (source=modules.filter(m=>ids.includes(m.id))) => {if(gesture.current)return;const result=duplicateGroup(modules,source,grid,canvas);if(result)apply(result.modules,result.ids);else setNotice("noCopies");};
     const backgroundStart = e => {if(saving||e.button!==0||gesture.current||!scale)return;if(e.target!==e.currentTarget)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);const bounds=e.currentTarget.getBoundingClientRect();gesture.current={kind:pan||space.current?'pan':'marquee',x:e.clientX,y:e.clientY,scale,pointerId:e.pointerId,left:viewport.current.scrollLeft,top:viewport.current.scrollTop,origin:{x:(e.clientX-bounds.left)/scale,y:(e.clientY-bounds.top)/scale},shift:e.shiftKey,ids};if(!pan&&!space.current&&!e.shiftKey)setIds([]);setActiveGesture(true);};
-    useEffect(()=>{const key=e=>{if(e.key==='Alt'){e.preventDefault();if(!e.repeat)refreshModifier(true);return;}if(e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;if(k===' '){space.current=true;e.preventDefault();return;}if(k==='escape'){if(gesture.current)finish({pointerId:gesture.current.pointerId},true);else setIds([]);return;}if(gesture.current || saving)return;let handled=true;if(ctrl&&k==='s')save();else if(ctrl&&k==='z')e.shiftKey?redo():undo();else if(ctrl&&k==='y')redo();else if(ctrl&&k==='a')setIds(modules.map(m=>m.id));else if(ctrl&&k==='d')duplicate();else if(ctrl&&(k==='c'||k==='x')){clipboard.current=structuredClone(modules.filter(m=>ids.includes(m.id)));if(k==='x')remove();}else if(ctrl&&k==='v')duplicate(clipboard.current);else if(k==='delete')remove();else if(k==='f')setZoom(null);else if(k==='v')setPan(false);else if(k.startsWith('arrow')&&ids.length){const step=(snap?grid:1)*(e.shiftKey?5:1);const next=translateGroup(modules,ids,k==='arrowleft'?-step:k==='arrowright'?step:0,k==='arrowup'?-step:k==='arrowdown'?step:0,canvas);if(next)apply(next);}else handled=false;if(handled)e.preventDefault();};const up=e=>{if(e.key===' ')space.current=false;if(e.key==='Alt'){e.preventDefault();refreshModifier(false);}};const blur=()=>{space.current=false;};window.addEventListener('keydown',key);window.addEventListener('keyup',up);window.addEventListener('blur',blur);return()=>{window.removeEventListener('keydown',key);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);};});
+    useEffect(()=>{if(conflict)return;const key=e=>{if(e.key==='Alt'){e.preventDefault();if(!e.repeat)refreshModifier(true);return;}if(e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;if(k===' '){space.current=true;e.preventDefault();return;}if(k==='escape'){if(gesture.current)finish({pointerId:gesture.current.pointerId},true);else setIds([]);return;}if(gesture.current || saving)return;let handled=true;if(ctrl&&k==='s')save();else if(ctrl&&k==='z')e.shiftKey?redo():undo();else if(ctrl&&k==='y')redo();else if(ctrl&&k==='a')setIds(modules.map(m=>m.id));else if(ctrl&&k==='d')duplicate();else if(ctrl&&(k==='c'||k==='x')){clipboard.current=structuredClone(modules.filter(m=>ids.includes(m.id)));if(k==='x')remove();}else if(ctrl&&k==='v')duplicate(clipboard.current);else if(k==='delete')remove();else if(k==='f')setZoom(null);else if(k==='v')setPan(false);else if(k.startsWith('arrow')&&ids.length){const step=(snap?grid:1)*(e.shiftKey?5:1);const next=translateGroup(modules,ids,k==='arrowleft'?-step:k==='arrowright'?step:0,k==='arrowup'?-step:k==='arrowdown'?step:0,canvas);if(next)apply(next);}else handled=false;if(handled)e.preventDefault();};const up=e=>{if(e.key===' ')space.current=false;if(e.key==='Alt'){e.preventDefault();refreshModifier(false);}};const blur=()=>{space.current=false;};window.addEventListener('keydown',key);window.addEventListener('keyup',up);window.addEventListener('blur',blur);return()=>{window.removeEventListener('keydown',key);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);};});
     return (
-        <section className="layout-editor" aria-label={t.editorLabel}>
+        <>
+        {conflict && <Dialog title={ja ? "レイアウトが変更されました" : "Layout changed elsewhere"}
+            busy={saving} onClose={() => { if (!saving) setConflict(false); }}>
+            <div className="le-draft-settings">
+                <p role="alert">{failure || (ja ? "下書きは保持されています。再読み込みすると変更は破棄されます。" :
+                    "Your draft is still here. Reloading discards your unsaved changes.")}</p>
+                <label>{ja ? "コピー名" : "Private copy name"}
+                    <input disabled={saving} maxLength={100} value={copyName} onChange={e => setCopyName(e.target.value)} />
+                </label>
+                <Button disabled={saving || !copyName.trim()} onClick={() => recover(true)}>
+                    {ja ? "非公開コピーを保存" : "Save private copy"}</Button>
+                <Button variant="secondary" disabled={saving} onClick={() => recover(false)}>
+                    {ja ? "最新版を再読み込み" : "Reload latest"}</Button>
+                <Button variant="secondary" disabled={saving} onClick={() => setConflict(false)}>
+                    {ja ? "編集を続ける" : "Keep editing"}</Button>
+            </div>
+        </Dialog>}
+        <section inert={conflict || saving ? true : undefined} className="layout-editor" aria-label={t.editorLabel}>
             <header className="le-header"><strong>{t.title}</strong><span className="le-muted">{stale ? t.stale : dirty ? t.dirty : saved ? t.saved : t.notSaved}</span><div className="le-spacer"/><button disabled={activeGesture || saving} onClick={close}><X size={16}/> {t.cancel}</button><button disabled={!dirty || activeGesture || stale || saving} onClick={()=>save()} title={t.saveTitle}>{t.save}</button><button disabled={activeGesture || stale || saving} onClick={()=>save(true)} title={t.saveExitTitle}>{t.saveExit}</button></header>
             <nav className="le-toolbar" aria-label={t.tools}>
                 <button aria-pressed={!pan} onClick={()=>setPan(false)} title={t.selectTip} aria-label={t.select}><MousePointer2 size={17}/></button>
@@ -225,6 +295,7 @@ function EditorSession({ dashboard, settings, user, onClose, resource, reload })
             </div>
             <footer className="le-status">{notice && <span role="status">{t[notice] ?? t.saveFailed} · </span>}{canvas.width} × {canvas.height} {t.logicalPx} · {Math.floor(canvas.width/grid)} × {Math.floor(canvas.height/grid)} {t.cells} · {t.moduleCount.replace("{count}",modules.length)} · {ids.length>1 ? t.selectionCount.replace("{count}",ids.length) : selected ? moduleLabel(selected,t) : t.noSelection} · {t.previewOnly}</footer>
         </section>
+        </>
     );
 }
 
@@ -237,16 +308,40 @@ function GeometryField({value,label,disabled,onCommit}) {
 
 function DraftSettings({module,disabled,onCommit}) {
     const t = useLanguage().layoutEditor;
-    const [expanded,setExpanded]=useState(false);
-    const [value,setValue]=useState("");
-    const [error,setError]=useState("");
-    const settings=module.settings ?? {};
+    const { settings:preferences } = useSettings();
+    const ja = preferences?.preferences?.language === "ja";
+    const text = instanceText(ja);
+    const settings = module.settings ?? {};
+    const {keys,legacy,invalid} = layoutOverrides(module.type,settings);
+    const reset = fields => onCommit(restoreLayout(module.type,settings,fields));
     const Inspector = getModuleDefinition(module.type)?.Inspector;
-    useEffect(()=>{setValue(JSON.stringify(module.settings ?? {},null,2));setError("");},[module.settings]);
-    const commit=()=>{try{const next=JSON.parse(value);if(!next || typeof next!=="object" || Array.isArray(next) || JSON.stringify(next).length>8192)throw new Error();onCommit(next);setError("");}catch{setError("invalidSettings");}};
-    return <div className="le-draft-settings"><label>{t.moduleTitle}<input className="le-geometry-input" value={settings.title ?? ""} disabled={disabled} onChange={e=>onCommit({...settings,title:e.target.value})}/></label>
+    function rename(title) {
+        const next = {...settings};
+        if (title) next.title = title;
+        else delete next.title;
+        onCommit(next);
+    }
+    return <div className="le-draft-settings">
+        {keys.length > 0 && <details onKeyDown={e => e.stopPropagation()}>
+            <summary>{ja ? "レイアウトの個別設定" : "Layout overrides"} ({keys.length})</summary>
+            {legacy.length > 0 && <p>{ja ? "旧形式の設定は編集するまで保持されます。" :
+                "Legacy settings are preserved until edited."}</p>}
+            {keys.map(key => <div key={key}>
+                <button type="button" disabled={disabled} onClick={() => reset([key])}>
+                    {text("restore")} · {text(key)}
+                </button>
+                {invalid.includes(key) && <span>{ja ? " 無効な値" : " Invalid value"}</span>}
+                {legacy.includes(key) && <span>{ja ? " 旧形式" : " Legacy"}</span>}
+            </div>)}
+            <button type="button" disabled={disabled} onClick={() => {
+                if (window.confirm(ja ? "このモジュールのレイアウト設定をすべて解除しますか？" :
+                    "Clear all layout overrides for this module, including its title?")) reset(keys);
+            }}>{ja ? "すべて解除" : "Clear layout overrides"}</button>
+        </details>}
+        <label>{t.moduleTitle}<input className="le-geometry-input" value={settings.title ?? ""}
+            disabled={disabled} onChange={e => rename(e.target.value)}/></label>
         {Inspector && <Suspense fallback={null}>
             <Inspector value={settings} disabled={disabled} onCommit={onCommit} />
         </Suspense>}
-        <button type="button" onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}>{t.advanced}</button>{expanded && <><textarea className="le-geometry-input" aria-label={t.settingsJson} rows={6} disabled={disabled} value={value} onChange={e=>setValue(e.target.value)}/><button type="button" disabled={disabled} onClick={commit}>{t.updateSettings}</button>{error && <p role="alert">{t[error]}</p>}</>}</div>;
+    </div>;
 }

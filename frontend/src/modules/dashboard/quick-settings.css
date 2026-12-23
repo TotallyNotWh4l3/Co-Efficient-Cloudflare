@@ -1,0 +1,22 @@
+.dashboard__logical-cell > .dashboard-quick {
+    position: absolute;
+    inset: auto auto 6px 6px;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+    .dashboard__logical-cell:not(:hover):not(:focus-within) > .dashboard-quick {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+.dashboard-quick:focus-visible { outline: 2px solid var(--color-accent); }

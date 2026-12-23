@@ -185,6 +185,7 @@ export function useDashboardState(user) {
     }, [resourceMode]);
 
     const updateModuleSettings = useCallback(async (moduleId, key, value) => {
+        if (!userId || user?.role === "guest") return;
         const current = dashboardRef.current.modules.find(item => item.id === moduleId);
         if (!current || current.settingsLayers?.readOnly) return;
         setDashboard((prev) => ({
@@ -308,3 +309,4 @@ export function useDashboardState(user) {
 export function useDashboard() {
     return useDashboardContext();
 }
+
