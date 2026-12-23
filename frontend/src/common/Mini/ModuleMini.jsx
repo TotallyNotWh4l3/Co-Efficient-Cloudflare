@@ -1,3 +1,4 @@
+import { fitPages } from "../../shared/modules/pagination.mjs";
 import { memo } from "react";
 import { MiniBlock, MiniChart, MiniCircle, MiniGrid, MiniList, MiniText } from "./Mini";
 import { resolveModuleLayout } from "../../shared/modules/moduleLayout.mjs";
@@ -32,7 +33,7 @@ function Structure({ type, layout, settings }) {
                 {Array.from({ length: Math.min(7, Math.max(2, orientation === "horizontal"
                     ? Math.floor(layout.width / 40) : rows)) }, (_, i) => <MiniCircle key={i} size={9} />)}
             </span>;
-            return <MiniList rows={count} />;
+            return <BoardMini layout={layout} settings={settings} />;
         case "announcement":
             return settings.design === "spotlight" ? <MiniBlock accent /> :
                 columns > 1 && settings.design === "cards" ? <MiniGrid rows={Math.min(2, count)} columns={Math.min(3, columns)} /> :
@@ -40,6 +41,18 @@ function Structure({ type, layout, settings }) {
         default:
             return null;
     }
+}
+
+function BoardMini({ layout, settings }) {
+    const requested = Number(settings.departureCount ?? settings.count);
+    const total = Number.isInteger(requested) ? Math.min(12, Math.max(1, requested)) : 5;
+    const { capacity, pages, compact } = fitPages(total, layout.height, 44);
+    return <span className="mini-board" data-compact={compact || undefined}>
+        <MiniList rows={Math.min(total, capacity)} />
+        {pages > 1 && <span className="mini-board__controls">
+            <MiniCircle size={5} /><MiniText width={18} height={4} /><MiniCircle size={5} />
+        </span>}
+    </span>;
 }
 
 const empty = {};

@@ -1,3 +1,4 @@
+import ModulePager from "../../common/ModuleHost/ModulePager";
 import Button from "../../common/ui/Button";
 // ===================================================
 // ファイル名: TransitModule.jsx
@@ -70,10 +71,24 @@ function DepartureRow({ dep, isNext, t }) {
     );
 }
 
+// Anchor on the scheduled local minute, including overnight departures.
+// Equal services get a stable ordinal within their own group.
+function boardRows(departures, now) {
+    const minute = Math.floor(now.getTime() / 60000);
+    const seen = new Map();
+    return departures.map(dep => {
+        const key = JSON.stringify([minute + dep.wait, dep.line, dep.dest, dep.type, dep.series]);
+        const ordinal = seen.get(key) ?? 0;
+        seen.set(key, ordinal + 1);
+        return { ...dep, pageId: key + "/" + ordinal };
+    });
+}
+
 export default function TransitModule({ module }) {
     const lang = useLanguage();
     const t = lang.modules.transit;
     const header = useHeaderCollapse(module);
+    const [pagingPaused, setPagingPaused] = React.useState(false);
 
     // "board": departure list (one direction at a time). "line": map-style line, one lane per direction.
     const view = module.settings?.view === "line" ? "line" : "board";
@@ -171,16 +186,24 @@ export default function TransitModule({ module }) {
                         <p className="sch-empty-text">{t.noService}</p>
                     </div>
                 ) : (
-                    <ul className="trn-list">
-                        {upcoming.map((dep, i) => (
-                            <DepartureRow
-                                key={`${dep.line}-${dep.displayTime}-${dep.dest}-${dep.tomorrow ? "t" : "d"}-${i}`}
-                                dep={dep}
-                                isNext={i === 0}
-                                t={t}
-                            />
-                        ))}
-                    </ul>
+                    <ModulePager
+                        source={JSON.stringify([stop.id, direction.id, view])}
+                        items={boardRows(upcoming, now)}
+                        itemId={dep => dep.pageId}
+                        settings={module.settings ?? {}}
+                        rowHeight={44}
+                        paused={pagingPaused}
+                        onPausedChange={setPagingPaused}
+                    >
+                        {(rows, { start, compact, width, height }) => (
+                            <ul className="trn-list" data-dense={compact || height / rows.length < 40 || undefined}
+                                data-narrow={width < 260 || compact || undefined}>
+                                {rows.map((dep, i) => (
+                                    <DepartureRow key={dep.pageId} dep={dep} isNext={start + i === 0} t={t} />
+                                ))}
+                            </ul>
+                        )}
+                    </ModulePager>
                 )}
             </div>
         );
