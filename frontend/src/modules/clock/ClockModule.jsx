@@ -20,7 +20,7 @@ function formats(locale) {
 export default function ClockModule({ module, layout }) {
     const { settings } = useSettings();
     const copy = useLanguage().modules.clock;
-    const locale = settings?.preferences?.language === "ja" ? "ja-JP" : "en-US";
+    const locale = settings?.preferences?.language || "en";
     const format = useMemo(() => formats(locale), [locale]);
     const face = clockLayout(layout ?? module.rect, module.settings ?? {});
     const now = useClock(face.seconds || face.secondHand);

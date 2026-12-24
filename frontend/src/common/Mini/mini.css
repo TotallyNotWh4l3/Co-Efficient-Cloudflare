@@ -1,7 +1,9 @@
-.module-mini {
-    position: relative;
+.module-mini, .ce-mini-slot {
     --mini-ink: color-mix(in srgb, var(--color-text) 17%, transparent);
     --mini-accent: color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.module-mini {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;

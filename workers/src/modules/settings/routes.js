@@ -13,7 +13,7 @@ import { DEFAULT_SETTINGS } from "../../../../shared/constants/defaults/defaultS
 //   everything else                       -> user_settings.data
 // and put back together on the way out.
 const MAX_BYTES = 64 * 1024;
-const LANGUAGES = ["en", "ja"];
+const LANGUAGES = ["en", "ja", "de", "es", "fr", "it", "ko", "pt"];
 
 // A network created later has its own copies of the built-ins ("<id>@<networkId>"), and a
 // sub-network uses its parent's. Maps a built-in id to the copy this network can see.
