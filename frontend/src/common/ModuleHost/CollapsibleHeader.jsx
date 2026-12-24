@@ -13,6 +13,7 @@ export default function CollapsibleHeader({ collapsed, onToggle, children }) {
     const lang = useLanguage();
     const t = lang.common;
     const label = collapsed ? t.expandHeader : t.collapseHeader;
+    if (!onToggle) return collapsed ? null : <div className="chdr">{children}</div>;
 
     return (
         <div className={`chdr${collapsed ? " chdr--collapsed" : ""}`}>

@@ -48,7 +48,7 @@
     grid-template-columns: minmax(0,1fr) auto; gap: 2px 4px;
 }
 .ce-transit:is([data-design=tickets],[data-design=next]) .ct-destination { grid-row: 2; grid-column: 1/-1; }
-.ce-transit:is([data-design=tickets],[data-design=next]) .ct-wait { grid-row: 1; grid-column: 2; }
+.ce-transit:is([data-design=tickets],[data-design=next]) .ct-entry .ct-wait { grid-row: 1; grid-column: 2; }
 .ce-transit[data-design=tickets] .ct-service {
     grid-column: 1/-1; justify-self: stretch; padding-top: 4px; border-top: 1px dashed var(--ct-rule);
 }
@@ -59,9 +59,10 @@
 .ct-grid[data-feature] .ct-entry:first-child :is(.ct-time,.ct-wait) { font-size: clamp(16px,6cqw,30px); }
 .ct-lane { grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto 1fr auto; }
 .ct-lane .ct-wait { font-size: 15px; }
+.ct-wait-prefix { font-size: .72em; color: var(--ct-muted); }
 .ce-transit[data-design=next] .ct-lane .ct-wait { font-size: clamp(16px,5cqw,24px); }
 .ce-transit[data-design=tickets] .ct-summary { border-top: 1px dashed var(--ct-rule); }
-.ct-rail,.ct-summary { grid-column: 1/-1; }
+.ct-lane > :first-child,.ct-rail { grid-column: 1/-1; }
 .ct-rail {
     position: relative; display: flex; align-items: center; justify-content: space-between;
     margin: 0 12px; height: 24px; color: var(--ct-muted);
@@ -74,6 +75,15 @@
     position: absolute; left: var(--pos); top: 50%; transform: translate(-50%,-50%);
     display: grid; place-items: center; width: 20px; height: 20px; background: var(--color-surface);
     border-radius: 6px; box-shadow: 0 0 0 1px currentColor;
+}
+.ct-vehicle[aria-label] { width: 28px; height: 28px; cursor: help; }
+.ct-vehicle:focus-visible { outline: 2px solid var(--ct-accent); outline-offset: 2px; }
+.ct-vehicle[data-stopped] { color: var(--ct-accent); }
+.ct-stop-badge {
+    position: absolute; inset: auto -4px -4px auto;
+    display: grid; place-items: center; width: 13px; height: 13px;
+    border: 1px solid currentColor; border-radius: 50%;
+    background: var(--color-surface);
 }
 @media (prefers-reduced-motion: no-preference) {
     .ct-vehicle { transition: left 2s linear, top 2s linear, opacity .3s; }
@@ -94,7 +104,7 @@
     .ce-transit[data-design=timetable] .ct-entry { grid-template-columns: auto minmax(0,1fr) auto; gap: 4px; }
 }
 @container transit (height < 142px) {
-    .ct-summary,.ct-destination small,.ce-transit[data-design=tickets] .ct-service { display: none; }
+    .ct-destination small,.ce-transit[data-design=tickets] .ct-service { display: none; }
     .ct-lane { gap: 0; }
 }
 @container transit (width < 210px) {
@@ -110,11 +120,8 @@
 .ct-setting > button:hover { background: var(--color-hover); }
 
 
-/* Reserve the same label slots in both lanes so station markers line up. */
-.ce-transit[data-orientation=vertical] .ct-lane[data-heading=down] > .ct-wait { order: 3; }
-.ce-transit[data-orientation=vertical] .ct-lane[data-heading=down] > .ct-summary { order: 2; }
 .ce-transit[data-orientation=vertical] .ct-lane > :not(.ct-rail) { flex: none; }
-.ct-rail { overflow: clip; overflow-clip-margin: 11px; }
+.ct-rail { overflow: clip; overflow-clip-margin: 17px; }
 .ct-rail i { flex: none; }
 @container transit (height < 112px) {
     .ce-transit[data-orientation=vertical] .ct-lane .ct-rail { display: none; }

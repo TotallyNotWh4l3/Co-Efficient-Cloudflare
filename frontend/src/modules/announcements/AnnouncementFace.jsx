@@ -146,7 +146,7 @@ function Board({ module, user, query, extended }) {
                     {searching ? <TextInput type="search" autoFocus aria-label={label} value={search} placeholder={label}
                         onChange={e => setSearch(e.target.value)}
                         onKeyDown={e => { if (e.key === "Escape") { setSearching(false); setSearch(""); } }} /> :
-                        <Select size="sm" label={ja ? "カテゴリ" : "Category"} value={category}
+                        <Select size="sm" fontSize={Math.max(11, Math.min(16, width * .04, height * .09))} label={ja ? "カテゴリ" : "Category"} value={category}
                             options={CATEGORY_TABS.map(id => ({id,label:t.categories[id]}))} onValueChange={setCategory} />}
                     <button type="button" className="an-search" aria-label={searching ? t.form.cancel : label}
                         onClick={() => { setSearching(!searching); setSearch(""); }}>

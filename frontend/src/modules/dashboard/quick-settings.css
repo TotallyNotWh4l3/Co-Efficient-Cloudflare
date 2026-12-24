@@ -14,7 +14,8 @@
     cursor: pointer;
 }
 @media (hover: hover) and (pointer: fine) {
-    .dashboard__logical-cell:not(:hover):not(:focus-within) > .dashboard-quick {
+    .dashboard__logical-cell:not(:hover) > .dashboard-quick:not(:focus-visible),
+    .dashboard__logical-cell > .dashboard-quick[data-hover-hidden]:not(:focus-visible) {
         opacity: 0;
         pointer-events: none;
     }

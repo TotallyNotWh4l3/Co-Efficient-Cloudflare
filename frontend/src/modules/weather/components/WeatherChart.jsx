@@ -448,7 +448,7 @@ export default function WeatherChart({
                         y1={paddingTop}
                         x2={plotRight}
                         y2={paddingTop}
-                        stroke="rgba(255,255,255,0.05)"
+                        stroke="var(--chart-grid, rgba(255,255,255,0.05))"
                         strokeDasharray="2 2"
                     />
                     <line
@@ -456,7 +456,7 @@ export default function WeatherChart({
                         y1={height - paddingBottom}
                         x2={plotRight}
                         y2={height - paddingBottom}
-                        stroke="rgba(255,255,255,0.12)"
+                        stroke="var(--chart-grid, rgba(255,255,255,0.12))"
                     />
 
                     {/* Value-axis labels: max / mid / min — sit in the reserved
@@ -653,7 +653,7 @@ export default function WeatherChart({
                             y1={paddingTop}
                             x2={xGridPoints[hoveredIdx].x}
                             y2={height - paddingBottom}
-                            stroke="rgba(255,255,255,0.15)"
+                            stroke="var(--chart-grid, rgba(255,255,255,0.15))"
                             strokeDasharray="2 2"
                         />
                     )}

@@ -1,9 +1,16 @@
 .dialog.mi-dialog {
-    width: min(880px, 94vw); max-height: 90dvh; display: flex; flex-direction: column;
+    box-sizing: border-box; width: min(880px, 94vw); height: min(740px, 90dvh);
+    display: flex; flex-direction: column;
     padding: 20px; gap: 16px; color: var(--color-text); overflow: hidden;
 }
 .mi-dialog .drawer__title { margin: 0; font-size: 1.2rem; }
-.mi-body { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: 24px; min-height: 0; }
+.dialog.mi-dialog--quick { padding: 12px; gap: 8px; }
+.mi-dialog--quick .drawer__title { padding: 0 0 8px; }
+.mi-dialog--quick .mi-body { gap: 12px; }
+.mi-dialog--quick .mi-body :is(aside, section) { gap: 8px; }
+.mi-dialog--quick .mi-field > .ui-switch { display: inline-flex; }
+.mi-dialog--quick footer { padding-top: 8px; }
+.mi-body { flex: 1; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 24px; min-height: 0; }
 .mi-body aside, .mi-body section {
     display: flex; flex-direction: column; gap: 14px; min-width: 0; overflow: auto;
     padding: 4px 10px 8px 3px; scrollbar-gutter: stable;

@@ -71,6 +71,7 @@ export default function DashboardWorkspace({ onFullSettings, editing = false }) 
 
 function LogicalWorkspace({dashboard, selectModule,onFullSettings}) {
     const [quickId,setQuickId] = useState(null);
+    const [hiddenQuickId, setHiddenQuickId] = useState(null);
     const {user} = useAuth();
     const {settings} = useSettings();
     const text = instanceText(settings?.preferences?.language === "ja");
@@ -86,7 +87,8 @@ function LogicalWorkspace({dashboard, selectModule,onFullSettings}) {
     }, []);
     const scale = Math.min(size.width/canvas.width,size.height/canvas.height);
     return <div ref={frame} className="dashboard__workspace-frame dashboard__logical-frame">
-        <div className="dashboard__logical-stage" style={{width:canvas.width*scale,height:canvas.height*scale}}>
+        <div className="dashboard__logical-stage" style={{width:canvas.width*scale,height:canvas.height*scale}}
+            onPointerMove={hiddenQuickId != null && quickId == null ? () => setHiddenQuickId(null) : undefined}>
             <div className="dashboard__logical-canvas" style={{width:canvas.width,height:canvas.height,transform:`scale(${scale})`}}>
                 {modules.map(module => {
                     const r = renderRect(module.rect,canvas,layout.gap,layout.padding);
@@ -98,8 +100,17 @@ function LogicalWorkspace({dashboard, selectModule,onFullSettings}) {
                         <ModuleRenderer module={module} onSelect={selectModule}/>
                         {enabled && customizable(module) && <button type="button" className="dashboard-quick"
                             aria-label={label} title={label} aria-haspopup="dialog"
+                            data-hover-hidden={hiddenQuickId === module.id || undefined}
                             onPointerDown={e => e.stopPropagation()}
-                            onClick={e => { e.stopPropagation(); setQuickId(module.id); }}>
+                            onClick={e => {
+                                e.stopPropagation();
+                                if (e.detail > 0) {
+                                    // Keep the dialog from restoring pointer focus to the launcher.
+                                    e.currentTarget.blur();
+                                    setHiddenQuickId(module.id);
+                                }
+                                setQuickId(module.id);
+                            }}>
                             <SlidersHorizontal size={16} />
                         </button>}
                     </div>;

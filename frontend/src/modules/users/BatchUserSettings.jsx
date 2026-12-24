@@ -93,8 +93,6 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
     const invalid = duplicate.size > 0 || review.some(row => !row.username);
     const roleLabel = id => roleOptions.find(option => option.id === id)?.label ?? id;
 
-    const toggle = (list, setList, id) =>
-        setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
     const handleCreate = async (e) => {
         e.preventDefault();
@@ -230,15 +228,11 @@ export default function BatchUserSettings({ copy, roleOptions, users, createUser
                     {networks.length > 0 && (
                         <div className="user-mgmt-settings__checks">
                             <Settings.RowLabel>{batch.extraNetworksLabel}</Settings.RowLabel>
-                            {networks.map((n) => (
-                                <Checkbox
-                                    key={n.id}
-                                    label={n.name}
-                                    checked={extraIds.includes(n.id)}
-                                    disabled={busy}
-                                    onCheckedChange={() => toggle(extraIds, setExtraIds, n.id)}
-                                />
-                            ))}
+                            <Select multiple label={batch.extraNetworksLabel} disabled={busy}
+                                options={networks.map(n => ({ id: n.id, label: n.name }))}
+                                value={extraIds}
+                                onValueChange={ids => setExtraIds(networks.filter(n => ids.includes(String(n.id))).map(n => n.id))}
+                            />
                         </div>
                     )}
 

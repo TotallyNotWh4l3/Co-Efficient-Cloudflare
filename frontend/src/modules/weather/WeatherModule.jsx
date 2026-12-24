@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { ArrowUp, ArrowDown, CloudFog, CloudLightning, CloudMoon, CloudSun, Moon, Snowflake } from "lucide-react";
+import {
+    ArrowUp, ArrowDown, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain,
+    CloudSun, Droplets, Moon, Snowflake, Sun, Wind,
+} from "lucide-react";
 import { useLanguage } from "../settings/useLanguage";
 import { useSettings } from "../settings/useSettings";
 import { useLocation } from "../locations/useLocation";
@@ -20,21 +23,25 @@ import humidity from "./icons/humidity.svg";
 import wind from "./icons/wind.svg";
 
 const images = { clear: sun, cloud, rain, humidity, wind };
-const symbols = { night: Moon, nightCloud: CloudMoon, partial: CloudSun, fog: CloudFog, storm: CloudLightning, snow: Snowflake };
+const symbols = {
+    clear: Sun, cloud: Cloud, rain: CloudRain, humidity: Droplets, wind: Wind,
+    night: Moon, nightCloud: CloudMoon, partial: CloudSun, fog: CloudFog, storm: CloudLightning, snow: Snowflake,
+};
 const round = n => Number.isFinite(n) ? Math.round(n) : "–";
 const metrics = METRIC_DEFS.filter(m => m.selectable !== false);
 
-function SymbolIcon({ kind }) {
+function SymbolIcon({ kind, dynamic }) {
+    if (dynamic && images[kind]) {
+        return <img className="ce-wx-icon" src={images[kind]} alt="" draggable={false} />;
+    }
     const Icon = symbols[kind];
-    return Icon ? <Icon className="ce-wx-icon" aria-hidden="true" /> :
-        <img className="ce-wx-icon" src={images[kind]} alt="" draggable={false} />;
+    return <Icon className="ce-wx-icon" aria-hidden="true" />;
 }
 
-function Conditions({ data, copy, condition, place }) {
+function Conditions({ data, copy, condition, dynamic }) {
     const { temperature, highTemp, lowTemp, weatherCode, isDay } = data;
     return <div className="ce-wx-hero">
         <div className="ce-wx-copy">
-            {place && <strong title={place}>{place}</strong>}
             <div className="ce-wx-readout">
                 <b>{round(temperature)}<small>°C</small></b>
                 <div className="ce-wx-detail"><span>{condition}</span>
@@ -45,20 +52,20 @@ function Conditions({ data, copy, condition, place }) {
                 </div>
             </div>
         </div>
-        <SymbolIcon kind={weatherKind(weatherCode, isDay)} />
+        <SymbolIcon kind={weatherKind(weatherCode, isDay)} dynamic={dynamic} />
     </div>;
 }
 
-function Stats({ data, copy }) {
+function Stats({ data, copy, dynamic }) {
     const rows = [["humidity", copy.humidity, data.humidity, "%"],
         ["wind", copy.wind, data.windSpeed, "m/s"], ["rain", copy.precipitation, data.precipChance, "%"]];
     return <div className="ce-wx-metrics">{rows.map(([icon, label, value, unit]) =>
         <div className="ce-wx-stat" key={icon} title={label}>
-            <SymbolIcon kind={icon} /><div><span>{label}</span><b>{value ?? "–"}<small>{unit}</small></b></div>
+            <SymbolIcon kind={icon} dynamic={dynamic} /><div><span>{label}</span><b>{value ?? "–"}<small>{unit}</small></b></div>
         </div>)}</div>;
 }
 
-function Forecast({ mapped, plan, options, location, lang, ja }) {
+function Forecast({ mapped, plan, options, lang, ja, dynamic }) {
     const { current, dailyList, hourlyByDay } = mapped;
     const [date, setDate] = useState(null);
     const [tab, setTab] = useState("hourly");
@@ -71,19 +78,10 @@ function Forecast({ mapped, plan, options, location, lang, ja }) {
     const dataset = hourly ? series[selected] : dailyList.map(item => ({ label: item.dayLabel, item }));
     const chartPage = plan.pages.findIndex(page => page.chart);
     const condition = code => getWeatherDescText(code, t.conditions);
-    const place = options.title || mapped.locationName || location;
     const chart = <div className="ce-wx-graph">
         <div className="ce-wx-tools">
             {["hourly", "daily"].map(id => <button key={id} type="button" aria-pressed={tab === id}
                 onClick={() => setTab(id)}>{t.forecast[id]}</button>)}
-            {hourly && <select aria-label={ja ? "予報日" : "Forecast day"} value={selected}
-                onChange={e => setDate(dailyList[Number(e.target.value)]?.date)}>
-                {dailyList.map((d,i) => <option key={d.date} value={i}>{d.dayLabel}</option>)}
-            </select>}
-            <select value={metric} aria-label={ja ? "気象項目" : "Weather metric"}
-                onChange={e => setMetric(e.target.value)}>
-                {metrics.map(m => <option key={m.id} value={m.id}>{t.metrics[m.labelKey]}</option>)}
-            </select>
         </div>
         {dataset?.length ? <WeatherChart reserveAxes={2} dataset={dataset}
             metricInfo={metrics.find(m => m.id === metric)} isHourly={hourly}
@@ -94,8 +92,16 @@ function Forecast({ mapped, plan, options, location, lang, ja }) {
     return <ModulePager items={plan.pages} itemId={p => p.id} source={plan.mode} singlePageItems
         settings={options}>
         {([page], { goTo }) => <WeatherStructure page={page} plan={plan}
-            hero={<Conditions data={current} copy={t.current} condition={condition(current.weatherCode)} place={plan.pages.length > 1 ? "" : place} />}
-            metrics={<Stats data={current} copy={t.current} />}
+            metricPicker={<div className="ce-wx-picker" role="group" aria-label={ja ? "気象項目" : "Weather metric"}>
+                {metrics.map(({ id, labelKey, icon: Icon }) => (
+                    <button key={id} type="button" title={t.metrics[labelKey]} aria-label={t.metrics[labelKey]}
+                        aria-pressed={metric === id} onClick={() => setMetric(id)}>
+                        <Icon size={16} aria-hidden="true" />
+                    </button>
+                ))}
+            </div>}
+            hero={<Conditions data={current} copy={t.current} condition={condition(current.weatherCode)} dynamic={dynamic} />}
+            metrics={<Stats data={current} copy={t.current} dynamic={dynamic} />}
             days={dailyList.slice(page.start, page.start + page.count).map((d, i) => {
                 const index = page.start + i;
                 return <button key={d.date} type="button" className="ce-wx-day"
@@ -106,7 +112,7 @@ function Forecast({ mapped, plan, options, location, lang, ja }) {
                         if (!page.chart && chartPage >= 0) goTo(chartPage);
                     }}>
                     <span>{index === 0 ? t.forecast.today || d.dayLabel : d.dayLabel}</span>
-                    <SymbolIcon kind={weatherKind(d.weatherCode)} />
+                    <SymbolIcon kind={weatherKind(d.weatherCode)} dynamic={dynamic} />
                     <span><b>{round(d.maxTemp)}°</b> {round(d.minTemp)}°</span>
                 </button>;
             })} chart={chart} />}
@@ -156,7 +162,7 @@ export default function WeatherModule({ module, layout }) {
             {showTitle && <span>{options.title || place}</span>}
             <QueryStatus stale={query.stale} offline={query.offline} updatedAt={query.updatedAt} />
         </div>}
-        <Forecast key={id} mapped={mapped} plan={plan} location={place} options={options}
+        <Forecast key={id} mapped={mapped} plan={plan} options={options} dynamic={dynamic}
             lang={lang} ja={ja} />
     </div>;
 }

@@ -31,7 +31,11 @@
     position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     border-top: 1px solid var(--color-border); padding: 12px 0; background: var(--color-bg-elevated);
 }
-.mp-page footer span { flex: 1 1 140px; }
+.mp-page footer::after {
+    content: ""; position: absolute; top: 100%; inset-inline: 0; height: var(--space-lg);
+    background: inherit; pointer-events: none;
+}
+.mp-page footer > span { flex: 1 1 140px; }
 @media (max-width: 940px) {
     .mp-grid { grid-template-columns: minmax(0,1fr); }
     .mp-grid aside { position: static; }

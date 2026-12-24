@@ -49,7 +49,7 @@ export default function ClockFace({ layout: l, values, label }) {
         {l.split && <span className="ce-clock-panel" style={{ flexBasis: l.panel, fontSize: l.panelFont }}>
             <span className="ce-clock-weekday">{values?.weekday ?? mark(4)}</span>
             <span className="ce-clock-day" style={{ fontSize: l.dayFont }}>{values?.day ?? mark(1)}</span>
-            <span>{values?.month ?? mark(5)}</span>
+            <span className="ce-clock-month">{values?.month ?? mark(5)}</span>
         </span>}
     </span>;
 }

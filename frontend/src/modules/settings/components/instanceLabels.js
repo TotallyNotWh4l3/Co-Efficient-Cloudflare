@@ -1,6 +1,6 @@
 const copy = {
     quick:["Quick settings","クイック設定"], allModules:["All module settings","モジュール設定へ"],
-    showHeader:["Show header by default","既定で見出しを表示"],
+    showHeader:["Show header","見出しを表示"],
     defaults:["Personal defaults","個人の既定値"], builtin:["Restore built-ins","初期値に戻す"],
     personalHint:["Applies across networks. Layout and instance settings take priority.","全ネットワークに適用されます。レイアウトと個別設定が優先されます。"],
     targets:["Active layout","適用中のレイアウト"], override:["Override","個別設定あり"],

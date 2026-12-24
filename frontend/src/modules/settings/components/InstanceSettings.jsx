@@ -95,7 +95,7 @@ export function Fields({ scope="instance",type,layers,change,text,sources={},loa
             maxLength={256} onChange={e => { if (rule.kind !== "time" || e.target.value) set(e.target.value); }} /></label>;
     }
     return Object.entries(schemaFor(type)).map(([key,rule]) => {
-        if ((key === "showHeader" && scope === "instance") || !rule.scopes.includes(scope) || !visible(key,values,type)) return null;
+        if (!rule.scopes.includes(scope) || !visible(key,values,type)) return null;
         const own = namesFor(type,key).some(k => Object.hasOwn(layers[scope],k));
         const label = text("restore")+" · "+text(key);
         return <div className="mi-field" key={key}>
@@ -159,7 +159,7 @@ function Draft({ onFull,initialId,dashboard, networkId, text, close, personal, r
     const values = resolveSettings(target.type,layers).values;
     const {canvas,layout} = base;
     const scale = Math.min(340/target.rect.width,180/target.rect.height,1);
-    return <Dialog className="mi-dialog" busy={busy} title={text(onFull ? "quick" : "open")} onClose={cancel}>
+    return <Dialog className={onFull ? "mi-dialog mi-dialog--quick" : "mi-dialog"} busy={busy} title={text(onFull ? "quick" : "open")} onClose={cancel}>
         <div className="mi-body" inert={busy ? true : undefined}>
             <aside>
                 <p>{text("hint")}</p>

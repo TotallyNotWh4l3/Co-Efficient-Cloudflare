@@ -28,6 +28,7 @@ export function clockLayout(size, settings = {}) {
         else tw -= panel + gap;
     }
     const panelW = stacked ? w : panel, panelH = stacked ? panel : h;
+    const panelLong = panelW >= 135 && panelH >= 102;
     const hour12 = settings.hour12 === true;
     const seconds = settings.showSeconds !== false && tw >= (hour12 ? 136 : 118) && th >= 32;
     const date = !split && design !== "split" && settings.showDate !== false && tw >= 105 && th >= 50;
@@ -37,9 +38,9 @@ export function clockLayout(size, settings = {}) {
     const font = Math.max(0, Math.min(tw / (3.15 + (seconds ? 1 : 0) + (hour12 ? .68 : 0)), timeSpace * .83));
     return { design, pad, gap, stacked, split, analog, dialOnly, dial, panel, hour12,
         date, longDate, seconds, secondHand: analog && settings.showSeconds !== false && dial >= 60,
-        font, dateFont, panelFont: Math.min(panelW / 7.6, panelH * .16, 25),
+        font, dateFont, panelFont: Math.min(panelW / (panelLong ? 9.5 : 7.6), panelH * .16, 25),
         dayFont: Math.min(panelW * .64, panelH * .39, 120),
-        panelLong: panelW >= 135 && panelH >= 102,
+        panelLong,
         showNumbers: dial >= 100, showMinutes: dial >= 72 };
 }
 

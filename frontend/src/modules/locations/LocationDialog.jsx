@@ -1,3 +1,4 @@
+import FormField from "../../common/ui/FormField";
 // ===================================================
 // ファイル名: LocationDialog.jsx
 // 作成日: 2026/08/27
@@ -320,44 +321,21 @@ export default function LocationDialog({ initialLocation = null, onClose, onSave
                         />
                     </Settings.Section>
 
-                    <Settings.Section className="location-dialog__section">
-                        <Settings.Row>
-                            <Settings.RowContent>
-                                <Settings.RowLabel>{copy?.latitude?.label}</Settings.RowLabel>
-                            </Settings.RowContent>
-                        </Settings.Row>
-
-                        <TextInput
-                            className="location-dialog__input"
-                            value={latitude}
-                            onChange={(e) => setLatitude(e.target.value)}
-                        />
-
-                        {errors.latitude && (
-                            <Settings.Description className="location-dialog__error">
-                                {errors.latitude}
-                            </Settings.Description>
-                        )}
-                    </Settings.Section>
-
-                    <Settings.Section className="location-dialog__section">
-                        <Settings.Row>
-                            <Settings.RowContent>
-                                <Settings.RowLabel>{copy?.longitude?.label}</Settings.RowLabel>
-                            </Settings.RowContent>
-                        </Settings.Row>
-
-                        <TextInput
-                            className="location-dialog__input"
-                            value={longitude}
-                            onChange={(e) => setLongitude(e.target.value)}
-                        />
-
-                        {errors.longitude && (
-                            <Settings.Description className="location-dialog__error">
-                                {errors.longitude}
-                            </Settings.Description>
-                        )}
+                    <Settings.Section className="location-dialog__section location-dialog__coordinates">
+                        <FormField label={copy?.latitude?.label} error={errors.latitude}>
+                            <TextInput
+                                className="location-dialog__input"
+                                value={latitude}
+                                onChange={(e) => setLatitude(e.target.value)}
+                            />
+                        </FormField>
+                        <FormField label={copy?.longitude?.label} error={errors.longitude}>
+                            <TextInput
+                                className="location-dialog__input"
+                                value={longitude}
+                                onChange={(e) => setLongitude(e.target.value)}
+                            />
+                        </FormField>
                     </Settings.Section>
 
                     <Button

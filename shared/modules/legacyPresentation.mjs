@@ -17,6 +17,13 @@ export function legacyPresentation(module, defaults) {
     const projected = { ...settings };
     for (const [key, rule] of Object.entries(schema)) {
         if (rule.kind === "source") continue;
+        if (key === "showHeader") {
+            if (settingsLayers) {
+                projected.showHeader = values.showHeader;
+                delete projected.headerCollapsed;
+            } else if (settings.headerCollapsed == null) projected.showHeader = values.showHeader;
+            continue;
+        }
         const target = aliasFor(type, key) ?? key;
         if (origins[key] === "builtin") {
             // Preserve feature defaults when a stored value was rejected.

@@ -39,6 +39,7 @@ export default function AnnouncementFormModal({
         <Dialog busy={busy} onClose={onClose} title={editingId ? f.titleEdit : f.titleCreate} className="ann-form-dialog">
             <div className="ann-form-dialog__body">
                 <form onSubmit={onSubmit} className="ann-form">
+                    <div className="ann-title-row">
                     <FormField label={f.titleField} required>
                             <TextInput
                             type="text"
@@ -48,7 +49,22 @@ export default function AnnouncementFormModal({
                             onChange={(e) => onTitleChange(e.target.value)}
                             className="ann-input"
                         />
-                        </FormField>
+                    </FormField>
+                    <div title={formCategories.includes("urgent") ? f.pinAutoHint : f.pinManualHint}>
+                        <Checkbox
+                            className="ann-checkbox-label"
+                            label={
+                                <>
+                                    <Pin className="icon-xs ann-pin-icon" />
+                                    {f.pinBulletin}
+                                </>
+                            }
+                            disabled={formCategories.includes("urgent")}
+                            checked={formCategories.includes("urgent") || formIsPinned}
+                            onCheckedChange={(checked) => onPinnedChange(checked)}
+                        />
+                    </div>
+                    </div>
 
                     <div>
                         <label className="ann-label">{f.categoriesField}</label>
@@ -69,23 +85,7 @@ export default function AnnouncementFormModal({
                         </div>
                     </div>
 
-                    <div className="ann-pin-row">
-                        <span className="ann-pin-hint">
-                            {formCategories.includes("urgent") ? f.pinAutoHint : f.pinManualHint}
-                        </span>
-                        <Checkbox
-                            className="ann-checkbox-label"
-                            label={
-                                <>
-                                    <Pin className="icon-xs ann-pin-icon" />
-                                    {f.pinBulletin}
-                                </>
-                            }
-                            disabled={formCategories.includes("urgent")}
-                            checked={formCategories.includes("urgent") || formIsPinned}
-                            onCheckedChange={(checked) => onPinnedChange(checked)}
-                        />
-                    </div>
+
 
                     <FormField className="ann-form-grow" label={f.contentField} required>
                             <TextArea

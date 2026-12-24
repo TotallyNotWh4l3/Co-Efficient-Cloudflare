@@ -8,6 +8,7 @@ const aliases = {
 };
 
 export function aliasFor(type, key) {
+    if (key === "showHeader") return "headerCollapsed";
     const map = Object.hasOwn(aliases, type) ? aliases[type] : null;
     return map && Object.hasOwn(map, key) ? map[key] : undefined;
 }
@@ -29,6 +30,7 @@ export function readLayer(type, raw = {}) {
         if (!input || !Object.hasOwn(raw, input)) continue;
         let value = raw[input];
         if (input === alias) {
+            if (key === "showHeader" && typeof value === "boolean") value = !value;
             if (type === "weather" && input === "view" && value === "conditions") value = "combined";
             if (type === "announcement" && value === "compact") value = "recent";
         }

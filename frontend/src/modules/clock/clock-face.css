@@ -25,6 +25,9 @@
     box-shadow: inset 0 0 0 1px var(--color-border);
 }
 .ce-clock-weekday { text-transform: uppercase; font-weight: 700; color: var(--color-text-accent, var(--color-accent)); }
+.ce-clock-weekday, .ce-clock-month {
+    max-inline-size: 92%; overflow: hidden; text-overflow: ellipsis; text-align: center;
+}
 .ce-clock-day { line-height: 1; letter-spacing: -.04em; color: var(--color-text); }
 .ce-dial {
     flex: none; position: relative; border-radius: 50%; background: var(--color-bg-elevated);

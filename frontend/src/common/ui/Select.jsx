@@ -10,7 +10,7 @@ const EMPTY = "__empty__";
 const toValue = (id) => (id === "" || id == null ? EMPTY : String(id));
 
 /** options: [{ id, label, group? }]. onValueChange receives the chosen id as a string, like a native select. */
-export default function Select({ options = [], value, onValueChange, disabled, label, size, multiple = false, formatCount, className = "", emptyLabel = "N/A" }) {
+export default function Select({ options = [], value, onValueChange, disabled, label, size, fontSize, multiple = false, formatCount, className = "", emptyLabel = "N/A" }) {
     const field = useField();
     const selected = multiple ? (Array.isArray(value) ? value.map(toValue) : []) : [toValue(value)];
     const chosen = selected.filter((id) => options.some((o) => toValue(o.id) === id));
@@ -51,7 +51,7 @@ export default function Select({ options = [], value, onValueChange, disabled, l
             }}
         >
             <Ark.Control>
-                <Ark.Trigger className="ui-select__trigger" aria-label={label}
+                <Ark.Trigger className="ui-select__trigger" style={{ fontSize }} aria-label={label}
                     aria-labelledby={!label ? field?.labelId : undefined}
                     aria-describedby={field?.describedBy}
                     aria-invalid={field?.invalid || undefined}>
@@ -63,7 +63,7 @@ export default function Select({ options = [], value, onValueChange, disabled, l
             </Ark.Control>
             <ControlPopup>
                 <Ark.Positioner className="ui-select__positioner">
-                    <Ark.Content className="ui-select__content">
+                    <Ark.Content className="ui-select__content" style={{ fontSize }}>
                         {[...groups].map(([group, items]) => (
                             <Ark.ItemGroup key={group}>
                                 {group && (

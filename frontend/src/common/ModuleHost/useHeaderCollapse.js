@@ -16,6 +16,6 @@ export default function useHeaderCollapse(module) {
         updateModuleSettings(module.id, "headerCollapsed", !collapsed);
     }, [module, collapsed, updateModuleSettings]);
 
-    return { collapsed, toggle };
+    return { collapsed, toggle: module?.settingsLayers && !module.settingsLayers.readOnly ? undefined : toggle };
 }
 

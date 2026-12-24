@@ -1,7 +1,7 @@
 import "./weather-face.css";
 
 // Stable slots let Mini mirror page composition without mounting live controls.
-export default function WeatherStructure({ plan, page, hero, metrics, days, chart }) {
+export default function WeatherStructure({ plan, page, hero, metrics, days, chart, metricPicker }) {
     return <div className="ce-wx-page" data-wide={plan.wide || undefined}
         data-tiny={plan.tiny || undefined} data-design={plan.design}
         style={{ gap: plan.gap, "--wx-gap": plan.gap + "px" }}>
@@ -10,6 +10,7 @@ export default function WeatherStructure({ plan, page, hero, metrics, days, char
             {page.current && hero}
             {page.metrics && metrics}
         </div>}
+        {page.chart && metricPicker}
         {page.count > 0 && <div className="ce-wx-days" style={{
             gridTemplateColumns: "repeat(" + page.count + ", minmax(0,1fr))",
             flex: page.chart ? "0 0 " + plan.daysHeight + "px" : "1 1 0",
